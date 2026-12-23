@@ -558,8 +558,8 @@ static void showTimeDialog(void){
  p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeHour);
 }
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.1.6"
-#define APP_VERSION_CODE 1006
+#define APP_VERSION "v0.1.7"
+#define APP_VERSION_CODE 1007
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
@@ -928,8 +928,15 @@ resetDepartureClock();if(departCross(d,18*3600+1,64800)||departCross(d,18*3600+2
 resetDepartureClock();if(departCross(d,64798,64800)||!departCross(d,64800,64800)||departCross(d,64798,64800)||departCross(d,64801,64800))return 36;
 resetDepartureClock();if(departCross(d,86399,0)||!departCross(d+1,1,0)||departCross(d+1,2,0)||departCross(d+1,86399,0)||!departCross(d+2,0,0))return 45;
 resetDepartureClock();if(departCross(d,64799,64800)||departCross(d+2,64802,64800))return 46;
-if(departHit(30,170)!=0||departHit(230,170)!=1||departHit(30,320)!=2||departHit(230,320)!=3||departHit(220,470)!=4||departHit(220,150)!=-1)return 37;
+if(departHit(30,80)!=0||departHit(230,80)!=1||departHit(30,180)!=2||departHit(230,180)!=3||departHit(160,278)!=4||departHit(290,30)!=4||departHit(160,160)!=-1)return 37;
+DepPlacement aPlace=depPlaceDialog((RECT){1700,850,1844,1024},(RECT){0,0,1920,1040},100);
+if(aPlace.side!=0||aPlace.y+scaledFor(DPH,aPlace.scale)>850||aPlace.x+scaledFor(DPW,aPlace.scale)>1920||aPlace.tip<31||aPlace.tip>DPW-32)return 48;
+DepPlacement bPlace=depPlaceDialog((RECT){-1800,9,-1656,153},(RECT){-1920,0,0,1040},100);
+if(bPlace.side!=1||bPlace.y<153||bPlace.x< -1920)return 49;
+DepPlacement cPlace=depPlaceDialog((RECT){540,315,756,576},(RECT){0,0,1280,680},150);
+if(cPlace.side!=2&&cPlace.side!=3)return 50;
 static U departTestPicture[DPW*DPH];if(!DEP_DECODE(departDialog0,departTestPicture,DPW*DPH)||!DEP_DECODE(departDialog1,departTestPicture,DPW*DPH)||!DEP_DECODE(departVehicle0,departSprite,240*160)||!DEP_DECODE(departVehicle1,departSprite,240*160)||!DEP_DECODE(departVehicle2,departSprite,240*160)||!DEP_DECODE(departVehicle3,departSprite,240*160))return 38;
+for(int mode=0;mode<4;mode++)if(!loadDepartureVehicle(mode))return 47;
 if(depFitScale(200,440,500,(RECT){0,0,1280,720})!=140||depFitScale(150,440,500,(RECT){0,0,1920,1080})!=150)return 41;
 if(effectiveScale(144,100)!=150||scaledFor(144,150)!=216||unscaledFor(216,150)!=144||effectiveScale(192,125)!=250||petUnits(petPixels(72))!=72)return 39;
 U aScale[]={0xff102030,0x00000000,0xff102030,0x00000000},bScale[16];scalePixels(aScale,2,2,bScale,4,4);if(bScale[0]!=aScale[0]||bScale[3]||bScale[1]>>24==0||bScale[1]>>24==255)return 40;

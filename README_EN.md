@@ -7,6 +7,7 @@
 **A little companion for work, and a little ritual for clocking out.**
 
 [![Windows x64](https://img.shields.io/badge/Windows-x64-4B83C3?style=flat-square)](https://github.com/lianzc81/BloubPet/releases)
+[![Releases](https://img.shields.io/github/v/release/lianzc81/BloubPet?style=flat-square&label=Release)](https://github.com/lianzc81/BloubPet/releases)
 ![Native Win32](https://img.shields.io/badge/Native-Win32-6886A7?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/License-MIT-84A98C?style=flat-square)](LICENSE)
 
@@ -32,16 +33,19 @@ The standalone executable requires no installation, browser, or separate runtime
 
 ### Time to go!
 
-At the end of your countdown, choose how Bloub should go home: metro, bicycle, car or rocket. Bloub hops aboard and rides off the desktop, or launches skyward.
+At the end of your countdown, a compact popup anchored to Bloub invites you to choose how to go home: metro, bicycle, car or rocket. Bloub crouches, hops aboard and settles into its seat. The bike and car wheels turn as they accelerate, while the rocket ignites and launches skyward.
+
+| Compact departure picker | Anchored to the pet |
+| :---: | :---: |
+| <img src="docs/departure.png" width="220" alt="Four transport choices"> | <img src="docs/departure-anchored.png" width="460" alt="Popup above Bloub with screen edge avoidance"> |
 
 <div align="center">
-<img src="docs/departure.png" width="260" alt="Departure picker">
-<img src="docs/departure.gif" width="500" alt="Four departure animations">
+<img src="docs/departure.gif" width="780" alt="Four departure animations playing together">
 </div>
 
 Selecting a transport exits the app after the animation. Choose **Stay here** to keep Bloub around. The preview option plays the animation and brings the pet back.
 
-> GIFs show offline renders from the program rather than recorded Windows sessions. Departure is available from v0.1.5.
+> Previews are offline renders from the program rather than recorded Windows sessions. v0.1.7 updates all four departure animations and anchors the picker to the pet.
 
 ## Usage
 

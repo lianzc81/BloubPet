@@ -9,7 +9,7 @@
 [![Windows x64](https://img.shields.io/badge/Windows-x64-4B83C3?style=flat-square)](https://github.com/lianzc81/BloubPet/releases)
 ![Native Win32](https://img.shields.io/badge/Native-Win32-6886A7?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/License-MIT-84A98C?style=flat-square)](LICENSE)
-[![Releases](https://img.shields.io/github/v/release/lianzc81/BloubPet?include_prereleases&style=flat-square&label=Release)](https://github.com/lianzc81/BloubPet/releases)
+[![Releases](https://img.shields.io/github/v/release/lianzc81/BloubPet?style=flat-square&label=Release)](https://github.com/lianzc81/BloubPet/releases)
 
 [**下载 / Download**](https://github.com/lianzc81/BloubPet/releases) · [功能体验](#功能体验) · [使用指南](#使用指南) · [English](README_EN.md)
 
@@ -33,16 +33,19 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 
 ### 下班啦！今天怎么回家？
 
-倒计时归零后，Bloub 会邀请你选择回家方式。地铁、自行车、汽车横向离开桌面，火箭则向上飞出。
+倒计时归零后，Bloub 会在自己上方弹出轻量选择气泡（贴近屏幕边缘时自动避让），邀请你选择回家方式。地铁、自行车、汽车横向加速离开桌面，火箭点火后向上飞出。宠物会上车前蓄力、起跳并落座，自行车与汽车的车轮随行驶转动。
+
+| 桌宠上方气泡 | 自动避让屏幕边缘 |
+| :---: | :---: |
+| <img src="docs/departure.png" width="220" alt="四种交通方式选择气泡"> | <img src="docs/departure-anchored.png" width="460" alt="气泡在桌宠上方显示"> |
 
 <div align="center">
-<img src="docs/departure.png" width="260" alt="下班出行选择">
-<img src="docs/departure.gif" width="500" alt="四种离场动画">
+<img src="docs/departure.gif" width="780" alt="四种离场动画同步演示">
 </div>
 
 选择交通工具后，宠物先跳上车，再驶离桌面；动画结束后退出程序。如果还想留它陪你工作，选择「暂不离开」即可。右键菜单也提供独立的离场预览，预览不会退出程序。
 
-> 上方动图来自程序的离线渲染，并非 Windows 实机录屏。离场功能自 v0.1.5 起提供。
+> 图示为程序离线渲染，并非 Windows 实机录屏。v0.1.7 更新了四种离场动画和贴近桌宠的选择气泡。
 
 ## 使用指南
 
@@ -88,7 +91,7 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 
 ### 4. 设置下班时间
 
-右键 → **下班倒计时** → 「显示倒计时」。
+右键 → **下班倒计时** → 「设置下班时间」，选择并开始倒计时。
 
 - 「设置下班时间」：通过小时、分钟下拉框选择 24 小时制时间（默认 18:00），点击「开始倒计时」立即显示。
 - 倒计时按本地时间每秒更新；若当天已过所选时间，则倒计时至次日。运行中归零后弹出出行选择。

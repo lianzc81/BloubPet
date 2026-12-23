@@ -15,6 +15,7 @@ imports.s
 layout.ld
 test_desk
 test_countdown
+test_departure_placement
 glance_check
 orbit_check
 demo_check
