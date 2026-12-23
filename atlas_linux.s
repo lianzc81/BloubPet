@@ -1,5 +1,5 @@
 .section .rodata
-.global atlas
-atlas:
-.incbin "atlas.bin"
+.global hdOrbit
+hdOrbit:
+.incbin "orbit_hd.bin"
 .section .note.GNU-stack,"",@progbits

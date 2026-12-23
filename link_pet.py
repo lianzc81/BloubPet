@@ -5,7 +5,7 @@ def run(*args):sp.run(args,check=True)
 def out(*args):return sp.check_output(args,text=True)
 dlls={
 'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW CreateMutexW GetLastError CreateThread CloseHandle LoadLibraryW GetProcAddress FreeLibrary GetFileAttributesW CreateFileW WriteFile MoveFileW DeleteFileW',
-'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush FindWindowW LoadIconW PostMessageW EnableWindow SetWindowTextW',
+'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush FindWindowW LoadIconW PostMessageW EnableWindow SetWindowTextW MonitorFromWindow GetMonitorInfoW',
 'gdi32.dll':'CreateCompatibleDC CreateDIBSection SelectObject DeleteObject DeleteDC GetStockObject CreateFontW SetTextColor SetBkMode',
 'shell32.dll':'ShellExecuteW SHGetKnownFolderPath',
 'ole32.dll':'CoTaskMemFree',
@@ -22,7 +22,7 @@ for i,v in enumerate(dlls.values()):
 for i,(d,v) in enumerate(dlls.items()):
  asm += [f'dll{i}:',f'.asciz "{d}"']
  for f in v.split():asm+=['.balign 2',f'hint_{f}:','.short 0',f'.asciz "{f}"']
-asm+=['.section .rodata,"a",@progbits','.balign 8','.global atlas','atlas:','.incbin "atlas.bin"']
+asm+=['.section .rodata,"a",@progbits','.balign 8','.global hdOrbit','hdOrbit:','.incbin "orbit_hd.bin"']
 Path('imports.s').write_text('\n'.join(asm)+'\n')
 Path('layout.ld').write_text('''ENTRY(entry)
 SECTIONS {
@@ -41,9 +41,13 @@ for s in ('text','data','idata'):
  run('objcopy','-I','binary','-O','pe-x86-64','--binary-architecture=i386:x86-64','--rename-section','.data='+target+','+flags,s+'.bin',s+'.coff.o')
 # Embed a standard Common Controls v6 manifest for TaskDialog.
 manifest=b"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3" manifestVersion="1.0">
 <assemblyIdentity version="1.0.0.0" processorArchitecture="amd64" name="BloubPet.Desktop" type="win32"/>
 <dependency><dependentAssembly><assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/></dependentAssembly></dependency>
+<asmv3:application><asmv3:windowsSettings>
+<dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+<dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+</asmv3:windowsSettings></asmv3:application>
 </assembly>"""
 rsrcaddr=(symbols['_idataaddr']+Path('idata.bin').stat().st_size+4095)&~4095
 rsrcrva=rsrcaddr-0x400000

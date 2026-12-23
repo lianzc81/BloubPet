@@ -1,71 +1,150 @@
+<div align="center">
+
+<img src="docs/banner.png" alt="BloubPet · 桌面上的一点陪伴" width="100%">
+
 # 桌宠Bloub · BloubPet
 
-<img src="docs/icon.png" width="88" alt="BloubPet 图标">
+**让桌面多一点陪伴，给下班多一点仪式感。**
 
-一款轻量的 Windows 原生桌面宠物，源于 [Bloub](https://github.com/jeremy-prt/bloub)，在其形态与动画引擎基础上增加桌面交互。平时无需浏览器、联网或安装。
+[![Windows x64](https://img.shields.io/badge/Windows-x64-4B83C3?style=flat-square)](https://github.com/lianzc81/BloubPet/releases)
+![Native Win32](https://img.shields.io/badge/Native-Win32-6886A7?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/License-MIT-84A98C?style=flat-square)](LICENSE)
+[![Releases](https://img.shields.io/github/v/release/lianzc81/BloubPet?include_prereleases&style=flat-square&label=Release)](https://github.com/lianzc81/BloubPet/releases)
 
-![视线与倒计时预览](docs/gaze.png)
+[**下载 / Download**](https://github.com/lianzc81/BloubPet/releases) · [功能体验](#功能体验) · [使用指南](#使用指南) · [English](README_EN.md)
 
-**轻量、独立、离线可用。** 宠物本体不会追着鼠标走，只会用眼睛回应你。
+</div>
 
-## 使用
+BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开发的 Windows 原生桌面宠物。它不会追着鼠标乱跑，而是用眼睛、表情和小动作回应你；工作时安静陪伴，下班时还能和你一起离开。
 
-从 [Releases](https://github.com/lianzc81/BloubPet/releases) 直接下载 `BloubPet.exe`（Windows x64）并双击运行；也可下载 ZIP 包后解压。同一桌面会话只允许运行一个实例，重复启动不会产生第二只桌宠。升级前请先退出旧版；已有设置将继续沿用。
+单文件 EXE，无需安装、浏览器或运行时环境。正常使用可离线完成，只有主动检查更新时才联网。
 
-| 操作 | 效果 |
-|---|---|
-| 单击 | 兴奋表情 |
-| 双击 | 疑惑表情 |
-| 三击 | 彩色星环 Orbit 动画，结束恢复原形 |
-| 长按 | 害羞表情 |
-| 四击 | 生气表情 |
-| 拖动 | 移动宠物 |
-| 快速接近 | 害怕表情（全屏/近距离） |
-| 右键 | 设置与关于 |
+## 功能体验
 
-右键菜单支持 8 种形状、12 种颜色、全屏/近距离视线追踪、自动情绪、ZH/EN、下班倒计时、始终置顶、捕捉光点小游戏与退出。近距离模式下离开宠物后，视线居中并偶尔自然扫视。设置自动保存在本地（沿用 %APPDATA%\BloubDesk\settings.ini，以兼容旧版）。
-
-## ⏳ 下班倒计时
-
-右键宠物 → **下班倒计时（Work countdown）**：
-
-1. 点击「显示倒计时」开启或关闭。开启后头顶出现圆角数码管。
-2. 点击「设置下班时间」，输入 24 小时制时间（例如 `18:00`），默认 18:00。
-3. 倒计时按本地时间每秒更新，到点后显示 `00:00:00`，次日自动重新计时。
-
-不需要时可随时隐藏，设置会自动保存。
-
-![下班倒计时演示](docs/countdown.gif)
-
-## 检查更新
-
-右键 → 关于 → **检查更新**。关于页使用原生 Windows 弹窗并显示当前版本号；主动点击后，通过 GitHub 公开 Releases API 检查是否有更高版本。有更新时会显示新版本号，确认后直接从对应 GitHub Release 下载单文件 EXE 到系统下载文件夹，校验官方资产的文件大小及 SHA-256；校验失败不保留 EXE。下载完成后退出旧版、运行新 EXE 即可，无需解压，也不会自动运行或覆盖正在使用的程序。正常待机不访问网络。
-
-## 🎬 互动预览
-
-| 视线追踪 | 三连击 · 星环 |
+| 视线追踪 | 情绪与互动 |
 | :---: | :---: |
-| ![鼠标视线跟随](docs/gaze.gif) | ![原版 Orbit 星环动画](docs/orbit.gif) |
-| 全屏/近距离两种模式 | 动画结束恢复选定形态 |
+| <img src="docs/gaze.gif" alt="眼睛追踪鼠标" width="280"> | <img src="docs/orbit.gif" alt="三连击触发星环" width="280"> |
+| 全屏或近距离视线跟随，自然眨眼和扫视 | 自动情绪、鼠标互动及星环动画 |
 
-GIF 使用实际程序渲染与动画帧生成，为离线功能预览。
+| 下班倒计时 | 个性化 |
+| :---: | :---: |
+| <img src="docs/countdown.gif" alt="下班倒计时" width="280"> | <img src="docs/gallery.png" alt="八种形状和十二种配色" width="280"> |
+| 可设置下班时间，头顶显示实时数码管 | 8 种形状、12 种配色、中文 / English |
 
-## 构建（Linux x86-64）
+### 下班啦！今天怎么回家？
 
-构建环境需要 Node.js 24、Python 3、Pillow、GCC、GNU binutils（需支持 PE x86-64）、librsvg、libcairo、libgobject 和 `file`。例如 Debian/Ubuntu 安装依赖（Node.js 24 另外安装）：
+倒计时归零后，Bloub 会邀请你选择回家方式。地铁、自行车、汽车横向离开桌面，火箭则向上飞出。
 
-```sh
-sudo apt install gcc binutils python3 python3-pil librsvg2-2 libcairo2 libglib2.0-0 file
+<div align="center">
+<img src="docs/departure.png" width="260" alt="下班出行选择">
+<img src="docs/departure.gif" width="500" alt="四种离场动画">
+</div>
+
+选择交通工具后，宠物先跳上车，再驶离桌面；动画结束后退出程序。如果还想留它陪你工作，选择「暂不离开」即可。右键菜单也提供独立的离场预览，预览不会退出程序。
+
+> 上方动图来自程序的离线渲染，并非 Windows 实机录屏。离场功能自 v0.1.5 起提供。
+
+## 使用指南
+
+### 1. 下载并运行
+
+1. 打开 [GitHub Releases](https://github.com/lianzc81/BloubPet/releases)，选择需要的版本。
+2. 下载该版本的 **`BloubPet.exe`**，双击即可运行（Windows x64）。
+3. 或下载 `BloubPet-Windows-x64.zip`，解压后运行其中的 EXE。无需安装。
+
+升级之前请先退出正在运行的旧版。同一桌面会话只运行一只 Bloub，重复启动不会产生第二只宠物。
+
+### 2. 和 Bloub 互动
+
+| 鼠标操作 | 宠物反应 |
+| :--- | :--- |
+| 单击 | 兴奋 |
+| 双击 | 疑惑 |
+| 三连击 | 星环旋转 |
+| 四连击 | 生气 |
+| 长按 | 害羞 |
+| 拖动 | 移动宠物 |
+| 快速接近 | 害怕 |
+| 右键 | 打开设置菜单 |
+
+待机时，Bloub 根据鼠标活动、靠近、停留和闲置时间自然变化情绪。无需点按来切换表情。
+
+### 3. 自定义你的桌宠
+
+| 右键菜单 | 功能 |
+| :--- | :--- |
+| **大小** | 75% / 100% / 125% / 150%，跟随系统 DPI 自动适配 |
+| **形状 / 颜色** | 8 种形状、12 种颜色 |
+| **语言** | 简体中文 / English |
+| **视线追踪** | 全屏跟随或仅近距离跟随 |
+| **自动情绪** | 根据交互和闲置状态变化表情 |
+| **下班倒计时** | 显示倒计时、设置时间、预览离场 |
+| **小游戏** | 捕捉光点（15 秒），记录最高分 |
+| **始终置顶** | 控制宠物是否位于其他窗口前方 |
+
+不同分辨率、Windows 缩放比例和多显示器环境下，宠物、倒计时和离场弹窗会按当前屏幕的 DPI 适配。你也可以在「大小」菜单中手动微调，设置会自动保存。
+
+全屏模式下，眼睛会追踪整个屏幕上的鼠标；近距离模式下，仅在鼠标靠近时追踪，远离后恢复自然的待机视线。
+
+### 4. 设置下班时间
+
+右键 → **下班倒计时** → 「显示倒计时」。
+
+- 「设置下班时间」：输入 24 小时制，例如 `18:00`（默认 18:00）。
+- 倒计时按本地时间每秒更新，运行中归零后弹出出行选择。
+- 「预览离场动画」：随时试用四种动画，结束后宠物返回原位置。
+- 隐藏倒计时即可暂停这项功能。
+
+### 5. 检查更新
+
+右键 → **关于** →「检查更新」。
+
+发现新版本时，确认后即可直接下载新版 EXE 到系统下载文件夹。程序会校验 GitHub Release 中的文件大小和 SHA-256，校验失败不会保留文件。不自动覆盖当前程序，也不会自动运行新版。
+
+设置保存在本地的 `%APPDATA%\BloubDesk\settings.ini`，更换 EXE 后仍可沿用。此路径保留旧项目名称是为了兼容早期版本。
+
+## 技术与构建
+
+BloubPet 采用 C + Win32 原生窗口，将原始 Bloub 的矢量轮廓按显示器像素密度实时抗锯齿渲染；星环动画使用 432px 无损压缩图集，通过分层窗口透明显示。无需 Electron、浏览器内核或 Python 运行时。
+
+| 项目 | 说明 |
+| :--- | :--- |
+| 目标平台 | Windows x64 |
+| 渲染 | Win32 分层窗口、矢量抗锯齿、高清星环图集 |
+| 网络 | 仅主动检查更新和下载时访问 GitHub |
+| 配置 | 本地 INI，无需账户 |
+| 许可证 | MIT |
+
+<details>
+<summary><b>从源码构建（Linux x86-64）</b></summary>
+
+需要 Node.js 24、Python 3（Pillow）、GCC、GNU binutils（支持 PE x86-64）、Noto Sans CJK 字体、liblz4、librsvg、libcairo 和 libgobject。
+
+```bash
+sudo apt install gcc binutils python3 python3-pil fonts-noto-cjk liblz4-1 librsvg2-2 libcairo2 libglib2.0-0 file
+git clone https://github.com/lianzc81/BloubPet.git
+cd BloubPet
 bash build.sh
 ```
 
-脚本生成动画图集与眼睛矩阵，执行逻辑测试，然后生成独立 Windows x64 PE 文件 `BloubPet.exe`。图片为实际渲染的离线预览，已验证逻辑及 PE 链接，Windows GUI 尚未独立实机验证。
+构建脚本生成矢量轮廓、高清星环图集、眼睛矩阵、图标和出行资源，执行逻辑测试，并输出独立的 Windows x64 文件 `BloubPet.exe`。
 
-## About / 作者
- 
-项目仓库：[lianzc81/BloubPet](https://github.com/lianzc81/BloubPet)。
+</details>
 
-- 原作：Jérémy Perret（MIT）, [jeremy-prt/bloub](https://github.com/jeremy-prt/bloub)，基于 commit `b4bb3c1`。
-- Windows 适配：lianzc81（功能设计）& dot（开发）。
-- 特别鸣谢：苗蛋。
-- 保留原项目 [MIT 许可](LICENSE)。许可针对原项目代码，不代表对其参考的第三方形象取得授权。非 x.ai 官方项目。
+## 反馈与致谢
+
+欢迎在 [Issues](https://github.com/lianzc81/BloubPet/issues) 提交问题或功能建议。反馈显示问题时，请附上 BloubPet 版本、Windows 版本、显示器分辨率及系统缩放比例。
+
+- **作者：** lianzc81 / dot
+- **原作：** [Jérémy Perret · Bloub](https://github.com/jeremy-prt/bloub)（MIT，基于 commit `b4bb3c1`）
+- **特别鸣谢：** 苗蛋
+
+本项目保留原作 MIT 许可及版权声明，完整内容见 [LICENSE](LICENSE)。本项目非 xAI 官方项目。
+
+<div align="center">
+
+<img src="docs/icon.png" width="48" alt="BloubPet">
+<br>
+<sub>愿你每一天都能准时下班。</sub>
+
+</div>

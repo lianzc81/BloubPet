@@ -19,3 +19,7 @@ orbit_check
 demo_check
 *.raw
 BloubPet_preview.png
+
+departure_assets.h
+
+vector_assets.h
