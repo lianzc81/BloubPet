@@ -4,8 +4,8 @@ import struct
 def run(*args):sp.run(args,check=True)
 def out(*args):return sp.check_output(args,text=True)
 dlls={
-'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW CreateThread CloseHandle LoadLibraryW GetProcAddress FreeLibrary',
-'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush PostMessageW EnableWindow SetWindowTextW',
+'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW CreateMutexW GetLastError CreateThread CloseHandle LoadLibraryW GetProcAddress FreeLibrary',
+'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush FindWindowW PostMessageW EnableWindow SetWindowTextW',
 'gdi32.dll':'CreateCompatibleDC CreateDIBSection SelectObject DeleteObject DeleteDC GetStockObject CreateFontW SetTextColor SetBkMode',
 'shell32.dll':'ShellExecuteW',
 'winhttp.dll':'WinHttpOpen WinHttpConnect WinHttpOpenRequest WinHttpSetTimeouts WinHttpSendRequest WinHttpReceiveResponse WinHttpQueryHeaders WinHttpReadData WinHttpCloseHandle'}

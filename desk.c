@@ -12,7 +12,7 @@ I(H,GetModuleHandleW,(const W*));I(void,ExitProcess,(U));I(UL,GetTickCount64,(vo
 I(U,RegisterClassExW,(WC*));I(H,CreateWindowExW,(U,const W*,const W*,U,int,int,int,int,H,H,H,H));I(L,DefWindowProcW,(H,U,UL,L));I(B,ShowWindow,(H,int));I(B,GetMessageW,(MSG*,H,U,U));I(B,TranslateMessage,(MSG*));I(L,DispatchMessageW,(MSG*));I(void,PostQuitMessage,(int));I(H,LoadCursorW,(H,const W*));I(int,GetSystemMetrics,(int));I(UL,SetTimer,(H,UL,U,H));I(B,KillTimer,(H,UL));I(B,GetCursorPos,(POINT*));I(B,GetWindowRect,(H,RECT*));I(H,SetCapture,(H));I(B,ReleaseCapture,(void));I(B,SetWindowPos,(H,H,int,int,int,int,U));I(B,DestroyWindow,(H));I(H,GetDC,(H));I(int,ReleaseDC,(H,H));I(B,UpdateLayeredWindow,(H,H,POINT*,SIZE*,H,POINT*,U,BLEND*,U));
 I(H,CreatePopupMenu,(void));I(B,AppendMenuW,(H,U,UL,const W*));I(U,TrackPopupMenu,(H,U,int,int,int,H,const RECT*));I(B,DestroyMenu,(H));I(B,SetForegroundWindow,(H));I(H,SetFocus,(H));I(L,SendMessageW,(H,U,UL,L));I(int,GetWindowTextW,(H,W*,int));I(int,MessageBoxW,(H,const W*,const W*,U));
 I(H,CreateCompatibleDC,(H));I(H,CreateDIBSection,(H,BI*,U,void**,H,U));I(H,SelectObject,(H,H));I(B,DeleteObject,(H));I(B,DeleteDC,(H));I(H,GetStockObject,(int));I(H,CreateFontW,(int,int,int,int,int,U,U,U,U,U,U,U,U,const W*));I(U,SetTextColor,(H,U));I(int,SetBkMode,(H,int));I(H,SetCursor,(H));I(U,GetDoubleClickTime,(void));I(H,GetSysColorBrush,(int));I(H,ShellExecuteW,(H,const W*,const W*,const W*,const W*,int));
-I(H,LoadLibraryW,(const W*));I(void*,GetProcAddress,(H,const char*));I(B,FreeLibrary,(H));I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
+I(H,LoadLibraryW,(const W*));I(void*,GetProcAddress,(H,const char*));I(B,FreeLibrary,(H));I(H,CreateMutexW,(H,B,const W*));I(U,GetLastError,(void));I(H,FindWindowW,(const W*,const W*));I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
 I(H,WinHttpOpen,(const W*,U,const W*,const W*,U));I(H,WinHttpConnect,(H,const W*,W,U));I(H,WinHttpOpenRequest,(H,const W*,const W*,const W*,const W*,const W**,U));I(B,WinHttpSetTimeouts,(H,int,int,int,int));I(B,WinHttpSendRequest,(H,const W*,U,H,U,U,UL));I(B,WinHttpReceiveResponse,(H,H));I(B,WinHttpQueryHeaders,(H,U,const W*,H,U*,U*));I(B,WinHttpReadData,(H,H,U,U*));I(B,WinHttpCloseHandle,(H));
 #include "offsets.h"
 #include "moods.h"
@@ -22,7 +22,7 @@ extern const unsigned char atlas[] __attribute__((visibility("hidden")));
 #define WINH (WID+TOPPAD)
 #define NREACT (sizeof(reactions)/sizeof(reactions[0]))
 #define ORBIT_REACTION 10
-static H win,inst,mem,bmp,oldbmp;
+static H win,inst,mem,bmp,oldbmp,singleInstance;
 static U spritePixels[WID*WID];static U *pixels=spritePixels,*canvas;
 static U body[144*144],gesturePixels[144*144];static int bodyReady=-1,oldx=99999,oldy=99999,oldblink=-1,oldBody=-1,oldMood=-1,oldMix=-1;
 static W ini[520];
@@ -376,8 +376,8 @@ static void showTimeDialog(void){
  H font=p_GetStockObject(17);p_SendMessageW(label,0x30,(UL)font,1);p_SendMessageW(timeEdit,0x30,(UL)font,1);p_SendMessageW(ok,0x30,(UL)font,1);p_SendMessageW(cancel,0x30,(UL)font,1);p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeEdit);p_SendMessageW(timeEdit,0xb1,0,-1);
 }
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.1.2"
-#define APP_VERSION_CODE 1002
+#define APP_VERSION "v0.1.3"
+#define APP_VERSION_CODE 1003
 #define UPDATE_RESULT 0x8014
 static H aboutWindow;
 static const W *repoUrl=S("https://github.com/lianzc81/BloubPet");
@@ -552,7 +552,21 @@ static L wnd(H h,U m,UL w,L l){
  }
  return p_DefWindowProcW(h,m,w,l);
 }
+/* Retain a named mutex for the entire process lifetime. Windows releases it on exit. */
+static int singletonConflict(H lease,U error,H previous){return !lease||error==183||previous!=0;}
+static void acquireSingleInstance(void){
+ singleInstance=p_CreateMutexW(0,0,S("Local\\BloubPet.Singleton"));
+ U error=p_GetLastError();
+ H existing=p_FindWindowW(S("BloubDeskWindow"),0);
+ if(singletonConflict(singleInstance,error,existing)){
+  if(existing)p_SetForegroundWindow(existing);
+  else if(!singleInstance)p_MessageBoxW(0,S("BloubPet could not establish its single-instance lock."),S("BloubPet"),0x30);
+  if(singleInstance)p_CloseHandle(singleInstance);
+  p_ExitProcess(0);
+ }
+}
 void entry(void){
+ acquireSingleInstance();
  inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));tracking=p_GetPrivateProfileIntW(S("desk"),S("tracking"),1,ini)!=0;top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;best=(int)p_GetPrivateProfileIntW(S("desk"),S("best"),0,ini);lastScore=(int)p_GetPrivateProfileIntW(S("desk"),S("lastScore"),0,ini);shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;}else ini[0]=0;
  H dc=p_GetDC(0);mem=p_CreateCompatibleDC(dc);BI bi={0};bi.size=sizeof(bi);bi.width=WID;bi.height=-WINH;bi.planes=1;bi.bits=32;bmp=p_CreateDIBSection(dc,&bi,0,(void**)&canvas,0,0);p_ReleaseDC(0,dc);if(!mem||!bmp||!canvas)p_ExitProcess(1);oldbmp=p_SelectObject(mem,bmp);
  WC wc={0};wc.size=sizeof(wc);wc.proc=wnd;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDeskWindow");p_RegisterClassExW(&wc);
@@ -562,10 +576,11 @@ void entry(void){
  U sysGap=p_GetDoubleClickTime();if(sysGap>=100&&sysGap<=1000)clickGap=sysGap;
  started=p_GetTickCount64();lastMotion=started;moodAt=started>=450?started-450:0;nextMood=started+6000;rng^=(U)started;pollClock(started);showidle(0,0,1000);p_ShowWindow(win,4);p_SetTimer(win,1,16,0);
  MSG msg;while(p_GetMessageW(&msg,0,0,0)>0){p_TranslateMessage(&msg);p_DispatchMessageW(&msg);}
- p_SelectObject(mem,oldbmp);p_DeleteObject(bmp);p_DeleteDC(mem);p_ExitProcess(0);
+ p_SelectObject(mem,oldbmp);p_DeleteObject(bmp);p_DeleteDC(mem);if(singleInstance)p_CloseHandle(singleInstance);p_ExitProcess(0);
 }
 #ifdef TEST
 int main(void){
+if(singletonConflict((H)1,0,0)||!singletonConflict((H)1,183,0)||!singletonConflict((H)1,0,(H)1)||!singletonConflict(0,5,0))return 31;
 const char sampleJson[]="[{\"tag_name\":\"v0.1.4\",\"body\":\"fake tag_name: v9.9.9\",\"assets\":[{\"tag_name\":\"v6.0.0\"}]},{\"tag_name\":\"v0.1.2\"}]";
 if(versionTag("v0.1.1",6)!=1001||versionTag("bad",3)!=-1||versionTag("v1.2.3",6)!=1002003||versionTag("v1.2.3-beta",11)!=-1||releaseVersion(sampleJson,sizeof(sampleJson)-1)!=1004||releaseVersion("[]",2)!=-1)return 30;
 float a[9],b[9],m[9];attention=1024;matrixsingle(0,0,0,0,0,a);matrixsingle(0,0,128,0,0,b);matrixsingle(0,0,64,0,0,m);for(int i=0;i<9;i++)if(fabsf2(m[i]-(a[i]+b[i])*.5f)>0.001f)return 2;if((recolor(0xff111a27,0x3b93f0)&0xffffff)!=0x3b93f0||tintBody(0x80000000,0x3b93f0)!=0x801e4a78||tintBody(0,0xffffff)!=0)return 3;if(eyeforrgb(0xf1efe9)!=0x172333)return 4;target=0;newtarget();if(target==0||!targethit(targets[target].x,targets[target].y)||targethit(72,72))return 5;autoMoods=1;playing=0;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=1000;lastCursor.x=-99999;RECT r={0,0,144,144};POINT far={300,72},rush={72,72};moodTick(10000,far,r);moodTick(10016,rush,r);if(mood!=8)return 6;

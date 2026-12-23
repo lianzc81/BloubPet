@@ -8,7 +8,7 @@
 
 ## 使用
 
-从 [Releases](https://github.com/lianzc81/BloubPet/releases) 下载 Windows x64 版本，解压后双击 `BloubPet.exe`。旧版运行时请先退出；已有设置将继续沿用。
+从 [Releases](https://github.com/lianzc81/BloubPet/releases) 下载 Windows x64 版本，解压后双击 `BloubPet.exe`。同一桌面会话只允许运行一个实例，重复启动不会产生第二只桌宠。升级前请先退出旧版；已有设置将继续沿用。
 
 | 操作 | 效果 |
 |---|---|
