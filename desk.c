@@ -108,8 +108,18 @@ static int gazeTarget(int full,int dx,int dy){
  return (int)((215LL*215-d)*1024/(215LL*215-175LL*175));
 }
 static int contactPixel(int x,int y){if(x<0||y<0||x>=WID||y>=WID||bodyReady<0)return 0;return (body[y*WID+x]>>24)>64;}
+/* An actual fast approach, not nearby lateral motion, causes fear. */
+static int fastApproach(long long before,long long after,int speed){
+ return after<175LL*175&&before-after>1600&&speed>=1700;
+}
 static void contactMoodTick(UL now,POINT p,RECT r){
  int contact=contactPixel(p.x-r.left,p.y-r.top),mag=lastCursor.x==-99999?0:absval(p.x-lastCursor.x)+absval(p.y-lastCursor.y);UL span=now>sampleAt?now-sampleAt:16;
+ if(lastCursor.x!=-99999&&!grabbed){
+  int dx=p.x-(r.left+72),dy=p.y-(r.top+72),ox=lastCursor.x-(r.left+72),oy=lastCursor.y-(r.top+72);
+  long long after=dx*1LL*dx+dy*1LL*dy,before=ox*1LL*ox+oy*1LL*oy;
+  int speed=(int)(mag*1000LL/(long long)(span<8?8:span));
+  if(fastApproach(before,after,speed)){lastMotion=now;eventMood(8,1900,now);}
+ }
  if(contact&&!contactState){UL idle=now-lastMotion;contactAt=now;lastMotion=now;
   if(autoMoods&&!playing){if(idle>90000)eventMood(2,1500,now);else if(mag*1000LL/(long long)(span<8?8:span)>1700)eventMood(2,1400,now);else eventMood(11,1500,now);}}
  else if(!contact&&contactState){lastMotion=now;contactAt=0;}
@@ -133,10 +143,11 @@ static void moodTick(UL now,POINT p,RECT r){
  else if(hoverState&&dist>88LL*88){hoverState=0;hoverAt=0;}
  if(mag>=2){lastMotion=now;
   if(!playing){
-   if(wasIdle>=90000)eventMood(2,1800,now); // sudden return from a nap
-   else if(dist<65LL*65&&oldDist>100LL*100&&speed>=2100)eventMood(8,1900,now); // fast rush toward face
+   if(!grabbed&&fastApproach(oldDist,dist,speed))eventMood(8,1900,now); // rapid approach
+   else if(wasIdle>=90000)eventMood(2,1800,now); // sudden return from a nap
+   else if(dist<65LL*65&&oldDist<65LL*65&&speed>=3000)eventMood(8,1900,now); // sudden motion directly over face
    else if(entering&&entries>=3)eventMood(9,2300,now); // repeatedly approach and leave
-   else if(entering&&speed>=1700)eventMood(2,1500,now); // sudden approach
+   
    if(nearState&&mag>=8&&absval(moveX)+absval(moveY)>=8&&(mx*1LL*moveX+my*1LL*moveY)<0){
     if(!reversalAt||now-reversalAt>1400){reversalAt=now;reversals=1;}else reversals++;
     if(reversals>=3){eventMood(10,2300,now);reversals=0;reversalAt=now;}
@@ -622,9 +633,7 @@ static void about(H h){
  "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
  "Original author: Jérémy Perret (MIT)\nSpecial thanks: 苗蛋\n\n"
  "Interaction\n"
- "Click: excited  |  Double-click: confused\n"
- "Triple-click: orbit  |  Four taps: annoyed\n"
- "Hold: shy  |  Drag: move\n\n"
+ "Click: excited\nDouble-click: confused\nTriple-click: orbit\nFour clicks: annoyed\nHold: shy\nDrag: move\nFast approach: scared\n\n"
  "Right-click settings\n"
  "Shape / Color / Language\n"
  "Full screen or nearby tracking / Auto moods\n"
@@ -634,9 +643,7 @@ static void about(H h){
  "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
  "原作者：Jérémy Perret（MIT）\n特别鸣谢：苗蛋\n\n"
  "鼠标互动\n"
- "单击：兴奋  |  双击：疑惑\n"
- "三连击：星环  |  四连击：生气\n"
- "长按：害羞  |  拖动：移动\n\n"
+ "单击：兴奋\n双击：疑惑\n三击：星环\n四击：生气\n长按：害羞\n拖动：移动\n快速接近：害怕\n\n"
  "右键功能\n"
  "形状 / 颜色 / 语言\n"
  "全屏或近距离追踪 / 自动情绪\n"
@@ -655,7 +662,7 @@ static void about(H h){
   }else p_FreeLibrary(library);
  }
  /* Safe fallback for systems without the native task dialog. */
- const W *plain=tr(S("BloubPet " APP_VERSION "\nAuthor: lianzc81/dot\ngithub.com/lianzc81/BloubPet\nOriginal author: Jérémy Perret (MIT)\nSpecial thanks: 苗蛋\n\nClick: excited; double: confused; triple: orbit; four taps: annoyed.\nHold: shy; drag: move.\nRight-click for appearance, tracking, countdown and more.\n\nCheck for updates?"),S("桌宠Bloub " APP_VERSION "\n作者：lianzc81/dot\ngithub.com/lianzc81/BloubPet\n原作者：Jérémy Perret（MIT）\n特别鸣谢：苗蛋\n\n单击兴奋、双击疑惑、三连击星环、四连击生气。\n长按害羞；拖动移动。\n右键可设置外观、追踪、倒计时等。\n\n是否检查更新？"));
+ const W *plain=tr(S("BloubPet " APP_VERSION "\nAuthor: lianzc81/dot\ngithub.com/lianzc81/BloubPet\nOriginal author: Jérémy Perret (MIT)\nSpecial thanks: 苗蛋\n\nClick: excited; double: confused; triple: orbit; four taps: annoyed.\nHold: shy; drag: move; fast approach: scared.\nRight-click for appearance, tracking, countdown and more.\n\nCheck for updates?"),S("桌宠Bloub " APP_VERSION "\n作者：lianzc81/dot\ngithub.com/lianzc81/BloubPet\n原作者：Jérémy Perret（MIT）\n特别鸣谢：苗蛋\n\n单击兴奋、双击疑惑、三连击星环、四连击生气。\n长按害羞；拖动移动；快速接近害怕。\n右键可设置外观、追踪、倒计时等。\n\n是否检查更新？"));
  if(p_MessageBoxW(h,plain,tr(S("About BloubPet"),S("关于桌宠Bloub")),0x24)==6)beginUpdate(h);
 }
 static void menu(H h){resetClicks();H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu();POINT p;p_GetCursorPos(&p);W rec[64]={0},personality[64]={0},end[48]={0},time[6];timeText(time,endmin);
@@ -721,6 +728,7 @@ if(singletonConflict((H)1,0,0)||!singletonConflict((H)1,183,0)||!singletonConfli
 const char sampleJson[]="[{\"tag_name\":\"v0.1.4\",\"body\":\"fake tag_name: v9.9.9\",\"assets\":[{\"tag_name\":\"v6.0.0\"}]},{\"tag_name\":\"v0.1.2\"}]";
 if(versionTag("v0.1.1",6)!=1001||versionTag("bad",3)!=-1||versionTag("v1.2.3",6)!=1002003||versionTag("v1.2.3-beta",11)!=-1||releaseVersion(sampleJson,sizeof(sampleJson)-1)!=1004||releaseVersion("[]",2)!=-1)return 30;
 float a[9],b[9],m[9];attention=1024;matrixsingle(0,0,0,0,0,a);matrixsingle(0,0,128,0,0,b);matrixsingle(0,0,64,0,0,m);for(int i=0;i<9;i++)if(fabsf2(m[i]-(a[i]+b[i])*.5f)>0.001f)return 2;if((recolor(0xff111a27,0x3b93f0)&0xffffff)!=0x3b93f0||tintBody(0x80000000,0x3b93f0)!=0x801e4a78||tintBody(0,0xffffff)!=0)return 3;if(eyeforrgb(0xf1efe9)!=0x172333)return 4;target=0;newtarget();if(target==0||!targethit(targets[target].x,targets[target].y)||targethit(72,72))return 5;autoMoods=1;playing=0;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=1000;lastCursor.x=-99999;RECT r={0,0,144,144};POINT far={300,72},rush={72,72};moodTick(10000,far,r);moodTick(10016,rush,r);if(mood!=8)return 6;
+if(!fastApproach(250LL*250,120LL*120,2300)||fastApproach(250LL*250,120LL*120,300)||fastApproach(120LL*120,160LL*160,2300))return 33;
 tapAt=0;taps=0;clickAt=0;
 if(clickKind(20000,50)!=1||clickKind(20200,50)!=2||clickKind(20400,50)!=5||clickKind(20600,50)!=4||clickKind(22000,600)!=3)return 7;
 float sx,sy,ox,oy;gesturePose(1,85,&sx,&sy,&ox,&oy);if(sx<1.05f||sy>.95f)return 8;gesturePose(4,85,&sx,&sy,&ox,&oy);if(ox<1.f)return 9;
@@ -740,6 +748,8 @@ if(displayGaze(-288,768,0)!=-288||displayGaze(-288,768,1024)!=768||displayGaze(-
 bodyReady=0;body[72*WID+72]=0xff111a27;if(!contactPixel(72,72)||contactPixel(0,0)||contactPixel(-1,72))return 11;
 tracking=0;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=30000;lastCursor=far;sampleAt=30000;contactState=0;
 moodTick(31000,rush,r);if(mood!=11||!contactState)return 14;
+mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=31000;lastCursor=far;sampleAt=32000;contactState=0;
+POINT approach={200,72};moodTick(32016,approach,r);if(mood!=8||contactState)return 34;
 if(remain(17,59,59,1080)!=1||remain(18,0,0,1080)!=0||parseTime(S("18:30"))!=1110||parseTime(S("24:00"))!=-1||parseTime(S("18:60"))!=-1)return 10;
 return !(step(0,90)==18&&step(30,30)==30&&inside(0,20.5f,9.3f,20.6f)&&!inside(0,21.f,9.3f,20.6f)&&baselineMood(100000,0,0,0)==15&&baselineMood(35000,0,0,0)==14&&baselineMood(1,1,0,0)==11&&baselineMood(100,0,0,0)==1&&baselineMood(6000,0,0,0)==0&&baselineMood(2200,1,1,2200)==4&&baselineMood(5000,1,1,5000)==13&&gameMood(9,0)==5&&gameMood(3,1)==12&&gameMood(0,0)==7&&gameMood(2,0)==10);}
 #endif
