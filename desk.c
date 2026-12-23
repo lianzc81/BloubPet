@@ -19,7 +19,6 @@ extern const unsigned char atlas[] __attribute__((visibility("hidden")));
 #define TOPPAD 30
 #define WINH (WID+TOPPAD)
 #define NREACT (sizeof(reactions)/sizeof(reactions[0]))
-#define NOTIFY_REACTION 4
 #define ORBIT_REACTION 10
 static H win,inst,mem,bmp,oldbmp;
 static U spritePixels[WID*WID];static U *pixels=spritePixels,*canvas;
@@ -41,7 +40,7 @@ static int zh;
 static const W *tr(const W *en,const W *cn){return zh?cn:en;}
 
 static int best=0,lastScore=0,playing=0,score=0,target=0,color=0,colorPrev=0,lastTint=-1;
-static UL colorAt=0,pressAt=0,clickAt=0,gestureAt=0,pendingNotify=0;
+static UL colorAt=0,pressAt=0,clickAt=0,gestureAt=0,pendingDouble=0;
 static U clickGap=330;
 static int zh=0,clockOn=0,endmin=1080,clockValue=-1;static UL clockPoll=0;static H timeDialog,timeEdit;static int gesture=0;static U eyeColor=0xf4f8ff;
 static const U palette[]={0x111a27,0x8b5e3c,0xe8483f,0xf08a24,0xf0b429,0x3ecf8e,0x2fbfa0,0x3b93f0,0x8b5cf6,0xe152b0,0xa3a3a3,0xf1efe9};
@@ -73,23 +72,23 @@ static void chooseShape(int want){UL now=p_GetTickCount64();if(want<0||want>=8||
 
 static void chooseColor(int c){if(c<0||c>=12||c==color)return;colorPrev=color;color=c;colorAt=p_GetTickCount64();put(S("color"),color);lastTint=-1;lastframe=-1;}
 static void eventMood(int m,UL hold,UL now){if(autoMoods&&!playing&&now>=moodHold&&now-moodAt>=450&&(!eventAt||now-eventAt>=1400)){setMood(m,hold,now);eventAt=now;}}
-static void resetClicks(void){clickAt=0;tapAt=0;taps=0;pendingNotify=0;}
+static void resetClicks(void){clickAt=0;tapAt=0;taps=0;pendingDouble=0;}
 static int clickKind(UL now,UL held){
  if(held>=500){resetClicks();return 3;}
  if(!clickAt||now-clickAt>clickGap){resetClicks();tapAt=now;taps=1;}else taps++;
  clickAt=now;
  if(taps>=4){resetClicks();return 4;}
- return taps==3?5:taps; // 1 = excitement, 2 = notification, 5 = orbit
+ return taps==3?5:taps; // 1 = excitement, 2 = confusion, 5 = orbit
 }
-static void flushNotify(UL now){
- if(!pendingNotify||now<pendingNotify||grabbed)return;
- resetClicks();gesture=0;react=NOTIFY_REACTION;reactStart=now;lastframe=-1;
- setMood(2,3300,now);
+static void flushDouble(UL now){
+ if(!pendingDouble||now<pendingDouble||grabbed)return;
+ resetClicks();gesture=0;react=-1;lastframe=-1;
+ setMood(10,2400,now);
 }
 static void interact(UL now,UL held){
- int k=clickKind(now,held);pendingNotify=0;gesture=k;gestureAt=now;lastMotion=now;react=-1;lastframe=-1;
+ int k=clickKind(now,held);pendingDouble=0;gesture=k;gestureAt=now;lastMotion=now;react=-1;lastframe=-1;
  if(k==1)setMood(3,2200,now);
- else if(k==2){gesture=0;pendingNotify=now+clickGap;} // wait for a possible third click
+ else if(k==2){gesture=0;pendingDouble=now+clickGap;} // wait for a possible third click
  else if(k==5){gesture=0;react=ORBIT_REACTION;reactStart=now;setMood(5,4500,now);}
  else if(k==3)setMood(13,3000,now);
  else if(k==4)setMood(6,2800,now);
@@ -343,7 +342,7 @@ static void showidle(int x,int y,int blink){
  overlay();if(present()){lastframe=-2;oldx=x;oldy=y;oldblink=blink;oldBody=bi;oldMood=mc;oldMix=attention;lastTint=(int)tint;}
 }
 static void tick(void){
- UL now=p_GetTickCount64(),dt=now-started;pollClock(now);flushNotify(now);
+ UL now=p_GetTickCount64(),dt=now-started;pollClock(now);flushDouble(now);
  if(gesture&&now-gestureAt>=(UL)gestureDuration(gesture)){gesture=0;lastframe=-1;}if(playing&&now-gameStart>=15000)finishgame();if(resultUntil&&now>=resultUntil){resultUntil=0;lastframe=-1;}
  POINT p;RECT r;
  if(morphing&&now-shapeAt>=450){morphing=0;shapeFrom=shape;if(shapeQueued>=0){int q=shapeQueued;shapeQueued=-1;chooseShape(q);}}
@@ -418,7 +417,7 @@ static void about(H h){
  aboutLink=aboutText(aboutWindow,S("github.com/lianzc81/BloubPet"),22,63,242,20,0x100,401,aboutLinkFont?aboutLinkFont:font);
  aboutText(aboutWindow,tr(S("Original author: Jérémy Perret (MIT)"),S("原作者：Jérémy Perret（MIT）")),22,84,390,19,0,0,font);
  const W *en=S("INTERACTION\n"
- "Click: excited  |  Double-click: notification\n"
+ "Click: excited  |  Double-click: confused\n"
  "Triple-click: colorful orbit\n"
  "Long press: shy  |  Repeated pokes: annoyed\n"
  "Drag: reposition pet\n\n"
@@ -431,7 +430,7 @@ static void about(H h){
  "Catch the Glow: click the glow for 15 seconds\n"
  "Always on top / Next animation / Exit");
  const W *cn=S("鼠标互动\n"
- "单击：兴奋  |  双击：通知\n"
+ "单击：兴奋  |  双击：疑惑\n"
  "三连击：彩色星环旋转\n"
  "长按：害羞  |  连续戳：生气\n"
  "拖动：移动宠物\n\n"
@@ -493,11 +492,11 @@ tapAt=0;taps=0;clickAt=0;
 if(clickKind(20000,50)!=1||clickKind(20200,50)!=2||clickKind(20400,50)!=5||clickKind(20600,50)!=4||clickKind(22000,600)!=3)return 7;
 float sx,sy,ox,oy;gesturePose(1,85,&sx,&sy,&ox,&oy);if(sx<1.05f||sy>.95f)return 8;gesturePose(4,85,&sx,&sy,&ox,&oy);if(ox<1.f)return 9;
 resetClicks();interact(30000,50);if(mood!=3||gesture!=1)return 21;interact(30200,50);
-if(react!=-1||pendingNotify!=30530)return 22;flushNotify(30529);if(react!=-1)return 23;
-interact(30400,50);if(react!=ORBIT_REACTION||reactStart!=30400||gesture!=0||pendingNotify||reactions[react].start!=1575)return 12;
-flushNotify(30800);if(react!=ORBIT_REACTION)return 24;
-resetClicks();interact(40000,50);interact(40200,50);flushNotify(40530);
-if(react!=NOTIFY_REACTION||pendingNotify||reactions[react].start!=645)return 25;
+if(react!=-1||pendingDouble!=30530)return 22;flushDouble(30529);if(react!=-1)return 23;
+interact(30400,50);if(react!=ORBIT_REACTION||reactStart!=30400||gesture!=0||pendingDouble||reactions[react].start!=1575)return 12;
+flushDouble(30800);if(react!=ORBIT_REACTION)return 24;
+resetClicks();interact(40000,50);interact(40200,50);flushDouble(40530);
+if(react!=-1||pendingDouble||mood!=10||moodHold!=42930)return 25;
 if(gazeTarget(1,4000,4000)!=1024||gazeTarget(0,0,0)!=1024||gazeTarget(0,175,0)!=1024||gazeTarget(0,215,0)!=0||gazeTarget(0,900,900)!=0||gazeTarget(0,195,0)<=0||gazeTarget(0,195,0)>=1024)return 13;
 int ax,ay;ambientGaze(0,&ax,&ay);if(ax||ay)return 15;
 ambientGaze(5000,&ax,&ay);if(ax>=-200)return 16;
