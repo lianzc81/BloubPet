@@ -12,7 +12,7 @@ I(H,GetModuleHandleW,(const W*));I(void,ExitProcess,(U));I(UL,GetTickCount64,(vo
 I(U,RegisterClassExW,(WC*));I(H,CreateWindowExW,(U,const W*,const W*,U,int,int,int,int,H,H,H,H));I(L,DefWindowProcW,(H,U,UL,L));I(B,ShowWindow,(H,int));I(B,GetMessageW,(MSG*,H,U,U));I(B,TranslateMessage,(MSG*));I(L,DispatchMessageW,(MSG*));I(void,PostQuitMessage,(int));I(H,LoadCursorW,(H,const W*));I(int,GetSystemMetrics,(int));I(UL,SetTimer,(H,UL,U,H));I(B,KillTimer,(H,UL));I(B,GetCursorPos,(POINT*));I(B,GetWindowRect,(H,RECT*));I(H,SetCapture,(H));I(B,ReleaseCapture,(void));I(B,SetWindowPos,(H,H,int,int,int,int,U));I(B,DestroyWindow,(H));I(H,GetDC,(H));I(int,ReleaseDC,(H,H));I(B,UpdateLayeredWindow,(H,H,POINT*,SIZE*,H,POINT*,U,BLEND*,U));
 I(H,CreatePopupMenu,(void));I(B,AppendMenuW,(H,U,UL,const W*));I(U,TrackPopupMenu,(H,U,int,int,int,H,const RECT*));I(B,DestroyMenu,(H));I(B,SetForegroundWindow,(H));I(H,SetFocus,(H));I(L,SendMessageW,(H,U,UL,L));I(int,GetWindowTextW,(H,W*,int));I(int,MessageBoxW,(H,const W*,const W*,U));
 I(H,CreateCompatibleDC,(H));I(H,CreateDIBSection,(H,BI*,U,void**,H,U));I(H,SelectObject,(H,H));I(B,DeleteObject,(H));I(B,DeleteDC,(H));I(H,GetStockObject,(int));I(H,CreateFontW,(int,int,int,int,int,U,U,U,U,U,U,U,U,const W*));I(U,SetTextColor,(H,U));I(int,SetBkMode,(H,int));I(H,SetCursor,(H));I(U,GetDoubleClickTime,(void));I(H,GetSysColorBrush,(int));I(H,ShellExecuteW,(H,const W*,const W*,const W*,const W*,int));
-I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
+I(H,LoadLibraryW,(const W*));I(void*,GetProcAddress,(H,const char*));I(B,FreeLibrary,(H));I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
 I(H,WinHttpOpen,(const W*,U,const W*,const W*,U));I(H,WinHttpConnect,(H,const W*,W,U));I(H,WinHttpOpenRequest,(H,const W*,const W*,const W*,const W*,const W**,U));I(B,WinHttpSetTimeouts,(H,int,int,int,int));I(B,WinHttpSendRequest,(H,const W*,U,H,U,U,UL));I(B,WinHttpReceiveResponse,(H,H));I(B,WinHttpQueryHeaders,(H,U,const W*,H,U*,U*));I(B,WinHttpReadData,(H,H,U,U*));I(B,WinHttpCloseHandle,(H));
 #include "offsets.h"
 #include "moods.h"
@@ -376,10 +376,10 @@ static void showTimeDialog(void){
  H font=p_GetStockObject(17);p_SendMessageW(label,0x30,(UL)font,1);p_SendMessageW(timeEdit,0x30,(UL)font,1);p_SendMessageW(ok,0x30,(UL)font,1);p_SendMessageW(cancel,0x30,(UL)font,1);p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeEdit);p_SendMessageW(timeEdit,0xb1,0,-1);
 }
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.1.1"
-#define APP_VERSION_CODE 1001
+#define APP_VERSION "v0.1.2"
+#define APP_VERSION_CODE 1002
 #define UPDATE_RESULT 0x8014
-static H aboutWindow,aboutLink,aboutTitleFont,aboutLinkFont,aboutBodyFont,aboutHeadFont,aboutMutedFont,aboutCheck,aboutAuthor,aboutOriginal,aboutFooter;
+static H aboutWindow;
 static const W *repoUrl=S("https://github.com/lianzc81/BloubPet");
 static const W *releasesUrl=S("https://github.com/lianzc81/BloubPet/releases");
 static int updateBusy=0,updateFound=-1;
@@ -444,13 +444,13 @@ static void openPage(H parent,const W *url){
 }
 static void beginUpdate(H parent){
  if(updateBusy)return;updateBusy=1;
- if(aboutCheck){p_EnableWindow(aboutCheck,0);p_SetWindowTextW(aboutCheck,tr(S("Checking…"),S("检查中…")));}
+ if(aboutWindow)p_SendMessageW(aboutWindow,0x46f,403,0);
  H t=p_CreateThread(0,0,updateWorker,0,0,0);
  if(t)p_CloseHandle(t);else p_PostMessageW(win,UPDATE_RESULT,0,-1);
 }
 static void finishUpdate(int found){
  H parent=aboutWindow?aboutWindow:win;updateBusy=0;updateFound=found;
- if(aboutCheck){p_EnableWindow(aboutCheck,1);p_SetWindowTextW(aboutCheck,tr(S("Check updates"),S("检查更新")));}
+ if(aboutWindow)p_SendMessageW(aboutWindow,0x46f,403,1);
  if(found<0){
   int a=p_MessageBoxW(parent,tr(S("Could not check GitHub releases. Open the releases page?"),S("暂时无法检查 GitHub 版本，是否打开发布页？")),tr(S("Check updates"),S("检查更新")),0x24);
   if(a==6)openPage(parent,releasesUrl);return;
@@ -461,60 +461,68 @@ static void finishUpdate(int found){
  append(b,tr(S("\n\nOpen GitHub to download it?"),S("\n\n是否前往 GitHub 下载更新？")));
  if(p_MessageBoxW(parent,b,tr(S("Update available"),S("发现更新")),0x24)==6)openPage(parent,releasesUrl);
 }
-static L aboutProc(H h,U msg,UL w,L l){
- if(msg==0x111){
-  U id=w&0xffff;
-  if(id==401){openPage(h,repoUrl);return 0;}
-  if(id==403){beginUpdate(h);return 0;}
- }
- if(msg==0x138){
-  U c=(H)l==aboutLink?0x00c17a24:((H)l==aboutAuthor||(H)l==aboutOriginal||(H)l==aboutFooter)?0x00807870:0x00352e25;
-  p_SetTextColor((H)w,c);p_SetBkMode((H)w,1);return (L)p_GetStockObject(0);
- }
- if(msg==0x20&&(H)w==aboutLink){p_SetCursor(p_LoadCursorW(0,(const W*)32649));return 1;}
- if(msg==0x10){p_DestroyWindow(h);return 0;}
- if(msg==2){
-  aboutWindow=0;aboutLink=0;aboutCheck=0;aboutAuthor=0;aboutOriginal=0;aboutFooter=0;
-  H *fonts[]={&aboutTitleFont,&aboutLinkFont,&aboutBodyFont,&aboutHeadFont,&aboutMutedFont};
-  for(int i=0;i<5;i++)if(*fonts[i]){p_DeleteObject(*fonts[i]);*fonts[i]=0;}
-  return 0;
- }
- return p_DefWindowProcW(h,msg,w,l);
-}
-static H aboutText(H h,const W*text,int x,int y,int width,int height,U style,int id,H font){
- H v=p_CreateWindowExW(0,S("STATIC"),text,0x50000000|style,x,y,width,height,h,(H)(L)id,inst,0);
- if(v&&font)p_SendMessageW(v,0x30,(UL)font,1);return v;
-}
-static H aboutFont(int height,int weight,U underline){
- return p_CreateFontW(-height,0,0,0,weight,0,underline,0,1,0,0,5,0,tr(S("Segoe UI"),S("Microsoft YaHei UI")));
+/* Native Windows TaskDialog keeps the original system-dialog appearance,
+   with a real repository link and a standard Check updates button. */
+typedef struct __attribute__((packed)){int id;const W *text;} TDB;
+typedef int (*TDCB)(H,U,UL,L,L);
+typedef struct __attribute__((packed)){
+ U size;H owner,instance;U flags,common;const W *title,*icon,*instruction,*content;
+ U buttons;const TDB *buttonList;int defButton;U radios;const TDB *radioList;int defRadio;
+ const W *verify,*expanded,*expandText,*collapseText,*footerIcon,*footer;
+ TDCB callback;L data;U width;
+} TDC;
+_Static_assert(sizeof(TDC)==160,"Win64 TASKDIALOGCONFIG is byte-packed");
+_Static_assert(sizeof(TDB)==12,"Win64 TASKDIALOG_BUTTON is byte-packed");
+static int aboutCallback(H h,U msg,UL w,L l,L data){
+ (void)l;(void)data;
+ if(msg==0){aboutWindow=h;if(updateBusy)p_SendMessageW(h,0x46f,403,0);}
+ else if(msg==3){openPage(h,repoUrl);}
+ else if(msg==2&&w==403){beginUpdate(h);return 1;}
+ else if(msg==5){aboutWindow=0;}
+ return 0;
 }
 static void about(H h){
  if(aboutWindow){p_SetForegroundWindow(aboutWindow);return;}
- WC wc={0};wc.size=sizeof(wc);wc.proc=aboutProc;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.brush=(H)6;wc.name=S("BloubPetAbout");p_RegisterClassExW(&wc);
- int ww=460,hh=418,sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1);
- aboutWindow=p_CreateWindowExW(0,wc.name,tr(S("About BloubPet"),S("关于桌宠Bloub")),0x00c80000,(sw-ww)/2,(sh-hh)/2,ww,hh,h,0,inst,0);
- if(!aboutWindow)return;
- H fallback=p_GetStockObject(17);
- aboutTitleFont=aboutFont(25,600,0);aboutLinkFont=aboutFont(15,400,1);aboutBodyFont=aboutFont(15,400,0);aboutHeadFont=aboutFont(16,600,0);aboutMutedFont=aboutFont(13,400,0);
- H title=aboutTitleFont?aboutTitleFont:fallback,body=aboutBodyFont?aboutBodyFont:fallback,head=aboutHeadFont?aboutHeadFont:fallback,muted=aboutMutedFont?aboutMutedFont:fallback,link=aboutLinkFont?aboutLinkFont:body;
- aboutText(aboutWindow,tr(S("BloubPet  " APP_VERSION),S("桌宠Bloub  " APP_VERSION)),24,15,390,32,0,0,title);
- aboutAuthor=aboutText(aboutWindow,tr(S("Author: lianzc81/dot"),S("作者：lianzc81/dot")),24,51,390,20,0,0,body);
- aboutLink=aboutText(aboutWindow,S("github.com/lianzc81/BloubPet"),24,74,265,21,0x100,401,link);
- aboutOriginal=aboutText(aboutWindow,tr(S("Original: Jérémy Perret (MIT)"),S("原作者：Jérémy Perret（MIT）")),24,98,390,19,0,0,muted);
- aboutText(aboutWindow,S(""),24,125,392,2,0x10,0,body);
- aboutText(aboutWindow,tr(S("INTERACTION"),S("鼠标互动")),24,140,196,23,0,0,head);
- aboutText(aboutWindow,tr(S("SETTINGS"),S("右键功能")),232,140,192,23,0,0,head);
- const W *leftEn[]={S("Click · Excited"),S("Double · Confused"),S("Triple · Orbit"),S("Four taps · Annoyed"),S("Hold · Shy"),S("Drag · Move")};
- const W *leftCn[]={S("单击 · 兴奋"),S("双击 · 疑惑"),S("三连击 · 星环"),S("四连击 · 生气"),S("长按 · 害羞"),S("拖动 · 移动")};
- const W *rightEn[]={S("Shape / Color"),S("Full / nearby tracking"),S("Auto moods"),S("Work countdown"),S("Catch the Glow (15s)"),S("Language / Topmost"),S("Exit")};
- const W *rightCn[]={S("形状 / 颜色"),S("全屏 / 近距离追踪"),S("自动情绪"),S("下班倒计时"),S("捕捉光点（15秒）"),S("语言 / 始终置顶"),S("退出")};
- for(int i=0;i<6;i++)aboutText(aboutWindow,tr(leftEn[i],leftCn[i]),24,166+i*22,198,21,0,0,body);
- for(int i=0;i<7;i++)aboutText(aboutWindow,tr(rightEn[i],rightCn[i]),232,166+i*22,193,21,0,0,body);
- aboutText(aboutWindow,S(""),24,323,392,2,0x10,0,body);
- aboutFooter=aboutText(aboutWindow,tr(S("Portable  ·  Settings saved locally"),S("免安装  ·  设置自动保存")),24,336,245,23,0,0,muted);
- aboutCheck=p_CreateWindowExW(0,S("BUTTON"),updateBusy?tr(S("Checking…"),S("检查中…")):tr(S("Check updates"),S("检查更新")),0x50010000,295,331,120,30,aboutWindow,(H)403,inst,0);
- p_SendMessageW(aboutCheck,0x30,(UL)body,1);if(updateBusy)p_EnableWindow(aboutCheck,0);
- p_ShowWindow(aboutWindow,5);p_SetForegroundWindow(aboutWindow);p_SetFocus(aboutCheck);
+ const W *en=S("BloubPet " APP_VERSION "\n"
+ "Author: lianzc81/dot\n"
+ "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
+ "Original author: Jérémy Perret (MIT)\n\n"
+ "Interaction\n"
+ "Click: excited  |  Double-click: confused\n"
+ "Triple-click: orbit  |  Four taps: annoyed\n"
+ "Hold: shy  |  Drag: move\n\n"
+ "Right-click settings\n"
+ "Shape / Color / Language\n"
+ "Full screen or nearby tracking / Auto moods\n"
+ "Work countdown / Catch the Glow / Always on top / Exit");
+ const W *cn=S("桌宠Bloub " APP_VERSION "\n"
+ "作者：lianzc81/dot\n"
+ "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
+ "原作者：Jérémy Perret（MIT）\n\n"
+ "鼠标互动\n"
+ "单击：兴奋  |  双击：疑惑\n"
+ "三连击：星环  |  四连击：生气\n"
+ "长按：害羞  |  拖动：移动\n\n"
+ "右键功能\n"
+ "形状 / 颜色 / 语言\n"
+ "全屏或近距离追踪 / 自动情绪\n"
+ "下班倒计时 / 捕捉光点 / 始终置顶 / 退出");
+ H library=p_LoadLibraryW(S("comctl32.dll"));
+ if(library){
+  typedef int(*TaskDialogFn)(const TDC*,int*,int*,B*);
+  TaskDialogFn td=(TaskDialogFn)p_GetProcAddress(library,"TaskDialogIndirect");
+  if(td){
+   TDB button={403,tr(S("Check updates"),S("检查更新"))};
+   TDC cfg={0};cfg.size=sizeof(cfg);cfg.owner=h;cfg.flags=1|8;cfg.common=1;
+   cfg.title=tr(S("About BloubPet"),S("关于桌宠Bloub"));cfg.icon=(const W*)(UL)(W)-3;
+   cfg.content=tr(en,cn);cfg.buttons=1;cfg.buttonList=&button;cfg.defButton=1;cfg.callback=aboutCallback;
+   int clicked=0,hr=td(&cfg,&clicked,0,0);p_FreeLibrary(library);aboutWindow=0;
+   if(hr>=0)return;
+  }else p_FreeLibrary(library);
+ }
+ /* Safe fallback for systems without the native task dialog. */
+ const W *plain=tr(S("BloubPet " APP_VERSION "\nAuthor: lianzc81/dot\ngithub.com/lianzc81/BloubPet\nOriginal author: Jérémy Perret (MIT)\n\nClick: excited; double: confused; triple: orbit; four taps: annoyed.\nHold: shy; drag: move.\nRight-click for appearance, tracking, countdown and more.\n\nCheck for updates?"),S("桌宠Bloub " APP_VERSION "\n作者：lianzc81/dot\ngithub.com/lianzc81/BloubPet\n原作者：Jérémy Perret（MIT）\n\n单击兴奋、双击疑惑、三连击星环、四连击生气。\n长按害羞；拖动移动。\n右键可设置外观、追踪、倒计时等。\n\n是否检查更新？"));
+ if(p_MessageBoxW(h,plain,tr(S("About BloubPet"),S("关于桌宠Bloub")),0x24)==6)beginUpdate(h);
 }
 static void menu(H h){resetClicks();H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu();POINT p;p_GetCursorPos(&p);W rec[64]={0},personality[64]={0},end[48]={0},time[6];timeText(time,endmin);
  append(rec,tr(S("Last "),S("上次 ")));number(rec,lastScore);append(rec,tr(S("  |  Best "),S("  |  最高 ")));number(rec,best);
