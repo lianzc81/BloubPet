@@ -16,4 +16,6 @@ layout.ld
 test_desk
 glance_check
 orbit_check
+demo_check
+*.raw
 BloubPet_preview.png
