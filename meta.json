@@ -1,0 +1,198 @@
+{
+  "w": 144,
+  "cols": 13,
+  "rows": 11,
+  "blink": 3,
+  "frames": 3760,
+  "reactions": [
+    {
+      "name": "thinking",
+      "start": 1,
+      "count": 191
+    },
+    {
+      "name": "wink",
+      "start": 192,
+      "count": 131
+    },
+    {
+      "name": "wide",
+      "start": 323,
+      "count": 143
+    },
+    {
+      "name": "alert",
+      "start": 466,
+      "count": 179
+    },
+    {
+      "name": "notify",
+      "start": 645,
+      "count": 167
+    },
+    {
+      "name": "exclaim",
+      "start": 812,
+      "count": 155
+    },
+    {
+      "name": "sleep",
+      "start": 967,
+      "count": 179
+    },
+    {
+      "name": "egg",
+      "start": 1146,
+      "count": 143
+    },
+    {
+      "name": "hexagon",
+      "start": 1289,
+      "count": 131
+    },
+    {
+      "name": "play",
+      "start": 1420,
+      "count": 155
+    },
+    {
+      "name": "orbit",
+      "start": 1575,
+      "count": 239
+    },
+    {
+      "name": "burst",
+      "start": 1814,
+      "count": 191
+    },
+    {
+      "name": "comet",
+      "start": 2005,
+      "count": 179
+    }
+  ],
+  "shapes": [
+    {
+      "name": "cercle",
+      "start": 2184,
+      "count": 1
+    },
+    {
+      "name": "galet",
+      "start": 2185,
+      "count": 1
+    },
+    {
+      "name": "squircle",
+      "start": 2186,
+      "count": 1
+    },
+    {
+      "name": "capsule",
+      "start": 2187,
+      "count": 1
+    },
+    {
+      "name": "triangle",
+      "start": 2188,
+      "count": 1
+    },
+    {
+      "name": "hexagone",
+      "start": 2189,
+      "count": 1
+    },
+    {
+      "name": "nuage",
+      "start": 2190,
+      "count": 1
+    },
+    {
+      "name": "goutte",
+      "start": 2191,
+      "count": 1
+    }
+  ],
+  "transitions": [
+    [
+      2184,
+      2192,
+      2220,
+      2248,
+      2276,
+      2304,
+      2332,
+      2360
+    ],
+    [
+      2388,
+      2185,
+      2416,
+      2444,
+      2472,
+      2500,
+      2528,
+      2556
+    ],
+    [
+      2584,
+      2612,
+      2186,
+      2640,
+      2668,
+      2696,
+      2724,
+      2752
+    ],
+    [
+      2780,
+      2808,
+      2836,
+      2187,
+      2864,
+      2892,
+      2920,
+      2948
+    ],
+    [
+      2976,
+      3004,
+      3032,
+      3060,
+      2188,
+      3088,
+      3116,
+      3144
+    ],
+    [
+      3172,
+      3200,
+      3228,
+      3256,
+      3284,
+      2189,
+      3312,
+      3340
+    ],
+    [
+      3368,
+      3396,
+      3424,
+      3452,
+      3480,
+      3508,
+      2190,
+      3536
+    ],
+    [
+      3564,
+      3592,
+      3620,
+      3648,
+      3676,
+      3704,
+      3732,
+      2191
+    ]
+  ]
+}

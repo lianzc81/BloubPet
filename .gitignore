@@ -1,0 +1,19 @@
+# Generated assets and compiler outputs
+*.o
+*.elf
+*.bin
+*.raw
+*.exe
+*.zip
+__pycache__/
+frames.ndjson
+gaze.h
+gaze.json
+moods.h
+offsets.h
+imports.s
+layout.ld
+test_desk
+glance_check
+orbit_check
+BloubPet_preview.png
