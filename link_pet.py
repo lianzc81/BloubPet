@@ -5,7 +5,7 @@ def run(*args):sp.run(args,check=True)
 def out(*args):return sp.check_output(args,text=True)
 dlls={
 'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW CreateMutexW GetLastError CreateThread CloseHandle LoadLibraryW GetProcAddress FreeLibrary GetFileAttributesW CreateFileW WriteFile MoveFileW DeleteFileW',
-'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush FindWindowW PostMessageW EnableWindow SetWindowTextW',
+'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush FindWindowW LoadIconW PostMessageW EnableWindow SetWindowTextW',
 'gdi32.dll':'CreateCompatibleDC CreateDIBSection SelectObject DeleteObject DeleteDC GetStockObject CreateFontW SetTextColor SetBkMode',
 'shell32.dll':'ShellExecuteW SHGetKnownFolderPath',
 'ole32.dll':'CoTaskMemFree',
@@ -47,9 +47,36 @@ manifest=b"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </assembly>"""
 rsrcaddr=(symbols['_idataaddr']+Path('idata.bin').stat().st_size+4095)&~4095
 rsrcrva=rsrcaddr-0x400000
-def directory(id,offset,subdir):
- return struct.pack('<IIHHHHII',0,0,0,0,0,1,id,offset|(0x80000000 if subdir else 0))
-resource=directory(24,24,True)+directory(1,48,True)+directory(1033,72,False)+struct.pack('<IIII',rsrcrva+88,len(manifest),65001,0)+manifest
+# Convert the multi-resolution ICO into Windows RT_ICON and RT_GROUP_ICON resources.
+ico=Path('assets/BloubPet.ico').read_bytes()
+reserved,kind,count=struct.unpack_from('<HHH',ico)
+assert reserved==0 and kind==1 and count>=6
+icons={}
+group=bytearray(struct.pack('<HHH',0,1,count))
+for i in range(count):
+    width,height,colors,reserved,planes,depth,length,offset=struct.unpack_from('<BBBBHHII',ico,6+i*16)
+    assert offset+length<=len(ico) and length>0
+    iconid=i+1
+    icons[iconid]={1033:ico[offset:offset+length]}
+    group+=struct.pack('<BBBBHHIH',width,height,colors,0,planes or 1,depth or 32,length,iconid)
+tree={3:icons,14:{101:{1033:bytes(group)}},24:{1:{1033:manifest}}}
+resource=bytearray();leaves=[]
+def alloc(n):
+    pos=len(resource);resource.extend(bytes(n));return pos
+def directory(node):
+    pos=alloc(16+8*len(node))
+    struct.pack_into('<IIHHHH',resource,pos,0,0,0,0,0,len(node))
+    for i,(ident,value) in enumerate(sorted(node.items())):
+        if isinstance(value,dict):target=directory(value)|0x80000000
+        else:target=alloc(16);leaves.append((target,value))
+        struct.pack_into('<II',resource,pos+16+i*8,ident,target)
+    return pos
+assert directory(tree)==0
+for pos,value in leaves:
+    while len(resource)%4:resource.append(0)
+    start=len(resource);resource.extend(value)
+    struct.pack_into('<IIII',resource,pos,rsrcrva+start,len(value),0,0)
+resource=bytes(resource)
 Path('manifest.bin').write_bytes(resource)
 run('objcopy','-I','binary','-O','pe-x86-64','--binary-architecture=i386:x86-64','--rename-section','.data=.rsrc,alloc,load,readonly,data,contents','manifest.bin','manifest.coff.o')
 run('ld','-mi386pep' ,'--image-base','0x400000','--subsystem','windows','--major-os-version','6','--major-subsystem-version','6','--disable-dynamicbase','--disable-high-entropy-va','--nxcompat','--entry',hex(symbols['entry']),'--section-start','.text=0x401000','--section-start','.data='+hex(symbols['_dataaddr']),'--section-start','.idata='+hex(symbols['_idataaddr']),'--section-start','.rsrc='+hex(rsrcaddr),'-o','BloubPet.exe','text.coff.o','data.coff.o','idata.coff.o','manifest.coff.o')

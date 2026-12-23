@@ -6,6 +6,7 @@ if [[ "${1:-}" != "--reuse-assets" ]]; then
   node bake.mjs
   python3 raster.py
 fi
+python3 icon.py
 gcc -DTEST -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os desk.c -o test_desk
 ./test_desk
 gcc -c desk.c -o desk.o -Os -mabi=ms -mno-red-zone -fshort-wchar -fpie -fvisibility=hidden -fno-stack-protector -fno-asynchronous-unwind-tables -ffreestanding -fno-builtin -fno-ident

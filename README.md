@@ -1,5 +1,7 @@
 # 桌宠Bloub · BloubPet
 
+<img src="docs/icon.png" width="88" alt="BloubPet 图标">
+
 一款轻量的 Windows 原生桌面宠物，源于 [Bloub](https://github.com/jeremy-prt/bloub)，在其形态与动画引擎基础上增加桌面交互。平时无需浏览器、联网或安装。
 
 ![视线与倒计时预览](docs/gaze.png)
