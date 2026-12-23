@@ -68,7 +68,7 @@ Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color and
 
 The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 
-Open **Work countdown** to show the timer, set the end time in 24-hour format (default 18:00), or preview departure. The timer uses your local time.
+Open **Work countdown** to show the timer, choose the hour and minute from 24-hour drop-down lists (default 18:00), or preview departure. Confirming a time starts the timer immediately; past times count down to the next day. The timer uses your local time.
 
 Open **About → Check updates** to check GitHub Releases. Confirm a newer release to download its executable directly to your Downloads folder. File size and SHA-256 are checked. The app never replaces or launches the downloaded executable automatically.
 

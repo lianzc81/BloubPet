@@ -10,7 +10,7 @@ typedef struct{W year,month,dow,day,h,m,s,ms;} ST;
 #define S(x) ((const W*)L##x)
 I(H,GetModuleHandleW,(const W*));I(void,ExitProcess,(U));I(UL,GetTickCount64,(void));I(void,GetLocalTime,(ST*));I(U,GetEnvironmentVariableW,(const W*,W*,U));I(B,CreateDirectoryW,(const W*,H));I(U,GetPrivateProfileIntW,(const W*,const W*,int,const W*));I(B,WritePrivateProfileStringW,(const W*,const W*,const W*,const W*));
 I(U,RegisterClassExW,(WC*));I(H,CreateWindowExW,(U,const W*,const W*,U,int,int,int,int,H,H,H,H));I(L,DefWindowProcW,(H,U,UL,L));I(B,ShowWindow,(H,int));I(B,GetMessageW,(MSG*,H,U,U));I(B,TranslateMessage,(MSG*));I(L,DispatchMessageW,(MSG*));I(void,PostQuitMessage,(int));I(H,LoadCursorW,(H,const W*));I(int,GetSystemMetrics,(int));I(UL,SetTimer,(H,UL,U,H));I(B,KillTimer,(H,UL));I(B,GetCursorPos,(POINT*));I(B,GetWindowRect,(H,RECT*));I(H,SetCapture,(H));I(B,ReleaseCapture,(void));I(B,SetWindowPos,(H,H,int,int,int,int,U));I(B,DestroyWindow,(H));I(H,GetDC,(H));I(int,ReleaseDC,(H,H));I(B,UpdateLayeredWindow,(H,H,POINT*,SIZE*,H,POINT*,U,BLEND*,U));
-I(H,CreatePopupMenu,(void));I(B,AppendMenuW,(H,U,UL,const W*));I(U,TrackPopupMenu,(H,U,int,int,int,H,const RECT*));I(B,DestroyMenu,(H));I(B,SetForegroundWindow,(H));I(H,SetFocus,(H));I(L,SendMessageW,(H,U,UL,L));I(int,GetWindowTextW,(H,W*,int));I(int,MessageBoxW,(H,const W*,const W*,U));
+I(H,CreatePopupMenu,(void));I(B,AppendMenuW,(H,U,UL,const W*));I(U,TrackPopupMenu,(H,U,int,int,int,H,const RECT*));I(B,DestroyMenu,(H));I(B,SetForegroundWindow,(H));I(H,SetFocus,(H));I(L,SendMessageW,(H,U,UL,L));I(B,IsDialogMessageW,(H,MSG*));I(int,MessageBoxW,(H,const W*,const W*,U));
 I(H,CreateCompatibleDC,(H));I(H,CreateDIBSection,(H,BI*,U,void**,H,U));I(H,SelectObject,(H,H));I(B,DeleteObject,(H));I(B,DeleteDC,(H));I(H,GetStockObject,(int));I(H,CreateFontW,(int,int,int,int,int,U,U,U,U,U,U,U,U,const W*));I(U,SetTextColor,(H,U));I(int,SetBkMode,(H,int));I(H,SetCursor,(H));I(U,GetDoubleClickTime,(void));I(H,GetSysColorBrush,(int));I(H,ShellExecuteW,(H,const W*,const W*,const W*,const W*,int));
 I(H,LoadLibraryW,(const W*));I(void*,GetProcAddress,(H,const char*));I(B,FreeLibrary,(H));I(H,CreateMutexW,(H,B,const W*));I(U,GetLastError,(void));I(H,FindWindowW,(const W*,const W*));I(H,LoadIconW,(H,const W*));I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
 I(int,SHGetKnownFolderPath,(const void*,U,H,W**));I(void,CoTaskMemFree,(void*));I(U,GetFileAttributesW,(const W*));I(H,CreateFileW,(const W*,U,U,H,U,U,H));I(B,WriteFile,(H,const void*,U,U*,H));I(B,MoveFileW,(const W*,const W*));I(B,DeleteFileW,(const W*));
@@ -47,7 +47,7 @@ static const W *tr(const W *en,const W *cn){return zh?cn:en;}
 static int best=0,lastScore=0,playing=0,score=0,target=0,color=0,colorPrev=0,lastTint=-1;
 static UL colorAt=0,pressAt=0,clickAt=0,gestureAt=0,pendingDouble=0;
 static U clickGap=330;
-static int zh=0,clockOn=0,endmin=1080,clockValue=-1;static UL clockPoll=0;static H timeDialog,timeEdit,timeFont;static int gesture=0;static U eyeColor=0xf4f8ff;
+static int zh=0,clockOn=0,endmin=1080,clockValue=-1;static UL clockPoll=0;static H timeDialog,timeHour,timeMinute,timeFont;static int gesture=0;static U eyeColor=0xf4f8ff;
 static const U palette[]={0x111a27,0x8b5e3c,0xe8483f,0xf08a24,0xf0b429,0x3ecf8e,0x2fbfa0,0x3b93f0,0x8b5cf6,0xe152b0,0xa3a3a3,0xf1efe9};
 static const W *colorNames[]={S("Ink"),S("Brown"),S("Red"),S("Orange"),S("Amber"),S("Green"),S("Turquoise"),S("Blue"),S("Violet"),S("Pink"),S("Gray"),S("Cream")};
 static U rng=0x5eed1234;
@@ -261,18 +261,40 @@ static void scoredisplay(int n,U color){int buf[8],len=0;do{buf[len++]=n%10;n/=1
 }
 static void overlay(void){UL now=p_GetTickCount64();if(playing){glow(targets[target].x,targets[target].y);scoredisplay(score,0xeffcff);rectfill(12,140,120,3,0x304155,210);UL elapsed=now-gameStart;if(elapsed<15000){int w=(int)(120*(15000-elapsed)/15000);if(w>0)rectfill(12,140,w,3,0x88f3d1,240);}}
  else if(resultUntil>now)scoredisplay(lastScore,0x93f4cb);}
-static int remain(int h,int m,int sec,int target){int x=target*60-h*3600-m*60-sec;return x>0?x:0;}
+/* Countdown to the next occurrence of the selected local time, including overnight. */
+static int remain(int h,int m,int sec,int target){int x=target*60-h*3600-m*60-sec;return x<0?x+86400:x;}
 static void pairtime(W*p,int n){p[0]='0'+n/10;p[1]='0'+n%10;}
 static void timeText(W*b,int m){pairtime(b,m/60);b[2]=':';pairtime(b+3,m%60);b[5]=0;}
-static int parseTime(const W *s){if(s[0]<'0'||s[0]>'9'||s[1]<'0'||s[1]>'9'||s[2]!=':'||s[3]<'0'||s[3]>'9'||s[4]<'0'||s[4]>'9'||s[5])return -1;int h=(s[0]-'0')*10+s[1]-'0',m=(s[3]-'0')*10+s[4]-'0';return h<24&&m<60?h*60+m:-1;}
-static int departDay=-1,departRemaining=-1,departPending=0,departFired=0;
-static int departCross(int day,int left){
- if(day!=departDay){departDay=day;departRemaining=-1;departFired=0;departPending=0;}
- int due=!departFired&&departRemaining>0&&left==0;
- departRemaining=left;if(due)departFired=1;return due;
+static int selectedTime(int h,int m){return h>=0&&h<24&&m>=0&&m<60?h*60+m:-1;}
+/* Gregorian day number allows correct crossing at midnight, including month/year boundaries. */
+static int clockDay(int y,int m,int d){
+ static const int before[]={0,31,59,90,120,151,181,212,243,273,304,334};
+ int yr=y-1;return yr*365+yr/4-yr/100+yr/400+before[m-1]+d+(m>2&&y%4==0&&(y%100!=0||y%400==0));
 }
-static void resetDepartureClock(void){departDay=-1;departRemaining=-1;departPending=0;departFired=0;}
-static void pollClock(UL now){if(!clockOn)return;if(clockPoll==now/1000&&clockValue>=0)return;clockPoll=now/1000;ST t;p_GetLocalTime(&t);int n=remain(t.h,t.m,t.s,endmin);if(departCross(t.year*10000+t.month*100+t.day,n))departPending=1;if(n!=clockValue){clockValue=n;lastframe=-1;}}
+static int departDay=-1,departSecond=-1,departPending=0,departFiredDay=-1;
+static int departCross(int day,int sec,int target){
+ int dueDay=-1;
+ if(departDay==day&&departSecond<target&&sec>=target)dueDay=day;
+ else if(day==departDay+1&&departSecond>=0){
+  if(sec>=target)dueDay=day;
+  else if(departSecond<target)dueDay=departDay;
+ }
+ departDay=day;departSecond=sec;
+ if(dueDay<0||dueDay<=departFiredDay)return 0;
+ departFiredDay=dueDay;return 1;
+}
+static void resetDepartureClock(void){departDay=-1;departSecond=-1;departPending=0;departFiredDay=-1;}
+static void pollClock(UL now){
+ if(!clockOn)return;if(clockPoll==now/1000&&clockValue>=0)return;
+ clockPoll=now/1000;ST t;p_GetLocalTime(&t);int n=remain(t.h,t.m,t.s,endmin);
+ if(departCross(clockDay(t.year,t.month,t.day),t.h*3600+t.m*60+t.s,endmin*60)){departPending=1;n=0;}
+ if(n!=clockValue){clockValue=n;lastframe=-1;}
+}
+static void refreshCountdown(void){resetDepartureClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
+static int applyEndTime(int h,int m){
+ int val=selectedTime(h,m);if(val<0)return 0;
+ endmin=val;clockOn=1;put(S("endmin"),endmin);put(S("clockOn"),clockOn);refreshCountdown();return 1;
+}
 static void maybeDeparture(void);
 static void animateDeparture(UL now);
 static H departAnim;
@@ -495,25 +517,49 @@ static void tick(void){
  int ax,ay;ambientGaze(dt,&ax,&ay);
  showidle(displayGaze(ax,gx,attention),displayGaze(ay,gy,attention),blink);
 }
+/* Native, read-only hour and minute drop-down lists. */
+#define CB_ADDSTRING 0x143
+#define CB_GETCURSEL 0x147
+#define CB_SETCURSEL 0x14e
 static L timeProc(H h,U msg,UL w,L l){
- if(msg==0x111){U id=w&0xffff;if(id==301){W b[32]={0};p_GetWindowTextW(timeEdit,b,32);int val=parseTime(b);if(val<0){p_MessageBoxW(h,tr(S("Use 24-hour HH:MM, e.g. 18:00."),S("请使用24小时制，例如 18:00。")),tr(S("Invalid time"),S("时间格式错误")),0x30);return 0;}endmin=val;put(S("endmin"),endmin);resetDepartureClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;p_DestroyWindow(h);return 0;}if(id==302){p_DestroyWindow(h);return 0;}}
- if(msg==0x10){p_DestroyWindow(h);return 0;}if(msg==2){timeDialog=0;timeEdit=0;if(timeFont){p_DeleteObject(timeFont);timeFont=0;}return 0;}return p_DefWindowProcW(h,msg,w,l);
+ if(msg==0x111){U id=w&0xffff;
+  if(id==1){
+   if(applyEndTime((int)p_SendMessageW(timeHour,CB_GETCURSEL,0,0),(int)p_SendMessageW(timeMinute,CB_GETCURSEL,0,0)))p_DestroyWindow(h);
+   return 0;
+  }
+  if(id==2){p_DestroyWindow(h);return 0;}
+ }
+ if(msg==0x10){p_DestroyWindow(h);return 0;}
+ if(msg==2){timeDialog=0;timeHour=0;timeMinute=0;if(timeFont){p_DeleteObject(timeFont);timeFont=0;}return 0;}
+ return p_DefWindowProcW(h,msg,w,l);
+}
+static void fillTimeCombo(H combo,int count,int selected,H font){
+ p_SendMessageW(combo,0x30,(UL)font,1);
+ for(int i=0;i<count;i++){W b[3];pairtime(b,i);b[2]=0;p_SendMessageW(combo,CB_ADDSTRING,0,(L)b);}
+ p_SendMessageW(combo,CB_SETCURSEL,selected,0);
 }
 static void showTimeDialog(void){
  if(timeDialog){p_SetForegroundWindow(timeDialog);return;}
- W b[6];timeText(b,endmin);WC wc={0};wc.size=sizeof(wc);wc.proc=timeProc;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.brush=(H)16;wc.name=S("BloubClockSettings");p_RegisterClassExW(&wc);
- RECT r;p_GetWindowRect(win,&r);int dp=dpiPct();RECT mr=monitorRect(1);int x=clamp(r.left-scaledFor(55,dp),mr.left,mr.right-scaledFor(250,dp)),y=clamp(r.top-scaledFor(40,dp),mr.top,mr.bottom-scaledFor(140,dp));
- timeDialog=p_CreateWindowExW(8,wc.name,tr(S("Work end time"),S("设置下班时间")),0x00c80000,x,y,scaledFor(250,dp),scaledFor(140,dp),win,0,inst,0);
+ WC wc={0};wc.size=sizeof(wc);wc.proc=timeProc;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.brush=(H)16;wc.name=S("BloubClockSettings");p_RegisterClassExW(&wc);
+ RECT r;p_GetWindowRect(win,&r);int dp=dpiPct();RECT mr=monitorRect(1);int x=clamp(r.left-scaledFor(67,dp),mr.left,mr.right-scaledFor(280,dp)),y=clamp(r.top-scaledFor(55,dp),mr.top,mr.bottom-scaledFor(180,dp));
+ timeDialog=p_CreateWindowExW(8,wc.name,tr(S("Work end time"),S("设置下班时间")),0x00c80000,x,y,scaledFor(280,dp),scaledFor(180,dp),win,0,inst,0);
  if(!timeDialog)return;
- H label=p_CreateWindowExW(0,S("STATIC"),tr(S("End time (24h)"),S("下班时间（24小时制）")),0x50000000,scaledFor(20,dp),scaledFor(10,dp),scaledFor(200,dp),scaledFor(20,dp),timeDialog,0,inst,0);
- timeEdit=p_CreateWindowExW(0x200,S("EDIT"),b,0x50010080,scaledFor(65,dp),scaledFor(36,dp),scaledFor(112,dp),scaledFor(24,dp),timeDialog,(H)300,inst,0);
- H ok=p_CreateWindowExW(0,S("BUTTON"),tr(S("OK"),S("确定")),0x50010001,scaledFor(35,dp),scaledFor(71,dp),scaledFor(80,dp),scaledFor(24,dp),timeDialog,(H)301,inst,0);
- H cancel=p_CreateWindowExW(0,S("BUTTON"),tr(S("Cancel"),S("取消")),0x50010000,scaledFor(127,dp),scaledFor(71,dp),scaledFor(80,dp),scaledFor(24,dp),timeDialog,(H)302,inst,0);
- timeFont=p_CreateFontW(-scaledFor(13,dp),0,0,0,400,0,0,0,1,0,0,5,0,S("Segoe UI"));H font=timeFont?timeFont:p_GetStockObject(17);p_SendMessageW(label,0x30,(UL)font,1);p_SendMessageW(timeEdit,0x30,(UL)font,1);p_SendMessageW(ok,0x30,(UL)font,1);p_SendMessageW(cancel,0x30,(UL)font,1);p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeEdit);p_SendMessageW(timeEdit,0xb1,0,-1);
+ H label=p_CreateWindowExW(0,S("STATIC"),tr(S("End time (24h)"),S("下班时间（24小时制）")),0x50000000,scaledFor(20,dp),scaledFor(12,dp),scaledFor(240,dp),scaledFor(20,dp),timeDialog,0,inst,0);
+ timeHour=p_CreateWindowExW(0,S("COMBOBOX"),S(""),0x50210003,scaledFor(48,dp),scaledFor(38,dp),scaledFor(78,dp),scaledFor(200,dp),timeDialog,(H)300,inst,0);
+ H colon=p_CreateWindowExW(0,S("STATIC"),S(":"),0x50000001,scaledFor(128,dp),scaledFor(40,dp),scaledFor(12,dp),scaledFor(22,dp),timeDialog,0,inst,0);
+ timeMinute=p_CreateWindowExW(0,S("COMBOBOX"),S(""),0x50210003,scaledFor(142,dp),scaledFor(38,dp),scaledFor(78,dp),scaledFor(200,dp),timeDialog,(H)303,inst,0);
+ H hint=p_CreateWindowExW(0,S("STATIC"),tr(S("Past times count down to tomorrow."),S("已过所选时间则倒计时至次日。")),0x50000001,scaledFor(12,dp),scaledFor(74,dp),scaledFor(244,dp),scaledFor(24,dp),timeDialog,0,inst,0);
+ H ok=p_CreateWindowExW(0,S("BUTTON"),tr(S("Start"),S("开始倒计时")),0x50010001,scaledFor(30,dp),scaledFor(108,dp),scaledFor(100,dp),scaledFor(26,dp),timeDialog,(H)1,inst,0);
+ H cancel=p_CreateWindowExW(0,S("BUTTON"),tr(S("Cancel"),S("取消")),0x50010000,scaledFor(140,dp),scaledFor(108,dp),scaledFor(100,dp),scaledFor(26,dp),timeDialog,(H)2,inst,0);
+ if(!timeHour||!timeMinute||!ok||!cancel){p_DestroyWindow(timeDialog);return;}
+ timeFont=p_CreateFontW(-scaledFor(13,dp),0,0,0,400,0,0,0,1,0,0,5,0,S("Segoe UI"));H font=timeFont?timeFont:p_GetStockObject(17);
+ H labels[]={label,colon,hint,ok,cancel};for(int i=0;i<5;i++)if(labels[i])p_SendMessageW(labels[i],0x30,(UL)font,1);
+ fillTimeCombo(timeHour,24,endmin/60,font);fillTimeCombo(timeMinute,60,endmin%60,font);
+ p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeHour);
 }
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.1.5"
-#define APP_VERSION_CODE 1005
+#define APP_VERSION "v0.1.6"
+#define APP_VERSION_CODE 1006
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
@@ -800,7 +846,7 @@ static void menu(H h){resetClicks();H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu
  p_AppendMenuW(m,0,6,playing?tr(S("End game now"),S("结束游戏")):tr(S("Play: Catch the Glow (15s)"),S("小游戏：捕捉光点（15秒）")));p_AppendMenuW(m,1,0,rec);
  p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(gs,tracking?8:0,1,tr(S("Full screen"),S("全屏追踪")));p_AppendMenuW(gs,tracking?0:8,12,tr(S("Nearby only"),S("近距离追踪")));p_AppendMenuW(m,0x10,(UL)gs,tr(S("Eye tracking"),S("视线追踪")));p_AppendMenuW(m,autoMoods?8:0,7,tr(S("Auto moods"),S("自动情绪")));p_AppendMenuW(m,top?8:0,2,tr(S("Always on top"),S("始终置顶")));p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(m,0,13,tr(S("About"),S("关于")));p_AppendMenuW(m,0,4,tr(S("Exit"),S("退出")));p_SetForegroundWindow(h);
  menuBusy=1;U cmd=p_TrackPopupMenu(m,0x102,p.x,p.y,0,h,0);menuBusy=0;p_DestroyMenu(m);if(cmd>=501&&cmd<=504){mainScaleAt(h,petDpi,75+(cmd-501)*25,0);put(S("petSize"),petSize);persist();return;}if(cmd>=100&&cmd<112){chooseColor(cmd-100);return;}if(cmd>=200&&cmd<208){react=-1;chooseShape(cmd-200);return;}
- if(cmd==8||cmd==9){zh=cmd==9;put(S("zh"),zh);return;}if(cmd==10){clockOn=!clockOn;put(S("clockOn"),clockOn);resetDepartureClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;return;}if(cmd==11){showTimeDialog();return;}if(cmd==14){if(!playing&&!updateBusy)showDepartureDialog(1);return;}if(cmd==13){about(h);return;}
+ if(cmd==8||cmd==9){zh=cmd==9;put(S("zh"),zh);return;}if(cmd==10){clockOn=!clockOn;put(S("clockOn"),clockOn);refreshCountdown();return;}if(cmd==11){showTimeDialog();return;}if(cmd==14){if(!playing&&!updateBusy)showDepartureDialog(1);return;}if(cmd==13){about(h);return;}
  if(cmd==1||cmd==12){tracking=cmd==1;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastMotion=p_GetTickCount64();candidate=-1;persist();}if(cmd==2){top=!top;p_SetWindowPos(h,(H)(L)(top?-1:-2),0,0,0,0,0x13);persist();}if(cmd==4)p_DestroyWindow(h);if(cmd==6){if(playing)finishgame();else startgame();}if(cmd==7){autoMoods=!autoMoods;put(S("autoMoods"),autoMoods);if(!autoMoods)setMood(0,0,p_GetTickCount64());else nextMood=0;}
 }
 static L wnd(H h,U m,UL w,L l){
@@ -843,7 +889,7 @@ void entry(void){
  win=p_CreateWindowExW(0x80080|(top?8:0),wc.name,tr(S("BloubPet"),S("桌宠Bloub")),0x80000000,x,y,mainW,mainH,0,0,inst,0);if(!win)p_ExitProcess(2);int actualDpi=windowDpi(win);if(actualDpi!=petDpi)mainScaleAt(win,actualDpi,petSize,0);
  U sysGap=p_GetDoubleClickTime();if(sysGap>=100&&sysGap<=1000)clickGap=sysGap;
  started=p_GetTickCount64();lastMotion=started;moodAt=started>=450?started-450:0;nextMood=started+6000;rng^=(U)started;pollClock(started);showidle(0,0,1000);p_ShowWindow(win,4);p_SetTimer(win,1,16,0);
- MSG msg;while(p_GetMessageW(&msg,0,0,0)>0){p_TranslateMessage(&msg);p_DispatchMessageW(&msg);}
+ MSG msg;while(p_GetMessageW(&msg,0,0,0)>0){if(timeDialog&&p_IsDialogMessageW(timeDialog,&msg))continue;p_TranslateMessage(&msg);p_DispatchMessageW(&msg);}
  p_SelectObject(mem,oldbmp);p_DeleteObject(bmp);p_DeleteDC(mem);if(singleInstance)p_CloseHandle(singleInstance);p_ExitProcess(0);
 }
 #ifdef TEST
@@ -876,9 +922,12 @@ tracking=0;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=30000;lastCursor=far;
 moodTick(31000,rush,r);if(mood!=11||!contactState)return 14;
 mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=31000;lastCursor=far;sampleAt=32000;contactState=0;
 POINT approach={200,72};moodTick(32016,approach,r);if(mood!=8||contactState)return 34;
-if(remain(17,59,59,1080)!=1||remain(18,0,0,1080)!=0||parseTime(S("18:30"))!=1110||parseTime(S("24:00"))!=-1||parseTime(S("18:60"))!=-1)return 10;
-resetDepartureClock();if(departCross(20261223,0)||departCross(20261223,0)||departCross(20261224,10)||!departCross(20261224,0)||departCross(20261224,0)||departCross(20261225,0))return 35;
-resetDepartureClock();if(departCross(20261223,2)||!departCross(20261223,0)||departCross(20261223,2)||departCross(20261223,0))return 36;
+if(remain(17,59,59,1080)!=1||remain(18,0,0,1080)!=0||remain(20,0,0,1080)!=79200||remain(23,59,59,0)!=1||remain(0,0,1,0)!=86399||selectedTime(18,30)!=1110||selectedTime(24,0)!=-1||selectedTime(18,60)!=-1||selectedTime(-1,0)!=-1)return 10;
+int d=clockDay(2026,12,31);if(clockDay(2027,1,1)!=d+1||clockDay(2028,3,1)!=clockDay(2028,2,29)+1)return 44;
+resetDepartureClock();if(departCross(d,18*3600+1,64800)||departCross(d,18*3600+2,64800)||departCross(d+1,64790,64800)||!departCross(d+1,64801,64800)||departCross(d+1,64802,64800))return 35;
+resetDepartureClock();if(departCross(d,64798,64800)||!departCross(d,64800,64800)||departCross(d,64798,64800)||departCross(d,64801,64800))return 36;
+resetDepartureClock();if(departCross(d,86399,0)||!departCross(d+1,1,0)||departCross(d+1,2,0)||departCross(d+1,86399,0)||!departCross(d+2,0,0))return 45;
+resetDepartureClock();if(departCross(d,64799,64800)||departCross(d+2,64802,64800))return 46;
 if(departHit(30,170)!=0||departHit(230,170)!=1||departHit(30,320)!=2||departHit(230,320)!=3||departHit(220,470)!=4||departHit(220,150)!=-1)return 37;
 static U departTestPicture[DPW*DPH];if(!DEP_DECODE(departDialog0,departTestPicture,DPW*DPH)||!DEP_DECODE(departDialog1,departTestPicture,DPW*DPH)||!DEP_DECODE(departVehicle0,departSprite,240*160)||!DEP_DECODE(departVehicle1,departSprite,240*160)||!DEP_DECODE(departVehicle2,departSprite,240*160)||!DEP_DECODE(departVehicle3,departSprite,240*160))return 38;
 if(depFitScale(200,440,500,(RECT){0,0,1280,720})!=140||depFitScale(150,440,500,(RECT){0,0,1920,1080})!=150)return 41;
