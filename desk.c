@@ -12,6 +12,8 @@ I(H,GetModuleHandleW,(const W*));I(void,ExitProcess,(U));I(UL,GetTickCount64,(vo
 I(U,RegisterClassExW,(WC*));I(H,CreateWindowExW,(U,const W*,const W*,U,int,int,int,int,H,H,H,H));I(L,DefWindowProcW,(H,U,UL,L));I(B,ShowWindow,(H,int));I(B,GetMessageW,(MSG*,H,U,U));I(B,TranslateMessage,(MSG*));I(L,DispatchMessageW,(MSG*));I(void,PostQuitMessage,(int));I(H,LoadCursorW,(H,const W*));I(int,GetSystemMetrics,(int));I(UL,SetTimer,(H,UL,U,H));I(B,KillTimer,(H,UL));I(B,GetCursorPos,(POINT*));I(B,GetWindowRect,(H,RECT*));I(H,SetCapture,(H));I(B,ReleaseCapture,(void));I(B,SetWindowPos,(H,H,int,int,int,int,U));I(B,DestroyWindow,(H));I(H,GetDC,(H));I(int,ReleaseDC,(H,H));I(B,UpdateLayeredWindow,(H,H,POINT*,SIZE*,H,POINT*,U,BLEND*,U));
 I(H,CreatePopupMenu,(void));I(B,AppendMenuW,(H,U,UL,const W*));I(U,TrackPopupMenu,(H,U,int,int,int,H,const RECT*));I(B,DestroyMenu,(H));I(B,SetForegroundWindow,(H));I(H,SetFocus,(H));I(L,SendMessageW,(H,U,UL,L));I(int,GetWindowTextW,(H,W*,int));I(int,MessageBoxW,(H,const W*,const W*,U));
 I(H,CreateCompatibleDC,(H));I(H,CreateDIBSection,(H,BI*,U,void**,H,U));I(H,SelectObject,(H,H));I(B,DeleteObject,(H));I(B,DeleteDC,(H));I(H,GetStockObject,(int));I(H,CreateFontW,(int,int,int,int,int,U,U,U,U,U,U,U,U,const W*));I(U,SetTextColor,(H,U));I(int,SetBkMode,(H,int));I(H,SetCursor,(H));I(U,GetDoubleClickTime,(void));I(H,GetSysColorBrush,(int));I(H,ShellExecuteW,(H,const W*,const W*,const W*,const W*,int));
+I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
+I(H,WinHttpOpen,(const W*,U,const W*,const W*,U));I(H,WinHttpConnect,(H,const W*,W,U));I(H,WinHttpOpenRequest,(H,const W*,const W*,const W*,const W*,const W**,U));I(B,WinHttpSetTimeouts,(H,int,int,int,int));I(B,WinHttpSendRequest,(H,const W*,U,H,U,U,UL));I(B,WinHttpReceiveResponse,(H,H));I(B,WinHttpQueryHeaders,(H,U,const W*,H,U*,U*));I(B,WinHttpReadData,(H,H,U,U*));I(B,WinHttpCloseHandle,(H));
 #include "offsets.h"
 #include "moods.h"
 extern const unsigned char atlas[] __attribute__((visibility("hidden")));
@@ -24,7 +26,7 @@ static H win,inst,mem,bmp,oldbmp;
 static U spritePixels[WID*WID];static U *pixels=spritePixels,*canvas;
 static U body[144*144],gesturePixels[144*144];static int bodyReady=-1,oldx=99999,oldy=99999,oldblink=-1,oldBody=-1,oldMood=-1,oldMix=-1;
 static W ini[520];
-static int tracking=1,top=1,grabbed=0,moved=0,react=-1,nextreact=0,lastframe=-1,gx=0,gy=0;
+static int tracking=1,top=1,grabbed=0,moved=0,react=-1,lastframe=-1,gx=0,gy=0;
 static POINT grab;
 static RECT base;
 static UL started=0,reactStart=0,gameStart=0,resultUntil=0;
@@ -357,7 +359,6 @@ static void tick(void){
  int ax,ay;ambientGaze(dt,&ax,&ay);
  showidle(displayGaze(ax,gx,attention),displayGaze(ay,gy,attention),blink);
 }
-static void animate(void){resetClicks();react=nextreact;nextreact=(nextreact+1)%NREACT;reactStart=p_GetTickCount64();}
 static L timeProc(H h,U msg,UL w,L l){
  if(msg==0x111){U id=w&0xffff;if(id==301){W b[32]={0};p_GetWindowTextW(timeEdit,b,32);int val=parseTime(b);if(val<0){p_MessageBoxW(h,tr(S("Use 24-hour HH:MM, e.g. 18:00."),S("请使用24小时制，例如 18:00。")),tr(S("Invalid time"),S("时间格式错误")),0x30);return 0;}endmin=val;put(S("endmin"),endmin);clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;p_DestroyWindow(h);return 0;}if(id==302){p_DestroyWindow(h);return 0;}}
  if(msg==0x10){p_DestroyWindow(h);return 0;}if(msg==2){timeDialog=0;timeEdit=0;return 0;}return p_DefWindowProcW(h,msg,w,l);
@@ -374,78 +375,146 @@ static void showTimeDialog(void){
  H cancel=p_CreateWindowExW(0,S("BUTTON"),tr(S("Cancel"),S("取消")),0x50010000,127,71,80,24,timeDialog,(H)302,inst,0);
  H font=p_GetStockObject(17);p_SendMessageW(label,0x30,(UL)font,1);p_SendMessageW(timeEdit,0x30,(UL)font,1);p_SendMessageW(ok,0x30,(UL)font,1);p_SendMessageW(cancel,0x30,(UL)font,1);p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeEdit);p_SendMessageW(timeEdit,0xb1,0,-1);
 }
-/* Native about panel: actual clickable repository hyperlink opens the user's default browser. */
-static H aboutWindow,aboutLink,aboutTitleFont,aboutLinkFont;
+/* Updates are checked only on explicit click. No tokens, installation, or background network use. */
+#define APP_VERSION "v0.1.1"
+#define APP_VERSION_CODE 1001
+#define UPDATE_RESULT 0x8014
+static H aboutWindow,aboutLink,aboutTitleFont,aboutLinkFont,aboutBodyFont,aboutHeadFont,aboutMutedFont,aboutCheck,aboutAuthor,aboutOriginal,aboutFooter;
 static const W *repoUrl=S("https://github.com/lianzc81/BloubPet");
+static const W *releasesUrl=S("https://github.com/lianzc81/BloubPet/releases");
+static int updateBusy=0,updateFound=-1;
+static char updateJson[262144];
+/* Integer encoding major/minor/patch; only exact numeric version tags are accepted. */
+static int versionTag(const char *p,int n){
+ if(n&&p[0]=='v'){p++;n--;}
+ int v=0,i=0;
+ for(int k=0;k<3;k++){
+  int part=0,c=0;while(i<n&&p[i]>='0'&&p[i]<='9'){part=part*10+p[i++]-'0';if(++c>3)return -1;}
+  if(!c||part>999)return -1;v=v*1000+part;
+  if(k<2){if(i>=n||p[i]!='.')return -1;i++;}
+ }
+ return i==n?v:-1;
+}
+static int jsonSpace(char c){return c==' '||c=='\n'||c=='\r'||c=='\t';}
+static int releaseVersion(const char *p,int n){
+ int depth=0,best=-1;
+ for(int i=0;i<n;i++){
+  if(p[i]=='{'||p[i]=='['){depth++;continue;}
+  if(p[i]=='}'||p[i]==']'){depth--;continue;}
+  if(p[i]!='"')continue;
+  int a=i+1,j=a,escaped=0;
+  while(j<n&&p[j]!='"'){if(p[j]=='\\'){escaped=1;j++;}j++;}
+  if(j>=n)break;
+  if(depth==2&&!escaped&&j-a==8&&p[a]=='t'&&p[a+1]=='a'&&p[a+2]=='g'&&p[a+3]=='_'&&p[a+4]=='n'&&p[a+5]=='a'&&p[a+6]=='m'&&p[a+7]=='e'){
+   int k=j+1;while(k<n&&jsonSpace(p[k]))k++;
+   if(k<n&&p[k++]==':'){while(k<n&&jsonSpace(p[k]))k++;if(k<n&&p[k]=='"'){int b=++k;while(k<n&&p[k]!='"'&&p[k]!='\\')k++;if(k<n&&p[k]=='"'){int v=versionTag(p+b,k-b);if(v>best)best=v;i=k;continue;}}}
+  }
+  i=j;
+ }
+ return best;
+}
+static void versionText(W *b,int v){*b=0;append(b,S("v"));number(b,v/1000000);append(b,S("."));number(b,v/1000%1000);append(b,S("."));number(b,v%1000);}
+static U updateWorker(H unused){
+ (void)unused;int found=-1;H session=0,connect=0,request=0;
+ session=p_WinHttpOpen(S("BloubPet/" APP_VERSION),4,0,0,0);
+ if(!session)session=p_WinHttpOpen(S("BloubPet/" APP_VERSION),0,0,0,0);
+ if(session){
+  p_WinHttpSetTimeouts(session,4000,4000,4000,7000);
+  connect=p_WinHttpConnect(session,S("api.github.com"),443,0);
+  if(connect)request=p_WinHttpOpenRequest(connect,S("GET"),S("/repos/lianzc81/BloubPet/releases?per_page=10"),0,0,0,0x00800000);
+  if(request&&p_WinHttpSendRequest(request,0,0,0,0,0,0)&&p_WinHttpReceiveResponse(request,0)){
+   U status=0,sz=sizeof(status);
+   if(p_WinHttpQueryHeaders(request,0x20000013,0,&status,&sz,0)&&status==200){
+    U total=0,n=0;int ok=1;
+    while(total<sizeof(updateJson)){
+     U remain=(U)sizeof(updateJson)-total;
+     if(!p_WinHttpReadData(request,updateJson+total,remain<8192?remain:8192,&n)){ok=0;break;}
+     if(!n)break;total+=n;
+    }
+    if(ok)found=releaseVersion(updateJson,(int)total);
+   }
+  }
+ }
+ if(request)p_WinHttpCloseHandle(request);if(connect)p_WinHttpCloseHandle(connect);if(session)p_WinHttpCloseHandle(session);
+ p_PostMessageW(win,UPDATE_RESULT,0,(L)found);return 0;
+}
+static void openPage(H parent,const W *url){
+ H rc=p_ShellExecuteW(parent,S("open"),url,0,0,1);
+ if((UL)rc<=32)p_MessageBoxW(parent,tr(S("Could not open the default browser."),S("无法打开默认浏览器。")),tr(S("BloubPet"),S("桌宠Bloub")),0x30);
+}
+static void beginUpdate(H parent){
+ if(updateBusy)return;updateBusy=1;
+ if(aboutCheck){p_EnableWindow(aboutCheck,0);p_SetWindowTextW(aboutCheck,tr(S("Checking…"),S("检查中…")));}
+ H t=p_CreateThread(0,0,updateWorker,0,0,0);
+ if(t)p_CloseHandle(t);else p_PostMessageW(win,UPDATE_RESULT,0,-1);
+}
+static void finishUpdate(int found){
+ H parent=aboutWindow?aboutWindow:win;updateBusy=0;updateFound=found;
+ if(aboutCheck){p_EnableWindow(aboutCheck,1);p_SetWindowTextW(aboutCheck,tr(S("Check updates"),S("检查更新")));}
+ if(found<0){
+  int a=p_MessageBoxW(parent,tr(S("Could not check GitHub releases. Open the releases page?"),S("暂时无法检查 GitHub 版本，是否打开发布页？")),tr(S("Check updates"),S("检查更新")),0x24);
+  if(a==6)openPage(parent,releasesUrl);return;
+ }
+ if(found<=APP_VERSION_CODE){p_MessageBoxW(parent,tr(S("You have the latest version: " APP_VERSION),S("当前已是最新版本：" APP_VERSION)),tr(S("Check updates"),S("检查更新")),0x40);return;}
+ W b[180]={0},v[30];versionText(v,found);
+ append(b,tr(S("A new version is available: "),S("发现新版本：")));append(b,v);
+ append(b,tr(S("\n\nOpen GitHub to download it?"),S("\n\n是否前往 GitHub 下载更新？")));
+ if(p_MessageBoxW(parent,b,tr(S("Update available"),S("发现更新")),0x24)==6)openPage(parent,releasesUrl);
+}
 static L aboutProc(H h,U msg,UL w,L l){
  if(msg==0x111){
   U id=w&0xffff;
-  if(id==401){
-   H rc=p_ShellExecuteW(h,S("open"),repoUrl,0,0,1);
-   if((UL)rc<=32)p_MessageBoxW(h,tr(S("Could not open the default browser."),S("无法打开默认浏览器。")),tr(S("BloubPet"),S("桌宠Bloub")),0x30);
-   return 0;
-  }
-  if(id==402){p_DestroyWindow(h);return 0;}
+  if(id==401){openPage(h,repoUrl);return 0;}
+  if(id==403){beginUpdate(h);return 0;}
  }
- if(msg==0x138&&(H)l==aboutLink){p_SetTextColor((H)w,0x00bf5b12);p_SetBkMode((H)w,1);return (L)p_GetSysColorBrush(5);}
+ if(msg==0x138){
+  U c=(H)l==aboutLink?0x00c17a24:((H)l==aboutAuthor||(H)l==aboutOriginal||(H)l==aboutFooter)?0x00807870:0x00352e25;
+  p_SetTextColor((H)w,c);p_SetBkMode((H)w,1);return (L)p_GetStockObject(0);
+ }
  if(msg==0x20&&(H)w==aboutLink){p_SetCursor(p_LoadCursorW(0,(const W*)32649));return 1;}
  if(msg==0x10){p_DestroyWindow(h);return 0;}
  if(msg==2){
-  aboutWindow=0;aboutLink=0;
-  if(aboutTitleFont){p_DeleteObject(aboutTitleFont);aboutTitleFont=0;}
-  if(aboutLinkFont){p_DeleteObject(aboutLinkFont);aboutLinkFont=0;}
+  aboutWindow=0;aboutLink=0;aboutCheck=0;aboutAuthor=0;aboutOriginal=0;aboutFooter=0;
+  H *fonts[]={&aboutTitleFont,&aboutLinkFont,&aboutBodyFont,&aboutHeadFont,&aboutMutedFont};
+  for(int i=0;i<5;i++)if(*fonts[i]){p_DeleteObject(*fonts[i]);*fonts[i]=0;}
   return 0;
  }
  return p_DefWindowProcW(h,msg,w,l);
 }
 static H aboutText(H h,const W*text,int x,int y,int width,int height,U style,int id,H font){
  H v=p_CreateWindowExW(0,S("STATIC"),text,0x50000000|style,x,y,width,height,h,(H)(L)id,inst,0);
- if(v&&font)p_SendMessageW(v,0x30,(UL)font,1);
- return v;
+ if(v&&font)p_SendMessageW(v,0x30,(UL)font,1);return v;
+}
+static H aboutFont(int height,int weight,U underline){
+ return p_CreateFontW(-height,0,0,0,weight,0,underline,0,1,0,0,5,0,tr(S("Segoe UI"),S("Microsoft YaHei UI")));
 }
 static void about(H h){
  if(aboutWindow){p_SetForegroundWindow(aboutWindow);return;}
  WC wc={0};wc.size=sizeof(wc);wc.proc=aboutProc;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.brush=(H)6;wc.name=S("BloubPetAbout");p_RegisterClassExW(&wc);
- int ww=438,hh=424,sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1);
+ int ww=460,hh=418,sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1);
  aboutWindow=p_CreateWindowExW(0,wc.name,tr(S("About BloubPet"),S("关于桌宠Bloub")),0x00c80000,(sw-ww)/2,(sh-hh)/2,ww,hh,h,0,inst,0);
  if(!aboutWindow)return;
- H font=p_GetStockObject(17);
- aboutTitleFont=p_CreateFontW(-20,0,0,0,600,0,0,0,1,0,0,5,0,S("Segoe UI"));
- aboutLinkFont=p_CreateFontW(-14,0,0,0,400,0,1,0,1,0,0,5,0,S("Segoe UI"));
- aboutText(aboutWindow,tr(S("BloubPet  |  Windows Desktop Pet"),S("桌宠Bloub  |  Windows 桌面宠物")),22,12,390,25,0,0,aboutTitleFont?aboutTitleFont:font);
- aboutText(aboutWindow,tr(S("Author: lianzc81/dot"),S("作者：lianzc81/dot")),22,43,390,19,0,0,font);
- aboutLink=aboutText(aboutWindow,S("github.com/lianzc81/BloubPet"),22,63,242,20,0x100,401,aboutLinkFont?aboutLinkFont:font);
- aboutText(aboutWindow,tr(S("Original author: Jérémy Perret (MIT)"),S("原作者：Jérémy Perret（MIT）")),22,84,390,19,0,0,font);
- const W *en=S("INTERACTION\n"
- "Click: excited  |  Double-click: confused\n"
- "Triple-click: colorful orbit\n"
- "Long press: shy  |  Repeated pokes: annoyed\n"
- "Drag: reposition pet\n\n"
- "RIGHT-CLICK MENU\n"
- "Shape / Color: customize appearance\n"
- "Language: EN / ZH\n"
- "Eye tracking: full screen or nearby only\n"
- "Auto moods: contextual expressions\n"
- "Work countdown: show or set end time (24h)\n"
- "Catch the Glow: click the glow for 15 seconds\n"
- "Always on top / Next animation / Exit");
- const W *cn=S("鼠标互动\n"
- "单击：兴奋  |  双击：疑惑\n"
- "三连击：彩色星环旋转\n"
- "长按：害羞  |  连续戳：生气\n"
- "拖动：移动宠物\n\n"
- "右键菜单\n"
- "形状 / 颜色：更换外观\n"
- "语言：中文 / English\n"
- "视线追踪：全屏或仅近距离\n"
- "自动情绪：随互动与待机状态改变表情\n"
- "下班倒计时：显示及设置下班时间（24小时制）\n"
- "捕捉光点：15秒内点击光点\n"
- "始终置顶 / 下一段动画 / 退出");
- aboutText(aboutWindow,tr(en,cn),22,116,390,220,0,0,font);
- aboutText(aboutWindow,tr(S("Settings saved automatically. No installation needed."),S("设置自动保存，无需安装。")),22,340,300,20,0,0,font);
- H ok=p_CreateWindowExW(0,S("BUTTON"),tr(S("OK"),S("确定")),0x50010001,329,332,74,28,aboutWindow,(H)402,inst,0);
- p_SendMessageW(ok,0x30,(UL)font,1);p_ShowWindow(aboutWindow,5);p_SetForegroundWindow(aboutWindow);p_SetFocus(ok);
+ H fallback=p_GetStockObject(17);
+ aboutTitleFont=aboutFont(25,600,0);aboutLinkFont=aboutFont(15,400,1);aboutBodyFont=aboutFont(15,400,0);aboutHeadFont=aboutFont(16,600,0);aboutMutedFont=aboutFont(13,400,0);
+ H title=aboutTitleFont?aboutTitleFont:fallback,body=aboutBodyFont?aboutBodyFont:fallback,head=aboutHeadFont?aboutHeadFont:fallback,muted=aboutMutedFont?aboutMutedFont:fallback,link=aboutLinkFont?aboutLinkFont:body;
+ aboutText(aboutWindow,tr(S("BloubPet  " APP_VERSION),S("桌宠Bloub  " APP_VERSION)),24,15,390,32,0,0,title);
+ aboutAuthor=aboutText(aboutWindow,tr(S("Author: lianzc81/dot"),S("作者：lianzc81/dot")),24,51,390,20,0,0,body);
+ aboutLink=aboutText(aboutWindow,S("github.com/lianzc81/BloubPet"),24,74,265,21,0x100,401,link);
+ aboutOriginal=aboutText(aboutWindow,tr(S("Original: Jérémy Perret (MIT)"),S("原作者：Jérémy Perret（MIT）")),24,98,390,19,0,0,muted);
+ aboutText(aboutWindow,S(""),24,125,392,2,0x10,0,body);
+ aboutText(aboutWindow,tr(S("INTERACTION"),S("鼠标互动")),24,140,196,23,0,0,head);
+ aboutText(aboutWindow,tr(S("SETTINGS"),S("右键功能")),232,140,192,23,0,0,head);
+ const W *leftEn[]={S("Click · Excited"),S("Double · Confused"),S("Triple · Orbit"),S("Four taps · Annoyed"),S("Hold · Shy"),S("Drag · Move")};
+ const W *leftCn[]={S("单击 · 兴奋"),S("双击 · 疑惑"),S("三连击 · 星环"),S("四连击 · 生气"),S("长按 · 害羞"),S("拖动 · 移动")};
+ const W *rightEn[]={S("Shape / Color"),S("Full / nearby tracking"),S("Auto moods"),S("Work countdown"),S("Catch the Glow (15s)"),S("Language / Topmost"),S("Exit")};
+ const W *rightCn[]={S("形状 / 颜色"),S("全屏 / 近距离追踪"),S("自动情绪"),S("下班倒计时"),S("捕捉光点（15秒）"),S("语言 / 始终置顶"),S("退出")};
+ for(int i=0;i<6;i++)aboutText(aboutWindow,tr(leftEn[i],leftCn[i]),24,166+i*22,198,21,0,0,body);
+ for(int i=0;i<7;i++)aboutText(aboutWindow,tr(rightEn[i],rightCn[i]),232,166+i*22,193,21,0,0,body);
+ aboutText(aboutWindow,S(""),24,323,392,2,0x10,0,body);
+ aboutFooter=aboutText(aboutWindow,tr(S("Portable  ·  Settings saved locally"),S("免安装  ·  设置自动保存")),24,336,245,23,0,0,muted);
+ aboutCheck=p_CreateWindowExW(0,S("BUTTON"),updateBusy?tr(S("Checking…"),S("检查中…")):tr(S("Check updates"),S("检查更新")),0x50010000,295,331,120,30,aboutWindow,(H)403,inst,0);
+ p_SendMessageW(aboutCheck,0x30,(UL)body,1);if(updateBusy)p_EnableWindow(aboutCheck,0);
+ p_ShowWindow(aboutWindow,5);p_SetForegroundWindow(aboutWindow);p_SetFocus(aboutCheck);
 }
 static void menu(H h){resetClicks();H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu();POINT p;p_GetCursorPos(&p);W rec[64]={0},personality[64]={0},end[48]={0},time[6];timeText(time,endmin);
  append(rec,tr(S("Last "),S("上次 ")));number(rec,lastScore);append(rec,tr(S("  |  Best "),S("  |  最高 ")));number(rec,best);
@@ -456,13 +525,14 @@ static void menu(H h){resetClicks();H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu
  p_AppendMenuW(ts,clockOn?8:0,10,tr(S("Show countdown"),S("显示倒计时")));append(end,tr(S("Set end time: "),S("设置下班时间：")));append(end,time);p_AppendMenuW(ts,0,11,end);
  p_AppendMenuW(m,0x10,(UL)ss,tr(S("Shape"),S("形状")));p_AppendMenuW(m,0x10,(UL)cs,tr(S("Color"),S("颜色")));p_AppendMenuW(m,0x10,(UL)ls,tr(S("Language"),S("语言")));p_AppendMenuW(m,0x10,(UL)ts,tr(S("Work countdown"),S("下班倒计时")));
  p_AppendMenuW(m,0,6,playing?tr(S("End game now"),S("结束游戏")):tr(S("Play: Catch the Glow (15s)"),S("小游戏：捕捉光点（15秒）")));p_AppendMenuW(m,1,0,rec);
- p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(gs,tracking?8:0,1,tr(S("Full screen"),S("全屏追踪")));p_AppendMenuW(gs,tracking?0:8,12,tr(S("Nearby only"),S("近距离追踪")));p_AppendMenuW(m,0x10,(UL)gs,tr(S("Eye tracking"),S("视线追踪")));p_AppendMenuW(m,autoMoods?8:0,7,tr(S("Auto moods"),S("自动情绪")));p_AppendMenuW(m,top?8:0,2,tr(S("Always on top"),S("始终置顶")));p_AppendMenuW(m,playing?1:0,3,tr(S("Next animation"),S("下一段动画")));p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(m,0,13,tr(S("About"),S("关于")));p_AppendMenuW(m,0,4,tr(S("Exit"),S("退出")));p_SetForegroundWindow(h);
+ p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(gs,tracking?8:0,1,tr(S("Full screen"),S("全屏追踪")));p_AppendMenuW(gs,tracking?0:8,12,tr(S("Nearby only"),S("近距离追踪")));p_AppendMenuW(m,0x10,(UL)gs,tr(S("Eye tracking"),S("视线追踪")));p_AppendMenuW(m,autoMoods?8:0,7,tr(S("Auto moods"),S("自动情绪")));p_AppendMenuW(m,top?8:0,2,tr(S("Always on top"),S("始终置顶")));p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(m,0,13,tr(S("About"),S("关于")));p_AppendMenuW(m,0,4,tr(S("Exit"),S("退出")));p_SetForegroundWindow(h);
  U cmd=p_TrackPopupMenu(m,0x102,p.x,p.y,0,h,0);p_DestroyMenu(m);if(cmd>=100&&cmd<112){chooseColor(cmd-100);return;}if(cmd>=200&&cmd<208){react=-1;chooseShape(cmd-200);return;}
  if(cmd==8||cmd==9){zh=cmd==9;put(S("zh"),zh);return;}if(cmd==10){clockOn=!clockOn;put(S("clockOn"),clockOn);clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;return;}if(cmd==11){showTimeDialog();return;}if(cmd==13){about(h);return;}
- if(cmd==1||cmd==12){tracking=cmd==1;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastMotion=p_GetTickCount64();candidate=-1;persist();}if(cmd==2){top=!top;p_SetWindowPos(h,(H)(L)(top?-1:-2),0,0,0,0,0x13);persist();}if(cmd==3)animate();if(cmd==4)p_DestroyWindow(h);if(cmd==6){if(playing)finishgame();else startgame();}if(cmd==7){autoMoods=!autoMoods;put(S("autoMoods"),autoMoods);if(!autoMoods)setMood(0,0,p_GetTickCount64());else nextMood=0;}
+ if(cmd==1||cmd==12){tracking=cmd==1;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastMotion=p_GetTickCount64();candidate=-1;persist();}if(cmd==2){top=!top;p_SetWindowPos(h,(H)(L)(top?-1:-2),0,0,0,0,0x13);persist();}if(cmd==4)p_DestroyWindow(h);if(cmd==6){if(playing)finishgame();else startgame();}if(cmd==7){autoMoods=!autoMoods;put(S("autoMoods"),autoMoods);if(!autoMoods)setMood(0,0,p_GetTickCount64());else nextMood=0;}
 }
 static L wnd(H h,U m,UL w,L l){
  switch(m){
+ case UPDATE_RESULT:finishUpdate((int)l);return 0;
  case 0x0113:tick();return 0;
  case 0x0201:grabbed=1;moved=0;pressAt=p_GetTickCount64();p_GetCursorPos(&grab);p_GetWindowRect(h,&base);p_SetCapture(h);return 0;
  case 0x0200:if(grabbed&&!playing){POINT pt;p_GetCursorPos(&pt);int dx=pt.x-grab.x,dy=pt.y-grab.y;if(absval(dx)>3||absval(dy)>3){if(!moved)resetClicks();moved=1;}if(moved)p_SetWindowPos(h,0,base.left+dx,base.top+dy,0,0,0x15);}return 0;
@@ -487,7 +557,10 @@ void entry(void){
  p_SelectObject(mem,oldbmp);p_DeleteObject(bmp);p_DeleteDC(mem);p_ExitProcess(0);
 }
 #ifdef TEST
-int main(void){float a[9],b[9],m[9];attention=1024;matrixsingle(0,0,0,0,0,a);matrixsingle(0,0,128,0,0,b);matrixsingle(0,0,64,0,0,m);for(int i=0;i<9;i++)if(fabsf2(m[i]-(a[i]+b[i])*.5f)>0.001f)return 2;if((recolor(0xff111a27,0x3b93f0)&0xffffff)!=0x3b93f0||tintBody(0x80000000,0x3b93f0)!=0x801e4a78||tintBody(0,0xffffff)!=0)return 3;if(eyeforrgb(0xf1efe9)!=0x172333)return 4;target=0;newtarget();if(target==0||!targethit(targets[target].x,targets[target].y)||targethit(72,72))return 5;autoMoods=1;playing=0;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=1000;lastCursor.x=-99999;RECT r={0,0,144,144};POINT far={300,72},rush={72,72};moodTick(10000,far,r);moodTick(10016,rush,r);if(mood!=8)return 6;
+int main(void){
+const char sampleJson[]="[{\"tag_name\":\"v0.1.4\",\"body\":\"fake tag_name: v9.9.9\",\"assets\":[{\"tag_name\":\"v6.0.0\"}]},{\"tag_name\":\"v0.1.2\"}]";
+if(versionTag("v0.1.1",6)!=1001||versionTag("bad",3)!=-1||versionTag("v1.2.3",6)!=1002003||versionTag("v1.2.3-beta",11)!=-1||releaseVersion(sampleJson,sizeof(sampleJson)-1)!=1004||releaseVersion("[]",2)!=-1)return 30;
+float a[9],b[9],m[9];attention=1024;matrixsingle(0,0,0,0,0,a);matrixsingle(0,0,128,0,0,b);matrixsingle(0,0,64,0,0,m);for(int i=0;i<9;i++)if(fabsf2(m[i]-(a[i]+b[i])*.5f)>0.001f)return 2;if((recolor(0xff111a27,0x3b93f0)&0xffffff)!=0x3b93f0||tintBody(0x80000000,0x3b93f0)!=0x801e4a78||tintBody(0,0xffffff)!=0)return 3;if(eyeforrgb(0xf1efe9)!=0x172333)return 4;target=0;newtarget();if(target==0||!targethit(targets[target].x,targets[target].y)||targethit(72,72))return 5;autoMoods=1;playing=0;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=1000;lastCursor.x=-99999;RECT r={0,0,144,144};POINT far={300,72},rush={72,72};moodTick(10000,far,r);moodTick(10016,rush,r);if(mood!=8)return 6;
 tapAt=0;taps=0;clickAt=0;
 if(clickKind(20000,50)!=1||clickKind(20200,50)!=2||clickKind(20400,50)!=5||clickKind(20600,50)!=4||clickKind(22000,600)!=3)return 7;
 float sx,sy,ox,oy;gesturePose(1,85,&sx,&sy,&ox,&oy);if(sx<1.05f||sy>.95f)return 8;gesturePose(4,85,&sx,&sy,&ox,&oy);if(ox<1.f)return 9;

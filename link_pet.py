@@ -3,10 +3,11 @@ import subprocess as sp
 def run(*args):sp.run(args,check=True)
 def out(*args):return sp.check_output(args,text=True)
 dlls={
-'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW',
-'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush',
+'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW CreateThread CloseHandle',
+'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW GetWindowTextW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush PostMessageW EnableWindow SetWindowTextW',
 'gdi32.dll':'CreateCompatibleDC CreateDIBSection SelectObject DeleteObject DeleteDC GetStockObject CreateFontW SetTextColor SetBkMode',
-'shell32.dll':'ShellExecuteW'}
+'shell32.dll':'ShellExecuteW',
+'winhttp.dll':'WinHttpOpen WinHttpConnect WinHttpOpenRequest WinHttpSetTimeouts WinHttpSendRequest WinHttpReceiveResponse WinHttpQueryHeaders WinHttpReadData WinHttpCloseHandle'}
 asm=['.section .idata,"aw",@progbits']
 for i,d in enumerate(dlls):asm+=[f'.long ilt{i}-0x400000,0,0,dll{i}-0x400000,iat{i}-0x400000']
 asm+=['.zero 20','.balign 8']
