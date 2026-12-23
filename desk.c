@@ -13,6 +13,8 @@ I(U,RegisterClassExW,(WC*));I(H,CreateWindowExW,(U,const W*,const W*,U,int,int,i
 I(H,CreatePopupMenu,(void));I(B,AppendMenuW,(H,U,UL,const W*));I(U,TrackPopupMenu,(H,U,int,int,int,H,const RECT*));I(B,DestroyMenu,(H));I(B,SetForegroundWindow,(H));I(H,SetFocus,(H));I(L,SendMessageW,(H,U,UL,L));I(int,GetWindowTextW,(H,W*,int));I(int,MessageBoxW,(H,const W*,const W*,U));
 I(H,CreateCompatibleDC,(H));I(H,CreateDIBSection,(H,BI*,U,void**,H,U));I(H,SelectObject,(H,H));I(B,DeleteObject,(H));I(B,DeleteDC,(H));I(H,GetStockObject,(int));I(H,CreateFontW,(int,int,int,int,int,U,U,U,U,U,U,U,U,const W*));I(U,SetTextColor,(H,U));I(int,SetBkMode,(H,int));I(H,SetCursor,(H));I(U,GetDoubleClickTime,(void));I(H,GetSysColorBrush,(int));I(H,ShellExecuteW,(H,const W*,const W*,const W*,const W*,int));
 I(H,LoadLibraryW,(const W*));I(void*,GetProcAddress,(H,const char*));I(B,FreeLibrary,(H));I(H,CreateMutexW,(H,B,const W*));I(U,GetLastError,(void));I(H,FindWindowW,(const W*,const W*));I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
+I(int,SHGetKnownFolderPath,(const void*,U,H,W**));I(void,CoTaskMemFree,(void*));I(U,GetFileAttributesW,(const W*));I(H,CreateFileW,(const W*,U,U,H,U,U,H));I(B,WriteFile,(H,const void*,U,U*,H));I(B,MoveFileW,(const W*,const W*));I(B,DeleteFileW,(const W*));
+I(int,BCryptOpenAlgorithmProvider,(H*,const W*,const W*,U));I(int,BCryptGetProperty,(H,const W*,unsigned char*,U,U*,U));I(int,BCryptCreateHash,(H,H*,unsigned char*,U,unsigned char*,U,U));I(int,BCryptHashData,(H,unsigned char*,U,U));I(int,BCryptFinishHash,(H,unsigned char*,U,U));I(int,BCryptDestroyHash,(H));I(int,BCryptCloseAlgorithmProvider,(H,U));
 I(H,WinHttpOpen,(const W*,U,const W*,const W*,U));I(H,WinHttpConnect,(H,const W*,W,U));I(H,WinHttpOpenRequest,(H,const W*,const W*,const W*,const W*,const W**,U));I(B,WinHttpSetTimeouts,(H,int,int,int,int));I(B,WinHttpSendRequest,(H,const W*,U,H,U,U,UL));I(B,WinHttpReceiveResponse,(H,H));I(B,WinHttpQueryHeaders,(H,U,const W*,H,U*,U*));I(B,WinHttpReadData,(H,H,U,U*));I(B,WinHttpCloseHandle,(H));
 #include "offsets.h"
 #include "moods.h"
@@ -379,6 +381,7 @@ static void showTimeDialog(void){
 #define APP_VERSION "v0.1.3"
 #define APP_VERSION_CODE 1003
 #define UPDATE_RESULT 0x8014
+#define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
 static const W *repoUrl=S("https://github.com/lianzc81/BloubPet");
 static const W *releasesUrl=S("https://github.com/lianzc81/BloubPet/releases");
@@ -442,6 +445,137 @@ static void openPage(H parent,const W *url){
  H rc=p_ShellExecuteW(parent,S("open"),url,0,0,1);
  if((UL)rc<=32)p_MessageBoxW(parent,tr(S("Could not open the default browser."),S("无法打开默认浏览器。")),tr(S("BloubPet"),S("桌宠Bloub")),0x30);
 }
+/* Official release asset metadata: require exact asset name, size and SHA-256. */
+static int keyeq(const char*p,int n,const char*k){int i=0;while(k[i]&&i<n&&p[i]==k[i])i++;return i==n&&!k[i];}
+static int hexval(char c){return c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:c>='A'&&c<='F'?c-'A'+10:-1;}
+static int digestValue(const char*p,int n,unsigned char*out){
+ if(n!=71||!keyeq(p,7,"sha256:"))return 0;
+ for(int i=0;i<32;i++){int a=hexval(p[7+2*i]),b=hexval(p[8+2*i]);if(a<0||b<0)return 0;out[i]=(unsigned char)(a*16+b);}
+ return 1;
+}
+static int assetMetadata(const char*p,int n,U *size,unsigned char *sha){
+ int depth=0,assetDepth=0,name=0,digest=0;UL bytes=0;unsigned char local[32];
+ for(int i=0;i<n;i++){
+  char c=p[i];
+  if(c=='{'||c=='['){depth++;if(assetDepth&&depth==assetDepth+1&&c=='{'){name=0;digest=0;bytes=0;}continue;}
+  if(c=='}'||c==']'){
+   if(assetDepth&&depth==assetDepth+1&&c=='}'&&name&&digest&&bytes>=64&&bytes<=100*1024*1024ULL){*size=(U)bytes;for(int k=0;k<32;k++)sha[k]=local[k];return 1;}
+   if(assetDepth&&depth==assetDepth&&c==']')assetDepth=0;depth--;continue;
+  }
+  if(c!='"')continue;int a=i+1,j=a,escaped=0;
+  while(j<n&&p[j]!='"'){if(p[j]=='\\'){escaped=1;j++;}j++;}
+  if(j>=n)break;
+  int k=j+1;while(k<n&&jsonSpace(p[k]))k++;
+  if(!escaped&&k<n&&p[k]==':'){
+   k++;while(k<n&&jsonSpace(p[k]))k++;
+   if(depth==1&&keyeq(p+a,j-a,"assets")&&k<n&&p[k]=='['){assetDepth=depth+1;i=k-1;continue;}
+   if(assetDepth&&depth==assetDepth+1&&k<n){
+    if(keyeq(p+a,j-a,"size")){
+     UL v=0;int z=k;
+     while(z<n&&p[z]>='0'&&p[z]<='9'){v=v*10+(p[z++]-'0');if(v>100*1024*1024ULL){v=0;break;}}
+     bytes=v;
+    }else if(k<n&&p[k]=='"'){
+     int start=++k,end=start;
+     while(end<n&&p[end]!='"'&&p[end]!='\\')end++;
+     if(end<n&&p[end]=='"'){
+      if(keyeq(p+a,j-a,"name"))name=keyeq(p+start,end-start,"BloubPet.exe");
+      else if(keyeq(p+a,j-a,"digest"))digest=digestValue(p+start,end-start,local);
+      i=end;continue;
+     }
+    }
+   }
+  }
+  i=j;
+ }
+ return 0;
+}
+typedef struct{U a;W b,c;unsigned char d[8];} GUID;
+static const GUID downloadsGuid={0x374de290,0x123f,0x4565,{0x91,0x64,0x39,0xc4,0x92,0x5e,0x46,0x7b}};
+static int downloadVersion=0;static W downloadFolder[1024],downloadFile[1100],downloadPart[1120];
+static unsigned char downloadBuffer[32768],hashObject[4096];
+static int copyWide(W*dst,int cap,const W*src){int i=0;while(i<cap-1&&src[i]){dst[i]=src[i];i++;}dst[i]=0;return !src[i];}
+static int downloadLocation(int version){
+ W *path=0;int hr=p_SHGetKnownFolderPath(&downloadsGuid,0,0,&path);
+ if(hr<0||!path){if(path)p_CoTaskMemFree(path);return 0;}
+ int ok=copyWide(downloadFolder,1000,path);p_CoTaskMemFree(path);if(!ok)return 0;
+ W tag[32];versionText(tag,version);
+ for(int n=1;n<=99;n++){
+  downloadFile[0]=0;append(downloadFile,downloadFolder);append(downloadFile,S("\\BloubPet-"));append(downloadFile,tag);
+  if(n>1){append(downloadFile,S("-"));number(downloadFile,n);}append(downloadFile,S(".exe"));
+  downloadPart[0]=0;append(downloadPart,downloadFile);append(downloadPart,S(".part"));
+  if(p_GetFileAttributesW(downloadFile)==0xffffffffU&&p_GetFileAttributesW(downloadPart)==0xffffffffU)return 1;
+ }
+ return 0;
+}
+static H httpGet(const W*host,const W*path,H *session,H *connect){
+ *session=p_WinHttpOpen(S("BloubPet/" APP_VERSION),4,0,0,0);*connect=0;
+ if(!*session)*session=p_WinHttpOpen(S("BloubPet/" APP_VERSION),0,0,0,0);
+ if(!*session)return 0;
+ p_WinHttpSetTimeouts(*session,4000,4000,5000,15000);
+ *connect=p_WinHttpConnect(*session,host,443,0);if(!*connect)return 0;
+ H req=p_WinHttpOpenRequest(*connect,S("GET"),path,0,0,0,0x00800000);
+ if(!req)return 0;
+ U status=0,sz=sizeof(status);
+ if(!p_WinHttpSendRequest(req,0,0,0,0,0,0)||!p_WinHttpReceiveResponse(req,0)||!p_WinHttpQueryHeaders(req,0x20000013,0,&status,&sz,0)||status!=200){p_WinHttpCloseHandle(req);return 0;}
+ return req;
+}
+static void closeHttp(H req,H connection,H session){if(req)p_WinHttpCloseHandle(req);if(connection)p_WinHttpCloseHandle(connection);if(session)p_WinHttpCloseHandle(session);}
+static U downloadWorker(H unused){
+ (void)unused;int done=0,created=0;U expected=0,total=0,n=0;unsigned char digest[32],actual[32],prefix[2]={0};
+ H session=0,connect=0,req=0,file=(H)(L)-1,alg=0,hash=0;
+ W tag[32],apiPath[160]={0},filePath[180]={0};versionText(tag,downloadVersion);
+ append(apiPath,S("/repos/lianzc81/BloubPet/releases/tags/"));append(apiPath,tag);
+ req=httpGet(S("api.github.com"),apiPath,&session,&connect);
+ if(!req)goto cleanup;
+ while(total<sizeof(updateJson)){
+  U left=(U)sizeof(updateJson)-total;
+  if(!p_WinHttpReadData(req,updateJson+total,left<8192?left:8192,&n))goto cleanup;
+  if(!n)break;total+=n;
+ }
+ if(!assetMetadata(updateJson,(int)total,&expected,digest))goto cleanup;
+ closeHttp(req,connect,session);req=connect=session=0;
+ if(!downloadLocation(downloadVersion))goto cleanup;
+ append(filePath,S("/lianzc81/BloubPet/releases/download/"));append(filePath,tag);append(filePath,S("/BloubPet.exe"));
+ req=httpGet(S("github.com"),filePath,&session,&connect);if(!req)goto cleanup;
+ U objLen=0,got=0;
+ if(p_BCryptOpenAlgorithmProvider(&alg,S("SHA256"),0,0)<0||p_BCryptGetProperty(alg,S("ObjectLength"),(unsigned char*)&objLen,4,&got,0)<0||!objLen||objLen>sizeof(hashObject))goto cleanup;
+ if(p_BCryptCreateHash(alg,&hash,hashObject,objLen,0,0,0)<0)goto cleanup;
+ file=p_CreateFileW(downloadPart,0x40000000,0,0,1,0x80,0);
+ if(file==(H)(L)-1)goto cleanup;created=1;total=0;
+ for(;;){
+  if(!p_WinHttpReadData(req,downloadBuffer,sizeof(downloadBuffer),&n))goto cleanup;
+  if(!n)break;
+  if((UL)total+n>expected)goto cleanup;
+  for(U j=0;j<n&&total+j<2;j++)prefix[total+j]=downloadBuffer[j];
+  U wrote=0;if(p_BCryptHashData(hash,downloadBuffer,n,0)<0||!p_WriteFile(file,downloadBuffer,n,&wrote,0)||wrote!=n)goto cleanup;
+  total+=n;
+ }
+ if(total!=expected||prefix[0]!='M'||prefix[1]!='Z'||p_BCryptFinishHash(hash,actual,32,0)<0)goto cleanup;
+ for(int i=0;i<32;i++)if(actual[i]!=digest[i])goto cleanup;
+ p_CloseHandle(file);file=(H)(L)-1;
+ if(!p_MoveFileW(downloadPart,downloadFile))goto cleanup;
+ created=0;done=1;
+ cleanup:
+ if(file!=(H)(L)-1)p_CloseHandle(file);
+ if(created)p_DeleteFileW(downloadPart);
+ if(hash)p_BCryptDestroyHash(hash);if(alg)p_BCryptCloseAlgorithmProvider(alg,0);
+ closeHttp(req,connect,session);
+ p_PostMessageW(win,DOWNLOAD_RESULT,0,done);return 0;
+}
+static void beginDownload(int version){
+ if(updateBusy)return;updateBusy=1;downloadVersion=version;
+ if(aboutWindow)p_SendMessageW(aboutWindow,0x46f,403,0);
+ H t=p_CreateThread(0,0,downloadWorker,0,0,0);
+ if(t)p_CloseHandle(t);else p_PostMessageW(win,DOWNLOAD_RESULT,0,0);
+}
+static void finishDownload(int success){
+ H parent=aboutWindow?aboutWindow:win;updateBusy=0;
+ if(aboutWindow)p_SendMessageW(aboutWindow,0x46f,403,1);
+ if(!success){p_MessageBoxW(parent,tr(S("Download unavailable or verification failed. No executable was saved."),S("下载失败或校验未通过，未保存新的 EXE。")),tr(S("Update"),S("下载更新")),0x30);return;}
+ W b[1400]={0};append(b,tr(S("Download complete and SHA-256 verified.\n\n"),S("下载完成，SHA-256 校验通过。\n\n")));append(b,downloadFile);
+ append(b,tr(S("\n\nExit the old version before running the new one. Open Downloads?"),S("\n\n退出旧版后运行新 EXE。是否打开下载文件夹？")));
+ if(p_MessageBoxW(parent,b,tr(S("Update downloaded"),S("更新下载完成")),0x24)==6)openPage(parent,downloadFolder);
+}
 static void beginUpdate(H parent){
  if(updateBusy)return;updateBusy=1;
  if(aboutWindow)p_SendMessageW(aboutWindow,0x46f,403,0);
@@ -458,8 +592,8 @@ static void finishUpdate(int found){
  if(found<=APP_VERSION_CODE){p_MessageBoxW(parent,tr(S("You have the latest version: " APP_VERSION),S("当前已是最新版本：" APP_VERSION)),tr(S("Check updates"),S("检查更新")),0x40);return;}
  W b[180]={0},v[30];versionText(v,found);
  append(b,tr(S("A new version is available: "),S("发现新版本：")));append(b,v);
- append(b,tr(S("\n\nOpen GitHub to download it?"),S("\n\n是否前往 GitHub 下载更新？")));
- if(p_MessageBoxW(parent,b,tr(S("Update available"),S("发现更新")),0x24)==6)openPage(parent,releasesUrl);
+ append(b,tr(S("\n\nDownload the verified EXE directly?"),S("\n\n是否直接下载并校验 EXE？")));
+ if(p_MessageBoxW(parent,b,tr(S("Update available"),S("发现更新")),0x24)==6)beginDownload(found);
 }
 /* Native Windows TaskDialog keeps the original system-dialog appearance,
    with a real repository link and a standard Check updates button. */
@@ -486,7 +620,7 @@ static void about(H h){
  const W *en=S("BloubPet " APP_VERSION "\n"
  "Author: lianzc81/dot\n"
  "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
- "Original author: Jérémy Perret (MIT)\n\n"
+ "Original author: Jérémy Perret (MIT)\nSpecial thanks: 苗蛋\n\n"
  "Interaction\n"
  "Click: excited  |  Double-click: confused\n"
  "Triple-click: orbit  |  Four taps: annoyed\n"
@@ -498,7 +632,7 @@ static void about(H h){
  const W *cn=S("桌宠Bloub " APP_VERSION "\n"
  "作者：lianzc81/dot\n"
  "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
- "原作者：Jérémy Perret（MIT）\n\n"
+ "原作者：Jérémy Perret（MIT）\n特别鸣谢：苗蛋\n\n"
  "鼠标互动\n"
  "单击：兴奋  |  双击：疑惑\n"
  "三连击：星环  |  四连击：生气\n"
@@ -521,7 +655,7 @@ static void about(H h){
   }else p_FreeLibrary(library);
  }
  /* Safe fallback for systems without the native task dialog. */
- const W *plain=tr(S("BloubPet " APP_VERSION "\nAuthor: lianzc81/dot\ngithub.com/lianzc81/BloubPet\nOriginal author: Jérémy Perret (MIT)\n\nClick: excited; double: confused; triple: orbit; four taps: annoyed.\nHold: shy; drag: move.\nRight-click for appearance, tracking, countdown and more.\n\nCheck for updates?"),S("桌宠Bloub " APP_VERSION "\n作者：lianzc81/dot\ngithub.com/lianzc81/BloubPet\n原作者：Jérémy Perret（MIT）\n\n单击兴奋、双击疑惑、三连击星环、四连击生气。\n长按害羞；拖动移动。\n右键可设置外观、追踪、倒计时等。\n\n是否检查更新？"));
+ const W *plain=tr(S("BloubPet " APP_VERSION "\nAuthor: lianzc81/dot\ngithub.com/lianzc81/BloubPet\nOriginal author: Jérémy Perret (MIT)\nSpecial thanks: 苗蛋\n\nClick: excited; double: confused; triple: orbit; four taps: annoyed.\nHold: shy; drag: move.\nRight-click for appearance, tracking, countdown and more.\n\nCheck for updates?"),S("桌宠Bloub " APP_VERSION "\n作者：lianzc81/dot\ngithub.com/lianzc81/BloubPet\n原作者：Jérémy Perret（MIT）\n特别鸣谢：苗蛋\n\n单击兴奋、双击疑惑、三连击星环、四连击生气。\n长按害羞；拖动移动。\n右键可设置外观、追踪、倒计时等。\n\n是否检查更新？"));
  if(p_MessageBoxW(h,plain,tr(S("About BloubPet"),S("关于桌宠Bloub")),0x24)==6)beginUpdate(h);
 }
 static void menu(H h){resetClicks();H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu();POINT p;p_GetCursorPos(&p);W rec[64]={0},personality[64]={0},end[48]={0},time[6];timeText(time,endmin);
@@ -541,6 +675,7 @@ static void menu(H h){resetClicks();H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu
 static L wnd(H h,U m,UL w,L l){
  switch(m){
  case UPDATE_RESULT:finishUpdate((int)l);return 0;
+ case DOWNLOAD_RESULT:finishDownload((int)l);return 0;
  case 0x0113:tick();return 0;
  case 0x0201:grabbed=1;moved=0;pressAt=p_GetTickCount64();p_GetCursorPos(&grab);p_GetWindowRect(h,&base);p_SetCapture(h);return 0;
  case 0x0200:if(grabbed&&!playing){POINT pt;p_GetCursorPos(&pt);int dx=pt.x-grab.x,dy=pt.y-grab.y;if(absval(dx)>3||absval(dy)>3){if(!moved)resetClicks();moved=1;}if(moved)p_SetWindowPos(h,0,base.left+dx,base.top+dy,0,0,0x15);}return 0;
@@ -580,6 +715,8 @@ void entry(void){
 }
 #ifdef TEST
 int main(void){
+U assetSize=0;unsigned char sha[32];const char assetJson[]="{\"assets\": [{\"name\": \"other.exe\", \"digest\": \"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\", \"size\": 123}, {\"size\": 400, \"digest\": \"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\", \"name\": \"BloubPet.exe\"}]}";
+if(!assetMetadata(assetJson,sizeof(assetJson)-1,&assetSize,sha)||assetSize!=400||sha[0]!=1||sha[31]!=239||assetMetadata("{}",2,&assetSize,sha))return 32;
 if(singletonConflict((H)1,0,0)||!singletonConflict((H)1,183,0)||!singletonConflict((H)1,0,(H)1)||!singletonConflict(0,5,0))return 31;
 const char sampleJson[]="[{\"tag_name\":\"v0.1.4\",\"body\":\"fake tag_name: v9.9.9\",\"assets\":[{\"tag_name\":\"v6.0.0\"}]},{\"tag_name\":\"v0.1.2\"}]";
 if(versionTag("v0.1.1",6)!=1001||versionTag("bad",3)!=-1||versionTag("v1.2.3",6)!=1002003||versionTag("v1.2.3-beta",11)!=-1||releaseVersion(sampleJson,sizeof(sampleJson)-1)!=1004||releaseVersion("[]",2)!=-1)return 30;

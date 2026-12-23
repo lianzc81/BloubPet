@@ -8,7 +8,7 @@
 
 ## 使用
 
-从 [Releases](https://github.com/lianzc81/BloubPet/releases) 下载 Windows x64 版本，解压后双击 `BloubPet.exe`。同一桌面会话只允许运行一个实例，重复启动不会产生第二只桌宠。升级前请先退出旧版；已有设置将继续沿用。
+从 [Releases](https://github.com/lianzc81/BloubPet/releases) 直接下载 `BloubPet.exe`（Windows x64）并双击运行；也可下载 ZIP 包后解压。同一桌面会话只允许运行一个实例，重复启动不会产生第二只桌宠。升级前请先退出旧版；已有设置将继续沿用。
 
 | 操作 | 效果 |
 |---|---|
@@ -36,7 +36,7 @@
 
 ## 检查更新
 
-右键 → 关于 → **检查更新**。关于页使用原生 Windows 弹窗并显示当前版本号；主动点击后，通过 GitHub 公开 Releases API 检查是否有更高版本。有更新时会显示新版本号，并询问是否前往官方发布页下载；不会自动替换正在运行的 EXE，也不需要登录凭据。检查失败时可选择直接打开发布页。正常待机不访问网络。
+右键 → 关于 → **检查更新**。关于页使用原生 Windows 弹窗并显示当前版本号；主动点击后，通过 GitHub 公开 Releases API 检查是否有更高版本。有更新时会显示新版本号，确认后直接从对应 GitHub Release 下载单文件 EXE 到系统下载文件夹，校验官方资产的文件大小及 SHA-256；校验失败不保留 EXE。下载完成后退出旧版、运行新 EXE 即可，无需解压，也不会自动运行或覆盖正在使用的程序。正常待机不访问网络。
 
 ## 🎬 互动预览
 
@@ -64,4 +64,5 @@ bash build.sh
 
 - 原作：Jérémy Perret（MIT）, [jeremy-prt/bloub](https://github.com/jeremy-prt/bloub)，基于 commit `b4bb3c1`。
 - Windows 适配：lianzc81（功能设计）& dot（开发）。
+- 特别鸣谢：苗蛋。
 - 保留原项目 [MIT 许可](LICENSE)。许可针对原项目代码，不代表对其参考的第三方形象取得授权。非 x.ai 官方项目。
