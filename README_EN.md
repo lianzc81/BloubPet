@@ -19,7 +19,7 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## Overview · v0.2.2
+## Overview · v0.2.3
 
 - **Expressive companion:** eight shapes, twelve colors, classic and plush styles, proximity or full-screen eye tracking, and emotions that react to the daily routine and mouse gestures.
 - **Work and lunch:** configurable workdays and hours, a lunch scene, and four ways for Bloub to head home.
@@ -33,16 +33,16 @@ The standalone executable requires no installation, browser, or separate runtime
 | Eye tracking | Interaction |
 | :---: | :---: |
 | <img src="docs/gaze.gif" width="280" alt="Eye tracking"> | <img src="docs/orbit.gif" width="280" alt="Orbit animation"> |
-| Full-screen or proximity tracking | Automatic expressions and Orbit animation |
+| Full-screen or proximity tracking | Automatic or 16 fixed expressions, mouse interactions and Orbit animation |
 
 | Work countdown | Personalization |
 | :---: | :---: |
 | <img src="docs/countdown.gif" width="280" alt="Countdown"> | <img src="docs/gallery.png" width="280" alt="Shapes and colors"> |
 | Set your working hours | 8 shapes, 12 colors, English and Simplified Chinese |
 
-### Plush style
+### Plush effect
 
-Toggle **Plush style** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Supersampling and alpha-aware edge feathering keep the fur natural on light backgrounds.
+Toggle **Plush effect** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Supersampling and alpha-aware edge feathering keep the fur natural on light backgrounds.
 
 <div align="center">
 <img src="docs/plush-preview.png" width="780" alt="Eight shapes in classic and plush styles">
@@ -110,7 +110,9 @@ Find BloubPet in the Windows notification area (expand the hidden icons if neces
 
 ### Settings
 
-Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, language, eye tracking and countdown from the submenu group. Below the submenus are four independent toggles: Plush style, Auto moods, Always on top and Hide in fullscreen.
+Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, expression, language, eye tracking and countdown from the submenu group. Below the submenus are three independent toggles: Plush effect, Always on top and Hide in fullscreen.
+
+**Expression → Auto moods** (default) responds naturally to cursor activity and idle time. Alternatively, pick one of 16 fixed expressions. Mouse reactions and animations still play, then return to the selected expression. Your preference is saved automatically.
 
 New installations default to nearby eye tracking; previously saved choices are preserved. The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 

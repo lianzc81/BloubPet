@@ -35,10 +35,13 @@ static int tracking=DEFAULT_TRACKING,top=1,grabbed=0,moved=0,react=-1,lastframe=
 static POINT grab;
 static RECT base;
 static UL started=0,reactStart=0;
-static int shape=0,shapeFrom=0,shapeQueued=-1,morphing=0,mood=0,moodFrom=0,autoMoods=1,attention=DEFAULT_TRACKING?1024:0;
+static int shape=0,shapeFrom=0,shapeQueued=-1,morphing=0,mood=0,moodFrom=0,autoMoods=1,fixedMood=0,attention=DEFAULT_TRACKING?1024:0;
 static UL shapeAt=0,moodAt=0,moodHold=0,nextMood=0,lastMotion=0;static POINT lastCursor={-99999,-99999};
 static UL sampleAt=0,hoverAt=0,lastEntry=0,reversalAt=0,candidateAt=0,tapAt=0,eventAt=0;static int nearState=0,hoverState=0,entries=0,reversals=0,moveX=0,moveY=0,candidate=-1,taps=0,contactState=0;static UL contactAt=0;static long long oldDist=0;
 static const W *moodNames[]={S("Calm"),S("Focused"),S("Surprised"),S("Excited"),S("Happy"),S("Laughing"),S("Annoyed"),S("Sad"),S("Scared"),S("Suspicious"),S("Confused"),S("Curious"),S("Proud"),S("Shy"),S("Bored"),S("Sleepy")};
+#define MOOD_COUNT ((int)(sizeof(moodNames)/sizeof(moodNames[0])))
+#define MOOD_AUTO_CMD 800
+#define MOOD_FIXED_CMD 801
 static const W *shapeNames[]={S("Circle"),S("Pebble"),S("Squircle"),S("Capsule"),S("Triangle"),S("Hexagon"),S("Cloud"),S("Droplet")};
 static const W *zhMoods[]={S("平静"),S("专注"),S("惊讶"),S("兴奋"),S("开心"),S("大笑"),S("生气"),S("难过"),S("害怕"),S("怀疑"),S("困惑"),S("好奇"),S("得意"),S("羞怯"),S("无聊"),S("困倦")};
 static const W *zhShapes[]={S("圆形"),S("鹅卵石"),S("圆角方形"),S("胶囊"),S("三角形"),S("六边形"),S("云朵"),S("水滴")};
@@ -87,10 +90,30 @@ static void setMood(int m,UL hold,UL now){
  if(m!=mood){moodFrom=mood;mood=m;moodAt=now;lastframe=-1;}
  moodHold=now+hold;nextMood=now+hold+500;candidate=-1;
 }
+/* Keep the selected resting face separate from temporary mouse reactions. */
+static void loadMoodPreference(void){
+ autoMoods=1;fixedMood=0;
+ if(ini[0]){
+  autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;
+  U n=p_GetPrivateProfileIntW(S("desk"),S("fixedMood"),0,ini);
+  if(n<(U)MOOD_COUNT)fixedMood=(int)n;
+ }
+ mood=moodFrom=autoMoods?0:fixedMood;
+}
+static void chooseMoodMode(int choice,UL now){
+ if(choice<-1||choice>=MOOD_COUNT)return;
+ autoMoods=choice<0;if(!autoMoods)fixedMood=choice;
+ put(S("fixedMood"),fixedMood);put(S("autoMoods"),autoMoods);
+ candidate=-1;moodHold=now;eventAt=0;nextMood=0;
+ if(!autoMoods)setMood(fixedMood,0,now);
+}
+static void restoreFixedMood(UL now){
+ if(!autoMoods&&now>=moodHold&&mood!=fixedMood&&!grabbed&&!gesture&&react<0&&!pendingDouble)setMood(fixedMood,0,now);
+}
 static void chooseShape(int want){UL now=p_GetTickCount64();if(want<0||want>=8||want==shape)return;if(morphing&&now-shapeAt<450){shapeQueued=want;return;}shapeFrom=shape;shape=want;morphing=1;shapeAt=now;put(S("shape"),shape);lastframe=-1;}
 
 static void chooseColor(int c){if(c<0||c>=12||c==color)return;colorPrev=color;color=c;colorAt=p_GetTickCount64();put(S("color"),color);lastTint=-1;lastframe=-1;}
-static void eventMood(int m,UL hold,UL now){if(autoMoods&&now>=moodHold&&now-moodAt>=450&&(!eventAt||now-eventAt>=1400)){setMood(m,hold,now);eventAt=now;}}
+static void eventMood(int m,UL hold,UL now){if((autoMoods||m==8)&&now>=moodHold&&now-moodAt>=450&&(!eventAt||now-eventAt>=1400)){setMood(m,hold,now);eventAt=now;}}
 static void resetClicks(void){clickAt=0;tapAt=0;taps=0;pendingDouble=0;}
 static int clickKind(UL now,UL held){
  if(held>=500){resetClicks();return 3;}
@@ -608,6 +631,7 @@ static void tick(void){
  if(interval==50&&(a0!=a1||b0!=b1))interval=33;setPetTimer(interval);
  if(departPending)dismissStretchBadge();maybeDeparture();maybeLunch(now);if(lunchAnimating){setPetTimer(16);animateLunch(now);return;}flushDouble(now);
  if(gesture&&now-gestureAt>=(UL)gestureDuration(gesture)){gesture=0;lastframe=-1;}
+ restoreFixedMood(now);
  POINT p;RECT r;
  if(morphing&&now-shapeAt>=450){morphing=0;shapeFrom=shape;if(shapeQueued>=0){int q=shapeQueued;shapeQueued=-1;chooseShape(q);}}
  if(p_GetCursorPos(&p)&&p_GetWindowRect(win,&r)){p.x=petUnits(p.x);p.y=petUnits(p.y);r.left=petUnits(r.left);r.top=petUnits(r.top)+TOPPAD;
@@ -679,8 +703,8 @@ static void showScheduleDialog(int lunch){
 static void showTimeDialog(void){showScheduleDialog(0);}
 static void showLunchDialog(void){showScheduleDialog(1);}
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.2.2"
-#define APP_VERSION_CODE 2002
+#define APP_VERSION "v0.2.3"
+#define APP_VERSION_CODE 2003
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
@@ -1012,7 +1036,7 @@ static void applyStretchSetting(int minutes,int enabled){
 }
 /* Keep list-style settings together, then actions, then independent toggles. */
 static H buildContextMenu(void){
- H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu(),zs=p_CreatePopupMenu(),lunchMenu=p_CreatePopupMenu(),daysMenu=p_CreatePopupMenu(),stretchMenu=p_CreatePopupMenu();
+ H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu(),zs=p_CreatePopupMenu(),lunchMenu=p_CreatePopupMenu(),daysMenu=p_CreatePopupMenu(),stretchMenu=p_CreatePopupMenu(),moodsMenu=p_CreatePopupMenu();
  W personality[64]={0},end[80]={0},time[6];W lunchLabel[80]={0};
  append(personality,zh?zhMoods[mood]:moodNames[mood]);append(personality,S("  |  "));append(personality,zh?zhShapes[shape]:shapeNames[shape]);
  p_AppendMenuW(m,1,0,personality);p_AppendMenuW(m,0x800,0,0);
@@ -1029,14 +1053,18 @@ static H buildContextMenu(void){
  const W *cnDays[]={S("星期日"),S("星期一"),S("星期二"),S("星期三"),S("星期四"),S("星期五"),S("星期六")};
  for(int i=0;i<7;i++){int dow=(i+1)%7;p_AppendMenuW(daysMenu,isWorkDay(dow)?8:0,600+dow,zh?cnDays[dow]:enDays[dow]);}
  p_AppendMenuW(ts,0,14,tr(S("Preview departure"),S("预览离场动画")));
- p_AppendMenuW(ts,0x800,0,0);p_AppendMenuW(ts,clockOn?8:0,10,tr(S("Show countdown"),S("显示倒计时")));
+ p_AppendMenuW(ts,0x800,0,0);p_AppendMenuW(ts,clockOn?8:0,10,tr(S("Enable"),S("开启")));
  append(lunchLabel,tr(S("Lunch time: "),S("设置午饭时间：")));timeText(time,lunchStart);append(lunchLabel,time);append(lunchLabel,S(" - "));timeText(time,lunchEnd);append(lunchLabel,time);
  p_AppendMenuW(lunchMenu,0,16,lunchLabel);
  p_AppendMenuW(lunchMenu,0,17,tr(S("Preview lunch animation"),S("预览吃饭动画")));
- p_AppendMenuW(lunchMenu,0x800,0,0);p_AppendMenuW(lunchMenu,lunchOn?8:0,18,tr(S("Show lunch countdown"),S("显示午饭倒计时")));
+ p_AppendMenuW(lunchMenu,0x800,0,0);p_AppendMenuW(lunchMenu,lunchOn?8:0,18,tr(S("Enable"),S("开启")));
  p_AppendMenuW(m,0x10,(UL)zs,tr(S("Size"),S("大小")));
  p_AppendMenuW(m,0x10,(UL)ss,tr(S("Shape"),S("形状")));
  p_AppendMenuW(m,0x10,(UL)cs,tr(S("Color"),S("颜色")));
+ p_AppendMenuW(moodsMenu,autoMoods?8:0,MOOD_AUTO_CMD,tr(S("Auto moods"),S("自动情绪")));
+ p_AppendMenuW(moodsMenu,0x800,0,0);
+ for(int i=0;i<MOOD_COUNT;i++)p_AppendMenuW(moodsMenu,!autoMoods&&fixedMood==i?8:0,MOOD_FIXED_CMD+i,zh?zhMoods[i]:moodNames[i]);
+ p_AppendMenuW(m,0x10,(UL)moodsMenu,tr(S("Expression"),S("表情")));
  p_AppendMenuW(m,0x10,(UL)ls,tr(S("Language"),S("语言")));
  p_AppendMenuW(m,0x10,(UL)gs,tr(S("Eye tracking"),S("视线追踪")));
  p_AppendMenuW(m,0x10,(UL)lunchMenu,tr(S("Lunch countdown"),S("午饭倒计时")));
@@ -1047,8 +1075,7 @@ static H buildContextMenu(void){
  p_AppendMenuW(m,0x10,(UL)stretchMenu,tr(S("Stretch reminder"),S("久坐提醒")));
  /* Independent checkboxes, below the submenu block. */
  p_AppendMenuW(m,0x800,0,0);
- p_AppendMenuW(m,plush?8:0,15,tr(S("Plush style"),S("毛绒模式")));
- p_AppendMenuW(m,autoMoods?8:0,7,tr(S("Auto moods"),S("自动情绪")));
+ p_AppendMenuW(m,plush?8:0,15,tr(S("Plush effect"),S("毛绒效果")));
  p_AppendMenuW(m,top?8:0,2,tr(S("Always on top"),S("始终置顶")));
  p_AppendMenuW(m,quietMode?8:0,19,tr(S("Hide in fullscreen"),S("全屏时自动隐藏")));
  p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(m,trayRegistered?0:1,20,tr(S("Hide to tray"),S("隐藏到托盘")));p_AppendMenuW(m,0,13,tr(S("About"),S("关于")));p_AppendMenuW(m,0,4,tr(S("Exit"),S("退出")));
@@ -1057,6 +1084,9 @@ static H buildContextMenu(void){
 static void menu(H h){
  resetClicks();H m=buildContextMenu();POINT p;p_GetCursorPos(&p);p_SetForegroundWindow(h);
  menuBusy=1;U cmd=p_TrackPopupMenu(m,0x102,p.x,p.y,0,h,0);menuBusy=0;p_DestroyMenu(m);if(cmd>=501&&cmd<=504){mainScaleAt(h,petDpi,75+(cmd-501)*25,0);put(S("petSize"),petSize);persist();return;}if(cmd>=100&&cmd<112){chooseColor(cmd-100);return;}if(cmd>=200&&cmd<208){react=-1;chooseShape(cmd-200);return;}
+ if(cmd==MOOD_AUTO_CMD||(cmd>=MOOD_FIXED_CMD&&cmd<MOOD_FIXED_CMD+MOOD_COUNT)){
+  UL now=p_GetTickCount64();resetClicks();gesture=0;react=-1;lastframe=-1;chooseMoodMode(cmd==MOOD_AUTO_CMD?-1:(int)(cmd-MOOD_FIXED_CMD),now);setPetTimer(16);return;
+ }
  if(cmd>=700&&cmd<704){applyStretchSetting(stretchChoices[cmd-700],1);return;}
  if(cmd==740){applyStretchSetting(stretchMinutes,!stretchOn);return;}
  if(cmd==741){if(!departDialog&&!departAnim&&!timeDialog&&!aboutWindow&&!updateBusy&&!lunchAnimating){beginStretch(p_GetTickCount64());setPetTimer(16);}return;}
@@ -1065,7 +1095,7 @@ static void menu(H h){
  if(cmd==19){quietMode=!quietMode;put(S("quietMode"),quietMode);quietPoll=0;if(!quietMode)quietShow();return;}
  if(cmd==16){showLunchDialog();return;}if(cmd==17){if(!departDialog&&!departAnim&&!timeDialog&&!aboutWindow&&!updateBusy)beginLunch(p_GetTickCount64());return;}if(cmd==18){lunchOn=!lunchOn;put(S("lunchOn"),lunchOn);refreshLunch();return;}
  if(cmd==15){plush=!plush;put(S("plush"),plush);lastframe=-1;return;}if(cmd==8||cmd==9){zh=cmd==9;put(S("zh"),zh);lastframe=-1;return;}if(cmd==10){clockOn=!clockOn;put(S("clockOn"),clockOn);refreshCountdown();return;}if(cmd==11){showTimeDialog();return;}if(cmd==14){if(!updateBusy)showDepartureDialog(1);return;}if(cmd==13){about(h);return;}
- if(cmd==1||cmd==12){tracking=cmd==1;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastMotion=p_GetTickCount64();candidate=-1;persist();}if(cmd==2){top=!top;p_SetWindowPos(h,(H)(L)(top?-1:-2),0,0,0,0,0x13);persist();}if(cmd==4)p_DestroyWindow(h);if(cmd==7){autoMoods=!autoMoods;put(S("autoMoods"),autoMoods);if(!autoMoods)setMood(0,0,p_GetTickCount64());else nextMood=0;}
+ if(cmd==1||cmd==12){tracking=cmd==1;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastMotion=p_GetTickCount64();candidate=-1;persist();}if(cmd==2){top=!top;p_SetWindowPos(h,(H)(L)(top?-1:-2),0,0,0,0,0x13);persist();}if(cmd==4)p_DestroyWindow(h);
 }
 /* A second launch restores an existing pet, including a hidden or misplaced window. */
 static void revealPet(void){
@@ -1137,8 +1167,8 @@ static void acquireSingleInstance(void){
 }
 void entry(void){
  acquireSingleInstance();
- inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);if(endmin==0)endmin=1080;startmin=(int)p_GetPrivateProfileIntW(S("desk"),S("startmin"),endmin>540?540:0,ini);if(!validWork(startmin,endmin))startmin=endmin>540?540:0;workDays=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("workDays"),62,ini),0,127);quietMode=p_GetPrivateProfileIntW(S("desk"),S("quietMode"),1,ini)!=0;stretchMinutes=validStretchMinutes((int)p_GetPrivateProfileIntW(S("desk"),S("stretchMinutes"),60,ini));stretchOn=p_GetPrivateProfileIntW(S("desk"),S("stretchOn"),0,ini)!=0;lunchOn=p_GetPrivateProfileIntW(S("desk"),S("lunchOn"),0,ini)!=0;lunchStart=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchStart"),690,ini);lunchEnd=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchEnd"),720,ini);if(!validLunch(lunchStart,lunchEnd)){lunchStart=690;lunchEnd=720;}plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
- tracking=loadTracking();attention=tracking?1024:0;
+ inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);if(endmin==0)endmin=1080;startmin=(int)p_GetPrivateProfileIntW(S("desk"),S("startmin"),endmin>540?540:0,ini);if(!validWork(startmin,endmin))startmin=endmin>540?540:0;workDays=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("workDays"),62,ini),0,127);quietMode=p_GetPrivateProfileIntW(S("desk"),S("quietMode"),1,ini)!=0;stretchMinutes=validStretchMinutes((int)p_GetPrivateProfileIntW(S("desk"),S("stretchMinutes"),60,ini));stretchOn=p_GetPrivateProfileIntW(S("desk"),S("stretchOn"),0,ini)!=0;lunchOn=p_GetPrivateProfileIntW(S("desk"),S("lunchOn"),0,ini)!=0;lunchStart=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchStart"),690,ini);lunchEnd=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchEnd"),720,ini);if(!validLunch(lunchStart,lunchEnd)){lunchStart=690;lunchEnd=720;}plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
+ loadMoodPreference();tracking=loadTracking();attention=tracking?1024:0;
  H dc=p_GetDC(0);mem=p_CreateCompatibleDC(dc);p_ReleaseDC(0,dc);petDpi=windowDpi(0);if(!mem||!createMainSurface(effectiveScale(petDpi,petSize)))startupProblem(S("Could not initialize the desktop renderer.\n无法初始化桌宠渲染。"),1);
  WC wc={0};wc.size=sizeof(wc);wc.proc=wnd;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDeskWindow");wc.icon=p_LoadIconW(inst,(const W*)101);wc.small=wc.icon;trayIcon=wc.icon;taskbarCreated=p_RegisterWindowMessageW(S("TaskbarCreated"));p_RegisterClassExW(&wc);
  int sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1),vx=p_GetSystemMetrics(76),vy=p_GetSystemMetrics(77),vw=p_GetSystemMetrics(78),vh=p_GetSystemMetrics(79);int x=sw-mainW-petPixels(48),y=sh-mainH-petPixels(66);
