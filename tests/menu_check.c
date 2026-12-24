@@ -28,23 +28,24 @@ static int trackingDefaults(void){
 static int menuTest(int lang,int checks){
  created=0;for(int i=0;i<11;i++)counts[i]=0;
  zh=lang;plush=autoMoods=top=clockOn=lunchOn=tracking=quietMode=stretchOn=trayRegistered=checks;workDays=62;stretchMinutes=60;
- petSize=125;shape=3;color=8;playing=0;
- if((UL)buildContextMenu()!=1||created!=10||counts[1]!=22)return 1;
+ petSize=125;shape=3;color=8;
+ if((UL)buildContextMenu()!=1||created!=10||counts[1]!=19)return 1;
  /* Ordered list: Size, Shape, Color, Language, eye tracking, countdown. */
  UL list[]={7,3,2,4,6,8,5,10};
  for(int i=0;i<8;i++)if(rows[1][2+i].flags!=0x10||rows[1][2+i].id!=list[i])return 2;
- if(rows[1][10].flags!=0x800||rows[1][11].id!=6||rows[1][12].flags!=1||rows[1][13].flags!=0x800)return 3;
+ if(rows[1][10].flags!=0x800)return 3;
  UL toggles[]={15,7,2,19};
- for(int i=0;i<4;i++)if(rows[1][14+i].id!=toggles[i]||rows[1][14+i].flags!=(U)(checks?8:0))return 4;
- if(rows[1][18].flags!=0x800||rows[1][19].id!=20||rows[1][19].flags!=(U)(checks?0:1)||rows[1][20].id!=13||rows[1][21].id!=4)return 5;
+ for(int i=0;i<4;i++)if(rows[1][11+i].id!=toggles[i]||rows[1][11+i].flags!=(U)(checks?8:0))return 4;
+ if(rows[1][15].flags!=0x800||rows[1][16].id!=20||rows[1][16].flags!=(U)(checks?0:1)||rows[1][17].id!=13||rows[1][18].id!=4)return 5;
  if(!eq(rows[5][0].label,lang?S("设置工作时间：09:00 - 18:00"):S("Work hours: 09:00 - 18:00")))return 11;
  if(counts[5]!=5||rows[5][0].id!=11||rows[5][1].flags!=0x10||rows[5][1].id!=9||rows[5][2].id!=14||rows[5][3].flags!=0x800||rows[5][4].id!=10||rows[5][4].flags!=(U)(checks?8:0))return 6;
- if(!eq(rows[1][14].label,lang?S("毛绒模式"):S("Plush style"))||!eq(rows[1][2].label,lang?S("大小"):S("Size")))return 7;
+ if(!eq(rows[1][11].label,lang?S("毛绒模式"):S("Plush style"))||!eq(rows[1][2].label,lang?S("大小"):S("Size")))return 7;
  if(counts[8]!=4||rows[8][0].id!=16||rows[8][1].id!=17||rows[8][2].flags!=0x800||rows[8][3].id!=18||rows[8][3].flags!=(U)(checks?8:0))return 10;
+ for(int i=0;i<counts[1];i++)if(rows[1][i].id==6&&rows[1][i].flags!=0x10)return 15;
  if(counts[9]!=7)return 12;for(int i=0;i<7;i++)if(rows[9][i].id!=(UL)(600+(i+1)%7)||rows[9][i].flags!=(U)(i<5?8:0))return 13;
  if(counts[10]!=7||rows[10][2].id!=702||rows[10][2].flags!=8||rows[10][4].id!=741||rows[10][5].flags!=0x800||rows[10][6].id!=740||rows[10][6].flags!=(U)(checks?8:0))return 14;
  if(counts[2]!=12||counts[3]!=8||counts[4]!=2||counts[6]!=2||counts[7]!=4)return 8;
  if(rows[2][8].flags!=8||rows[3][3].flags!=8||rows[7][2].flags!=8||rows[4][lang].flags!=8||rows[6][checks?0:1].flags!=8)return 9;
  return 0;
 }
-int main(void){int initial=trackingDefaults();if(initial){printf("FAIL tracking default %d\n",initial);return initial;}puts("PASS: nearby default with missing INI/key, preserved stored nearby or full-screen choice.");for(int l=0;l<2;l++)for(int c=0;c<2;c++){int r=menuTest(l,c);if(r){printf("FAIL %d %d %d\n",l,c,r);return r;}}puts("PASS: 8 submenus first, actions, 4 toggles below, about/exit last; countdown toggle last; both languages and on/off states.");return 0;}
+int main(void){int initial=trackingDefaults();if(initial){printf("FAIL tracking default %d\n",initial);return initial;}puts("PASS: nearby default with missing INI/key, preserved stored nearby or full-screen choice.");for(int l=0;l<2;l++)for(int c=0;c<2;c++){int r=menuTest(l,c);if(r){printf("FAIL %d %d %d\n",l,c,r);return r;}}puts("PASS: 8 submenus first, 4 toggles below, no game or score, about/exit last; countdown toggle last; both languages and on/off states.");return 0;}

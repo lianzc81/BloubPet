@@ -325,7 +325,7 @@ static void startDeparture(int mode){
  animateDeparture(departAt);p_ShowWindow(departAnim,4);
 }
 static void maybeDeparture(void){
- if(departPending&&!lunchAnimating&&!departDialog&&!departAnim&&!menuBusy&&!grabbed&&!playing&&!timeDialog&&!aboutWindow&&!updateBusy){
+ if(departPending&&!lunchAnimating&&!departDialog&&!departAnim&&!menuBusy&&!grabbed&&!timeDialog&&!aboutWindow&&!updateBusy){
   departPending=0;showDepartureDialog(0);
  }
 }

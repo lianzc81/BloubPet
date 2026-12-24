@@ -19,34 +19,14 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## What's new in v0.2.1
+## Overview · v0.2.2
 
-- **Custom workdays:** Monday through Friday by default; select days individually under Work countdown → Workdays. Automatic timers and departure are paused on days off.
-- **Daily rhythm:** more focused while working, happy during lunch, gradually sleepy after work. Direct interactions retain priority.
-- **Fullscreen auto-hide:** hides during fullscreen apps on the same monitor and reappears afterwards; toggle it in the context menu.
-- **Stretch reminder:** optional 30 / 45 / 60 / 90-minute reminders with two visible hops, a stretch and a ten-second reminder chip, no popup or sound.
-- **System tray:** click the notification-area icon to hide or restore the pet; right-click for show/hide, About and Exit. Hidden pets use low-frequency state checks.
-- **Adaptive refresh:** the pet refreshes faster during interaction, slows while idle and skips rendering while hidden. Dragging ends within a real monitor's work area.
+- **Expressive companion:** eight shapes, twelve colors, classic and plush styles, proximity or full-screen eye tracking, and emotions that react to the daily routine and mouse gestures.
+- **Work and lunch:** configurable workdays and hours, a lunch scene, and four ways for Bloub to head home.
+- **Stretch reminder:** 30 / 45 / 60 / 90-minute options, two hops, a stretch, and a ten-second reminder chip with no popup or sound.
+- **Low distraction:** fullscreen auto-hide, system tray, adaptive refresh and multi-monitor support. No installation or browser runtime required.
 
 <img src="docs/routine-preview.png" width="780" alt="Working, lunch and off-duty moods">
-
-### v0.2.0 highlights
-
-- **Lunch countdown:** default 11:30–12:00, with configurable start/end times and an independent toggle.
-- **Persistent lunch scene:** the bowl stays visible during lunch, with periodic bites and ordinary interaction between them. Bloub puts the bowl away when the break ends.
-- **Work hours and rest:** set work start/end (default 09:00–18:00). Active lunch takes priority; a centered crescent appears at other off-duty times.
-- **Color-coded timers:** mist-blue laptop for clock-out, amber bowl before lunch, and teal bowl during lunch.
-- **Startup and shutdown:** a second launch restores the running pet; the departure animation has an independent timer, with diagnostics for an unresponsive previous instance.
-
-### v0.1.9 highlights
-
-- **Nearby tracking by default:** on first launch, the pet follows the cursor only when it is nearby. Previously saved tracking preferences are preserved.
-
-### v0.1.8 highlights
-
-- **Plush style:** switch between classic and textured looks for all eight shapes and twelve colors.
-- **Refined edges:** supersampling and alpha-aware feathering reduce jaggies and stray pixels on light backgrounds.
-- **Organized menus:** list-style settings are grouped above independent toggles; the About dialog keeps only the project's repository link.
 
 ## Features
 
@@ -99,10 +79,6 @@ Right-click **Stretch reminder** to enable a 30, 45, 60 or 90-minute interval (6
 
 At the end of your countdown, a compact popup anchored to Bloub invites you to choose how to go home: metro, bicycle, car or rocket. Bloub crouches, hops aboard and settles into its seat. The bike and car wheels turn as they accelerate, while the rocket ignites and launches skyward.
 
-| Compact departure picker | Anchored to the pet |
-| :---: | :---: |
-| <img src="docs/departure.png" width="220" alt="Four transport choices"> | <img src="docs/departure-anchored.png" width="460" alt="Popup above Bloub with screen edge avoidance"> |
-
 <div align="center">
 <img src="docs/departure.gif" width="780" alt="Four departure animations playing together">
 </div>
@@ -134,7 +110,7 @@ Find BloubPet in the Windows notification area (expand the hidden icons if neces
 
 ### Settings
 
-Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, language, eye tracking and countdown from the submenu group. Below the game action are four independent toggles: Plush style, Auto moods, Always on top and Hide in fullscreen.
+Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, language, eye tracking and countdown from the submenu group. Below the submenus are four independent toggles: Plush style, Auto moods, Always on top and Hide in fullscreen.
 
 New installations default to nearby eye tracking; previously saved choices are preserved. The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 
@@ -181,7 +157,7 @@ Generated files in `build/` are not tracked. Run `bash build.sh --reuse-assets -
 - Author: [lianzc81](https://github.com/lianzc81)
 - Original [Bloub](https://github.com/jeremy-prt/bloub) by Jérémy Perret
 - Plush textures: [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub)
-- Special thanks: 苗蛋
+- Special thanks: Miaodan
 
 See [LICENSE](LICENSE) for the retained MIT license and copyright notice. This is not an official xAI project.
 

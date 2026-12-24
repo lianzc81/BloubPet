@@ -42,7 +42,6 @@ static int trayCanHide(void){
    accidentally undo a deliberate hide. Reopening the executable restores either. */
 static void trayHidePet(void){
  if(!trayCanHide())return;
- if(playing)finishgame();
  if(lunchAnimating)stopLunch();
  resetClicks();gesture=0;react=-1;manualHidden=1;quietHidden=0;lastframe=-1;
  resetStretch();dismissStretchBadge();p_ShowWindow(win,0);setPetTimer(250);
