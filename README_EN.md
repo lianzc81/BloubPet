@@ -19,7 +19,7 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## Overview · v0.2.4
+## Overview · v0.2.5
 
 - **Expressive companion:** eight shapes, twelve colors, classic and plush styles, proximity or full-screen eye tracking, and emotions that react to the daily routine and mouse gestures.
 - **Work and lunch:** configurable workdays and hours, a lunch scene, and four ways for Bloub to head home.
@@ -37,7 +37,7 @@ The standalone executable requires no installation, browser, or separate runtime
 
 | Work countdown | Personalization |
 | :---: | :---: |
-| <img src="docs/countdown.gif" width="280" alt="Countdown"> | <img src="docs/gallery.png" width="280" alt="Shapes and colors"> |
+| <img src="docs/countdown.gif" width="280" alt="Countdown"> | <img src="docs/color-preview-v025.png" width="280" alt="Shapes and colors"> |
 | Set your working hours | 8 shapes, 12 colors, English and Simplified Chinese |
 
 ### 16 expressions
@@ -50,10 +50,10 @@ Right-click → **Expression** to choose Auto moods or a fixed expression. The g
 
 ### Plush effect
 
-Toggle **Plush effect** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Resting poses preserve the original 768px texture silhouette and translucent strands; shape changes use a continuous two-dimensional warp. Plush eyes feature soft contact shadows and a warm finish. Native supersampling keeps the fur crisp.
+Toggle **Plush effect** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Resting poses preserve the original 768px texture silhouette and translucent strands; shape changes use a continuous two-dimensional warp. White eyes are the default in both styles. Choose white or black eyes independently in the Color menu; the preference is saved, with a soft contrasting edge for similar body colors. Native supersampling keeps the fur crisp.
 
 <div align="center">
-<img src="docs/plush-preview-v024.png" width="780" alt="Eight shapes in classic and plush styles">
+<img src="docs/plush-preview-v025.png" width="780" alt="Eight shapes in classic and plush styles">
 </div>
 
 <details>
@@ -121,6 +121,10 @@ Find BloubPet in the Windows notification area (expand the hidden icons if neces
 Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, expression, language, eye tracking and countdown from the submenu group. Below the submenus are three independent toggles: Plush effect, Always on top and Hide in fullscreen.
 
 **Expression → Auto moods** (default) responds naturally to cursor activity and idle time. Alternatively, pick one of 16 fixed expressions. Mouse reactions and animations still play, then return to the selected expression. Your preference is saved automatically.
+
+Under **Color**, choose White eyes or Black eyes below the body palette. White is the default, and eye color is independent of the body color and plush effect. The choice is saved.
+
+<img src="docs/eye-colors-v025.png" width="700" alt="White and black eyes in both styles">
 
 New installations default to nearby eye tracking; previously saved choices are preserved. The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 

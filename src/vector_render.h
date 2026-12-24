@@ -97,6 +97,6 @@ static U orbitArea(int x,int y,int w,int h){
  return ((aa+total/2)/total<<24)|((rr+total/2)/total<<16)|((gg+total/2)/total<<8)|((bb+total/2)/total);
 }
 static void orbitAt(U *out,int w,int h,U tint){
- if(w==HD_ORBIT_W&&h==HD_ORBIT_W){for(int i=0;i<w*h;i++)out[i]=tint==palette[0]?orbitHD[i]:recolor(orbitHD[i],tint);return;}
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){U p=orbitArea(x,y,w,h);out[y*w+x]=tint==palette[0]?p:recolor(p,tint);}
+ if(w==HD_ORBIT_W&&h==HD_ORBIT_W){for(int i=0;i<w*h;i++)out[i]=tint==palette[0]&&!blackEyes?orbitHD[i]:recolor(orbitHD[i],tint);return;}
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){U p=orbitArea(x,y,w,h);out[y*w+x]=tint==palette[0]&&!blackEyes?p:recolor(p,tint);}
 }

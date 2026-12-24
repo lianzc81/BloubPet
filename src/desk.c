@@ -55,7 +55,9 @@ static U clickGap=330;
 static int plush=0;
 static int zh=0,clockOn=0,startmin=540,endmin=1080,clockValue=-1;
 static int workDays=62,dayPhase=0;static UL dayPhaseAt=0; /* Sunday bit 0; weekdays by default. 0 neutral, 1 work, 2 lunch, 3 rest. */
-static int quietMode=1,quietHidden=0,manualHidden=0,trayRegistered=0,petTimerMs=16;static UL quietPoll=0,quietOverride=0,renderMotionAt=0;static UL clockPoll=0;static H timeDialog,timeHour,timeMinute,timeEndHour,timeEndMinute,timeFont;static int timeMode=0;static int gesture=0;static U eyeColor=0xf4f8ff;
+static int quietMode=1,quietHidden=0,manualHidden=0,trayRegistered=0,petTimerMs=16;static UL quietPoll=0,quietOverride=0,renderMotionAt=0;static UL clockPoll=0;static H timeDialog,timeHour,timeMinute,timeEndHour,timeEndMinute,timeFont;static int timeMode=0;static int gesture=0;static U eyeColor=0xffffff;static int eyeContrast=0,blackEyes=0;
+#define EYE_WHITE_CMD 120
+#define EYE_BLACK_CMD 121
 static const U palette[]={0x111a27,0x8b5e3c,0xe8483f,0xf08a24,0xf0b429,0x3ecf8e,0x2fbfa0,0x3b93f0,0x8b5cf6,0xe152b0,0xa3a3a3,0xf1efe9};
 static const W *colorNames[]={S("Ink"),S("Brown"),S("Red"),S("Orange"),S("Amber"),S("Green"),S("Turquoise"),S("Blue"),S("Violet"),S("Pink"),S("Gray"),S("Cream")};
 static U rng=0x5eed1234;
@@ -254,15 +256,25 @@ static void mainScaleAt(H h,int dpi,int size,RECT *suggested){
 }
 
 static U blendrgb(U a,U b,int k){int ar=(a>>16)&255,ag=(a>>8)&255,ab=a&255,br=(b>>16)&255,bg=(b>>8)&255,bb=b&255;return (U)(((ar*(256-k)+br*k)>>8)<<16|((ag*(256-k)+bg*k)>>8)<<8|((ab*(256-k)+bb*k)>>8));}
-static U eyeforrgb(U c){int lum=(((c>>16)&255)*77+((c>>8)&255)*150+(c&255)*29)/256;return lum>=150?0x172333:0xf4f8ff;}
-static U currenttint(UL now){UL t=now-colorAt;int k=t>=260?256:(int)(t*256/260);int inv=256-k;k=256-(inv*inv/256)*inv/256;U tint=blendrgb(palette[colorPrev],palette[color],k);eyeColor=blendrgb(eyeforrgb(palette[colorPrev]),eyeforrgb(palette[color]),k);return tint;}
+/* Eye color is independent of body tint; white is the default. */
+static U eyeforrgb(U c){(void)c;return blackEyes?0x090c13:0xffffff;}
+static int eyeShadowFor(U c){int lum=(((c>>16)&255)*77+((c>>8)&255)*150+(c&255)*29)/256;return blackEyes?clamp((120-lum)*100/115,0,100):clamp((lum-120)*100/115,0,100);}
+static void loadEyePreference(void){blackEyes=ini[0]&&p_GetPrivateProfileIntW(S("desk"),S("blackEyes"),0,ini)==1;eyeColor=eyeforrgb(palette[color]);eyeContrast=eyeShadowFor(palette[color]);}
+static void chooseEyeColor(int dark){blackEyes=dark!=0;eyeColor=eyeforrgb(palette[color]);eyeContrast=eyeShadowFor(palette[color]);put(S("blackEyes"),blackEyes);lastframe=-1;lastTint=-1;}
+static U currenttint(UL now){UL t=now-colorAt;int k=t>=260?256:(int)(t*256/260);int inv=256-k;k=256-(inv*inv/256)*inv/256;U tint=blendrgb(palette[colorPrev],palette[color],k);eyeColor=eyeforrgb(tint);eyeContrast=eyeShadowFor(tint);return tint;}
 static U tintBody(U p,U tint){U a=p>>24;if(!a)return 0;return (a<<24)|(((((tint>>16)&255)*a+127)/255)<<16)|(((((tint>>8)&255)*a+127)/255)<<8)|(((tint&255)*a+127)/255);}
 static U recolor(U p,U tint){
- U alpha=p>>24;if(!alpha||tint==palette[0])return p;
+ U alpha=p>>24;if(!alpha||(tint==palette[0]&&!blackEyes))return p;
  int r=((p>>16)&255)*255/alpha,g=((p>>8)&255)*255/alpha,b=(p&255)*255/alpha;
  int k=clamp((r-17)*256/227,0,256),gg=26+222*k/256,bb=39+216*k/256;
  if(absval(g-gg)>22||absval(b-bb)>22)return p;
- U v=blendrgb(tint,eyeColor,k);
+ U v=blendrgb(tint,eyeforrgb(tint),k);
+ /* Preserve the selected eye color in Orbit. A narrow contrasting
+    AA fringe improves readability without recoloring the eye core. */
+ if(k>0&&k<256){
+  int strength=eyeShadowFor(tint),fringe=(k<128?k:256-k)*strength/128;
+  if(blackEyes)v=blendrgb(v,0x939db5,fringe/2);else{int keep=256-fringe/2;v=(((v>>16)&255)*keep/256<<16)|(((v>>8)&255)*keep/256<<8)|((v&255)*keep/256);}
+ }
  return (alpha<<24)|(((v>>16)&255)*alpha/255<<16)|(((v>>8)&255)*alpha/255<<8)|((v&255)*alpha/255);
 }
 
@@ -550,24 +562,27 @@ static void renderEyeAt(U *dst,int w,int h,const float*e,int blink){
  float hw=e[7],hh=e[8];float hx=fabsf2(a)*hw+fabsf2(c)*hh,hy=fabsf2(b)*hw+fabsf2(d)*hh;
  /* A soft contact shadow and warmer material distinguish plush eyes
     from the flat vector style, without changing their animated geometry. */
- float pad=plush?5.f:0.f;
+ int shadowStrength=plush?58+eyeContrast/3:eyeContrast;float pad=shadowStrength?5.f:0.f;
  int l=clamp((int)((m-hx-pad+158)*scalex)-1,0,w-1),r=clamp((int)((m+hx+pad+158)*scalex)+2,0,w-1);
  int t=clamp((int)((n-hy-pad+158)*scaley)-1,0,h-1),bot=clamp((int)((n+hy+pad+158)*scaley)+2,0,h-1);
  for(int y=t;y<=bot;y++)for(int x=l;x<=r;x++){
   U base=dst[y*w+x],alpha=base>>24;if(!alpha)continue;int hits=0;U paint=eyeColor;
-  if(plush){
+  if(shadowStrength){
    float dx=(x+.5f)*worldx-158-m,dy=(y+.5f)*worldy-158-n;
    float ux=(d*(dx-.8f)-c*(dy-2.0f))*inv,uy=(-b*(dx-.8f)+a*(dy-2.0f))*inv;
    float rad=hw<hh?hw:hh,px=fabsf2(ux)-(hw-rad),py=fabsf2(uy)-(hh-rad);if(px<0)px=0;if(py<0)py=0;
    float ext=rad+3.0f,dist2=px*px+py*py;
    float shade=(ext*ext-dist2)/(ext*ext-rad*rad);shade=smooth01(shade);
-   U keep=256-(U)clamp((int)(shade*e[6]*58.f),0,58);
+   U keep=256-(U)clamp((int)(shade*e[6]*shadowStrength),0,shadowStrength);
    U rb=base&255,gg=(base>>8)&255,rr=(base>>16)&255;
-   base=(alpha<<24)|(((rr*keep+128)>>8)<<16)|(((gg*keep+128)>>8)<<8)|((rb*keep+128)>>8);
+   if(blackEyes&&eyeContrast)base=lerpPixel(base,tintBody(alpha<<24,0x939db5),(U)clamp((int)(shade*e[6]*eyeContrast),0,eyeContrast));
+   else base=(alpha<<24)|(((rr*keep+128)>>8)<<16)|(((gg*keep+128)>>8)<<8)|((rb*keep+128)>>8);
    dst[y*w+x]=base;
-   float localY=(-b*dx+a*dy)*inv;int light=clamp((int)(-localY*7.f/(hh>1?hh:1)), -7,7);
-   U eye=eyeColor>0xaaaaaa?0xf3eedc:eyeColor;
-   paint=((U)clamp((int)((eye>>16)&255)+light,0,255)<<16)|((U)clamp((int)((eye>>8)&255)+light,0,255)<<8)|(U)clamp((int)(eye&255)+light,0,255);
+   if(plush){
+    float localY=(-b*dx+a*dy)*inv;int light=clamp((int)(-localY*7.f/(hh>1?hh:1)), -7,7);
+    U eye=blackEyes?0x10151e:blendrgb(0xf3eedc,0xfffcf5,eyeContrast*2);
+    paint=((U)clamp((int)((eye>>16)&255)+light,0,255)<<16)|((U)clamp((int)((eye>>8)&255)+light,0,255)<<8)|(U)clamp((int)(eye&255)+light,0,255);
+   }
   }
   for(int sy=0;sy<3;sy++)for(int sx=0;sx<3;sx++){
    float dx=(x+(sx+.5f)/3.f)*worldx-158-m,dy=(y+(sy+.5f)/3.f)*worldy-158-n;
@@ -580,6 +595,7 @@ static void renderEyeAt(U *dst,int w,int h,const float*e,int blink){
 }
 static void rendereye(float*e,int blink){renderEyeAt(pixels,WID,WID,e,blink);}
 static int renderPoseNative(U *dst,int w,int h,int bi,U tint,const float eyes[2][9],int blink,float sx,float sy,float ox,float oy){
+ eyeColor=eyeforrgb(tint);eyeContrast=eyeShadowFor(tint);
  if(!plush||!furBody(dst,w,h,bi,tint,sx,sy,ox,oy)){
   if(!nativeMaskReady(bi,w,h,sx,sy,ox,oy))return 0;
   for(int i=0;i<w*h;i++)dst[i]=tintBody((U)nativeMask[i]<<24,tint);
@@ -720,8 +736,8 @@ static void showScheduleDialog(int lunch){
 static void showTimeDialog(void){showScheduleDialog(0);}
 static void showLunchDialog(void){showScheduleDialog(1);}
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.2.4"
-#define APP_VERSION_CODE 2004
+#define APP_VERSION "v0.2.5"
+#define APP_VERSION_CODE 2005
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
@@ -1061,6 +1077,9 @@ static H buildContextMenu(void){
  for(int i=0;i<4;i++){static const W *sizes[]={S("75%"),S("100%"),S("125%"),S("150%")};p_AppendMenuW(zs,petSize==75+i*25?8:0,501+i,sizes[i]);}
  for(int i=0;i<8;i++)p_AppendMenuW(ss,shape==i?8:0,200+i,zh?zhShapes[i]:shapeNames[i]);
  for(int i=0;i<12;i++)p_AppendMenuW(cs,color==i?8:0,100+i,zh?zhColors[i]:colorNames[i]);
+ p_AppendMenuW(cs,0x800,0,0);
+ p_AppendMenuW(cs,blackEyes?0:8,EYE_WHITE_CMD,tr(S("White eyes"),S("白色眼睛")));
+ p_AppendMenuW(cs,blackEyes?8:0,EYE_BLACK_CMD,tr(S("Black eyes"),S("黑色眼睛")));
  p_AppendMenuW(ls,zh?0:8,8,S("EN - English"));p_AppendMenuW(ls,zh?8:0,9,S("ZH - 简体中文"));
  p_AppendMenuW(gs,tracking?8:0,1,tr(S("Full screen"),S("全屏追踪")));
  p_AppendMenuW(gs,tracking?0:8,12,tr(S("Nearby only"),S("近距离追踪")));
@@ -1101,6 +1120,7 @@ static H buildContextMenu(void){
 static void menu(H h){
  resetClicks();H m=buildContextMenu();POINT p;p_GetCursorPos(&p);p_SetForegroundWindow(h);
  menuBusy=1;U cmd=p_TrackPopupMenu(m,0x102,p.x,p.y,0,h,0);menuBusy=0;p_DestroyMenu(m);if(cmd>=501&&cmd<=504){mainScaleAt(h,petDpi,75+(cmd-501)*25,0);put(S("petSize"),petSize);persist();return;}if(cmd>=100&&cmd<112){chooseColor(cmd-100);return;}if(cmd>=200&&cmd<208){react=-1;chooseShape(cmd-200);return;}
+ if(cmd==EYE_WHITE_CMD||cmd==EYE_BLACK_CMD){chooseEyeColor(cmd==EYE_BLACK_CMD);setPetTimer(16);return;}
  if(cmd==MOOD_AUTO_CMD||(cmd>=MOOD_FIXED_CMD&&cmd<MOOD_FIXED_CMD+MOOD_COUNT)){
   UL now=p_GetTickCount64();resetClicks();gesture=0;react=-1;lastframe=-1;chooseMoodMode(cmd==MOOD_AUTO_CMD?-1:(int)(cmd-MOOD_FIXED_CMD),now);setPetTimer(16);return;
  }
@@ -1185,7 +1205,7 @@ static void acquireSingleInstance(void){
 void entry(void){
  acquireSingleInstance();
  inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);if(endmin==0)endmin=1080;startmin=(int)p_GetPrivateProfileIntW(S("desk"),S("startmin"),endmin>540?540:0,ini);if(!validWork(startmin,endmin))startmin=endmin>540?540:0;workDays=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("workDays"),62,ini),0,127);quietMode=p_GetPrivateProfileIntW(S("desk"),S("quietMode"),1,ini)!=0;stretchMinutes=validStretchMinutes((int)p_GetPrivateProfileIntW(S("desk"),S("stretchMinutes"),60,ini));stretchOn=p_GetPrivateProfileIntW(S("desk"),S("stretchOn"),0,ini)!=0;lunchOn=p_GetPrivateProfileIntW(S("desk"),S("lunchOn"),0,ini)!=0;lunchStart=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchStart"),690,ini);lunchEnd=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchEnd"),720,ini);if(!validLunch(lunchStart,lunchEnd)){lunchStart=690;lunchEnd=720;}plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
- loadMoodPreference();tracking=loadTracking();attention=tracking?1024:0;
+ loadMoodPreference();loadEyePreference();tracking=loadTracking();attention=tracking?1024:0;
  H dc=p_GetDC(0);mem=p_CreateCompatibleDC(dc);p_ReleaseDC(0,dc);petDpi=windowDpi(0);if(!mem||!createMainSurface(effectiveScale(petDpi,petSize)))startupProblem(S("Could not initialize the desktop renderer.\n无法初始化桌宠渲染。"),1);
  WC wc={0};wc.size=sizeof(wc);wc.proc=wnd;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDeskWindow");wc.icon=p_LoadIconW(inst,(const W*)101);wc.small=wc.icon;trayIcon=wc.icon;taskbarCreated=p_RegisterWindowMessageW(S("TaskbarCreated"));p_RegisterClassExW(&wc);
  int sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1),vx=p_GetSystemMetrics(76),vy=p_GetSystemMetrics(77),vw=p_GetSystemMetrics(78),vh=p_GetSystemMetrics(79);int x=sw-mainW-petPixels(48),y=sh-mainH-petPixels(66);
@@ -1206,7 +1226,7 @@ if(!assetMetadata(assetJson,sizeof(assetJson)-1,&assetSize,sha)||assetSize!=400|
 if(singletonConflict((H)1,0,0)||!singletonConflict((H)1,183,0)||!singletonConflict((H)1,0,(H)1)||!singletonConflict(0,5,0))return 31;
 const char sampleJson[]="[{\"tag_name\":\"v0.1.4\",\"body\":\"fake tag_name: v9.9.9\",\"assets\":[{\"tag_name\":\"v6.0.0\"}]},{\"tag_name\":\"v0.1.2\"}]";
 if(versionTag("v0.1.1",6)!=1001||versionTag("bad",3)!=-1||versionTag("v1.2.3",6)!=1002003||versionTag("v1.2.3-beta",11)!=-1||releaseVersion(sampleJson,sizeof(sampleJson)-1)!=1004||releaseVersion("[]",2)!=-1)return 30;
-float a[9],b[9],m[9];attention=1024;matrixsingle(0,0,0,0,0,a);matrixsingle(0,0,128,0,0,b);matrixsingle(0,0,64,0,0,m);for(int i=0;i<9;i++)if(fabsf2(m[i]-(a[i]+b[i])*.5f)>0.001f)return 2;if((recolor(0xff111a27,0x3b93f0)&0xffffff)!=0x3b93f0||tintBody(0x80000000,0x3b93f0)!=0x801e4a78||tintBody(0,0xffffff)!=0)return 3;if(eyeforrgb(0xf1efe9)!=0x172333)return 4;autoMoods=1;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=1000;lastCursor.x=-99999;RECT r={0,0,144,144};POINT far={300,72},rush={72,72};moodTick(10000,far,r);moodTick(10016,rush,r);if(mood!=8)return 6;
+float a[9],b[9],m[9];attention=1024;matrixsingle(0,0,0,0,0,a);matrixsingle(0,0,128,0,0,b);matrixsingle(0,0,64,0,0,m);for(int i=0;i<9;i++)if(fabsf2(m[i]-(a[i]+b[i])*.5f)>0.001f)return 2;if((recolor(0xff111a27,0x3b93f0)&0xffffff)!=0x3b93f0||tintBody(0x80000000,0x3b93f0)!=0x801e4a78||tintBody(0,0xffffff)!=0)return 3;if(eyeforrgb(0xf1efe9)!=0xffffff||eyeforrgb(0x111a27)!=0xffffff||eyeShadowFor(0xf1efe9)<80||eyeShadowFor(0x111a27))return 4;autoMoods=1;mood=0;moodAt=0;moodHold=0;eventAt=0;lastMotion=1000;lastCursor.x=-99999;RECT r={0,0,144,144};POINT far={300,72},rush={72,72};moodTick(10000,far,r);moodTick(10016,rush,r);if(mood!=8)return 6;
 if(!fastApproach(250LL*250,120LL*120,2300)||fastApproach(250LL*250,120LL*120,300)||fastApproach(120LL*120,160LL*160,2300))return 33;
 tapAt=0;taps=0;clickAt=0;
 if(clickKind(20000,50)!=1||clickKind(20200,50)!=2||clickKind(20400,50)!=5||clickKind(20600,50)!=4||clickKind(22000,600)!=3)return 7;

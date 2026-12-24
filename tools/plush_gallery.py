@@ -24,4 +24,4 @@ for i,s in enumerate(names):
   pic=frame(i,j).resize((190,190),Image.Resampling.LANCZOS)
   cx=x+77+151*j;im.paste(pic,(cx-95,y+36),pic)
   d.text((cx,y+218),s2,font=sub,fill='#657b90',anchor='mt')
-im.save(ROOT/'docs/plush-preview-v024.png',optimize=True)
+im.save(ROOT/'docs/plush-preview-v025.png',optimize=True)

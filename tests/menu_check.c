@@ -27,7 +27,7 @@ static int trackingDefaults(void){
 }
 static int menuTest(int lang,int checks){
  created=0;for(int i=0;i<12;i++)counts[i]=0;
- zh=lang;fixedMood=4;plush=autoMoods=top=clockOn=lunchOn=tracking=quietMode=stretchOn=trayRegistered=checks;workDays=62;stretchMinutes=60;
+ zh=lang;fixedMood=4;blackEyes=checks;plush=autoMoods=top=clockOn=lunchOn=tracking=quietMode=stretchOn=trayRegistered=checks;workDays=62;stretchMinutes=60;
  petSize=125;shape=3;color=8;
  if((UL)buildContextMenu()!=1||created!=11||counts[1]!=19)return 1;
  /* Ordered list: Size, Shape, Color, Language, eye tracking, countdown. */
@@ -47,7 +47,8 @@ static int menuTest(int lang,int checks){
  if(counts[11]!=MOOD_COUNT+2||rows[11][0].id!=MOOD_AUTO_CMD||rows[11][0].flags!=(U)(checks?8:0)||rows[11][1].flags!=0x800)return 16;
  for(int i=0;i<MOOD_COUNT;i++)if(rows[11][2+i].id!=(UL)(MOOD_FIXED_CMD+i)||rows[11][2+i].flags!=(U)(!checks&&i==fixedMood?8:0)||!eq(rows[11][2+i].label,lang?zhMoods[i]:moodNames[i]))return 17;
  if(!eq(rows[5][4].label,lang?S("开启"):S("Enable"))||!eq(rows[8][3].label,lang?S("开启"):S("Enable")))return 18;
- if(counts[2]!=12||counts[3]!=8||counts[4]!=2||counts[6]!=2||counts[7]!=4)return 8;
+ if(counts[2]!=15||counts[3]!=8||counts[4]!=2||counts[6]!=2||counts[7]!=4)return 8;
+ if(rows[2][12].flags!=0x800||rows[2][13].id!=EYE_WHITE_CMD||rows[2][14].id!=EYE_BLACK_CMD||rows[2][13].flags!=(U)(checks?0:8)||rows[2][14].flags!=(U)(checks?8:0)||!eq(rows[2][13].label,lang?S("白色眼睛"):S("White eyes"))||!eq(rows[2][14].label,lang?S("黑色眼睛"):S("Black eyes")))return 19;
  if(rows[2][8].flags!=8||rows[3][3].flags!=8||rows[7][2].flags!=8||rows[4][lang].flags!=8||rows[6][checks?0:1].flags!=8)return 9;
  return 0;
 }
