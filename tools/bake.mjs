@@ -1,7 +1,7 @@
-import { BotEngine } from './engine/engine.ts';
-import { STATES } from './engine/states.ts';
-import { SHAPES } from './engine/skins.ts';
-import { NOTIF_BLUE } from './engine/decor.ts';
+import { BotEngine } from '../src/engine/engine.ts';
+import { STATES } from '../src/engine/states.ts';
+import { SHAPES } from '../src/engine/skins.ts';
+import { NOTIF_BLUE } from '../src/engine/decor.ts';
 import { createWriteStream, writeFileSync } from 'node:fs';
 const W=144, VB=158, R=100, ink='#111a27', paper='#f4f8ff';
 const rows=createWriteStream('frames.ndjson');

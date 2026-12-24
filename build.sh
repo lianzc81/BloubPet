@@ -1,27 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
-if [[ "${1:-}" != "--reuse-assets" ]]; then
-  node moods.mjs
-  node bake.mjs
-  python3 raster.py
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+OUT="$ROOT/build"
+REUSE=0
+BANNER=0
+for arg in "$@"; do
+  case "$arg" in
+    --reuse-assets) REUSE=1 ;;
+    --banner) BANNER=1 ;;
+    *) echo "Unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+mkdir -p "$OUT"
+cd "$OUT"
+if [[ "$REUSE" == 0 || ! -s frames.ndjson || ! -s offsets.h || ! -s moods.h || ! -s meta.json ]]; then
+  node "$ROOT/tools/moods.mjs"
+  node "$ROOT/tools/bake.mjs"
+  python3 "$ROOT/tools/raster.py"
 fi
-python3 icon.py
-python3 departure_assets.py
-python3 vector_assets.py
-python3 plush_assets.py
-gcc -DTEST -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os desk.c -o test_desk
+python3 "$ROOT/tools/icon.py"
+python3 "$ROOT/tools/departure_assets.py"
+python3 "$ROOT/tools/vector_assets.py"
+python3 "$ROOT/tools/plush_assets.py"
+COMMON=(-I"$ROOT/src" -I"$OUT" -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os)
+gcc -DTEST "${COMMON[@]}" "$ROOT/src/desk.c" -o test_desk
 ./test_desk
-gcc -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os countdown_check.c -o test_countdown
-./test_countdown
-gcc -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os departure_placement_check.c -o test_departure_placement
-./test_departure_placement
-gcc -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os plush_check.c atlas_linux.s -o test_plush
-./test_plush
-gcc -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os plush_edge_check.c atlas_linux.s -o test_plush_edge
-./test_plush_edge
-gcc -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os menu_check.c -o test_menu
-./test_menu
-gcc -c desk.c -o desk.o -Os -mabi=ms -mno-red-zone -fshort-wchar -fpie -fvisibility=hidden -fno-stack-protector -fno-asynchronous-unwind-tables -ffreestanding -fno-builtin -fno-ident
-python3 link_pet.py
-file BloubPet.exe
+for name in countdown departure_placement menu; do
+  gcc "${COMMON[@]}" "$ROOT/tests/${name}_check.c" -o "test_${name}"
+  "./test_${name}"
+done
+for name in plush plush_edge; do
+  gcc "${COMMON[@]}" "$ROOT/tests/${name}_check.c" "$ROOT/tests/atlas_linux.s" -o "test_${name}"
+  if [[ "$name" == plush_edge ]]; then "./test_${name}" plush-edge.raw; else "./test_${name}"; fi
+done
+gcc -I"$OUT" -c "$ROOT/src/desk.c" -o desk.o -Os -mabi=ms -mno-red-zone -fshort-wchar -fpie -fvisibility=hidden -fno-stack-protector -fno-asynchronous-unwind-tables -ffreestanding -fno-builtin -fno-ident
+python3 "$ROOT/tools/link_pet.py"
+cp BloubPet.exe "$ROOT/BloubPet.exe"
+file "$ROOT/BloubPet.exe"
+if [[ "$BANNER" == 1 ]]; then
+  gcc "${COMMON[@]}" "$ROOT/tests/banner_preview.c" "$ROOT/tests/atlas_linux.s" -o banner_preview
+  ./banner_preview
+  python3 "$ROOT/tools/banner.py"
+fi

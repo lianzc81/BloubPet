@@ -7,7 +7,7 @@ static int valid(const U *p,int w,int h){
  return n>w*h/20&&n<w*h*8/10&&!p[0]&&!p[w*h-1];
 }
 int main(void){
- FILE *f=fopen("/tmp/plush-test.raw","wb");if(!f)return 1;float e[2][9];
+ FILE *f=fopen("plush-test.raw","wb");if(!f)return 1;float e[2][9];
  int colors[]={0,8,2,9,4,5,6,11};
  for(int sh=0;sh<8;sh++){
   U tint=palette[colors[sh]];eyeColor=eyeforrgb(tint);

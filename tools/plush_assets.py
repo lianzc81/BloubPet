@@ -4,6 +4,7 @@ from pathlib import Path
 from PIL import Image
 import ctypes as C
 import numpy as np
+ROOT=Path(__file__).resolve().parents[1]
 S=432
 SHAPES="circle pebble squircle capsule triangle hexagon cloud droplet".split()
 PALETTE=[0x344153,0x8b5e3c,0xe8483f,0xf08a24,0xf0b429,0x3ecf8e,0x2fbfa0,0x3b93f0,0x8b5cf6,0xe152b0,0xa3a3a3,0xf1efe9]
@@ -12,7 +13,7 @@ compress=lz.LZ4_compress_default;compress.argtypes=[C.c_void_p,C.c_void_p,C.c_in
 decompress=lz.LZ4_decompress_safe;decompress.argtypes=compress.argtypes;decompress.restype=C.c_int
 offset=[0]; rect=[]; edges=[]; data=bytearray()
 for name in SHAPES:
-    im=Image.open('assets/plush/shape-'+name+'.webp').convert('RGBA').resize((S,S),Image.Resampling.LANCZOS)
+    im=Image.open(ROOT / 'assets' / 'plush' / ('shape-'+name+'.webp')).convert('RGBA').resize((S,S),Image.Resampling.LANCZOS)
     rgba=np.asarray(im); a=rgba[:,:,3].astype(np.int32);gray=rgba[:,:,0].astype(np.int32)
     # Fade barely visible fibers, without introducing a pale fringe.
     a=np.where(a<22,np.maximum(0,a*2-22),a)

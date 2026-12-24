@@ -30,3 +30,6 @@ plush_assets.h
 test_plush
 test_menu
 test_plush_edge
+
+# Isolated build workspace
+/build/

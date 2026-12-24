@@ -112,7 +112,20 @@ cd BloubPet
 bash build.sh
 ```
 
-The build generates the assets, runs logic tests, and creates a standalone Windows x64 `BloubPet.exe`.
+The build generates intermediate assets under `build/`, runs regression tests, and creates a standalone Windows x64 `BloubPet.exe` in the repository root.
+
+### Repository layout
+
+```text
+src/       Native Win32 renderer, interaction, and animation engine
+assets/    Icon, plush textures, and licenses
+tools/     Asset generation, linking, and banner tools
+tests/     Rendering, countdown, menu, and regression tests
+docs/      Feature previews, GIFs, and documentation
+build.sh   One-command build entry point
+```
+
+Generated files in `build/` are not tracked. Run `bash build.sh --reuse-assets --banner` to regenerate the README banner from the native renderer.
 
 ## Credits
 

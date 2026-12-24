@@ -3,7 +3,7 @@
 static U small[WID*WID],large[VECTOR_MAX*VECTOR_MAX],pic[VECTOR_MAX*VECTOR_MAX];
 static int isPremult(const U *p,int n){for(int i=0;i<n;i++){U a=p[i]>>24;if((p[i]&255)>a||((p[i]>>8)&255)>a||((p[i]>>16)&255)>a)return 0;}return 1;}
 int main(int argc,char**argv){
- FILE*f=fopen(argc>1?argv[1]:"/tmp/plush-edge.raw","wb");if(!f)return 1;
+ FILE*f=fopen(argc>1?argv[1]:"plush-edge.raw","wb");if(!f)return 1;
  plush=1;float e[2][9];int colors[]={0,8,2,9,4,5,0,11};
  for(int sh=0;sh<8;sh++){
   U tint=palette[colors[sh]];eyeColor=eyeforrgb(tint);

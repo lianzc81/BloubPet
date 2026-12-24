@@ -154,9 +154,22 @@ cd BloubPet
 bash build.sh
 ```
 
-构建脚本生成矢量轮廓、高清星环图集、眼睛矩阵、图标、毛绒纹理和出行资源，执行渲染、菜单及逻辑测试，并输出独立的 Windows x64 文件 `BloubPet.exe`。
+构建脚本在 `build/` 下生成中间资源，执行渲染、菜单及逻辑测试，并在仓库根目录输出独立的 Windows x64 文件 `BloubPet.exe`。
 
 </details>
+
+### 仓库结构
+
+```text
+src/       Windows 原生渲染、交互逻辑和上游动画引擎
+assets/    图标、毛绒纹理及其授权文件
+tools/     资源生成、构建与封面工具
+tests/     渲染、倒计时、菜单等回归测试
+docs/      功能展示图、GIF 与文档
+build.sh   一键构建入口
+```
+
+`build/` 为本地生成的中间文件，不提交到 GitHub。更新 README 封面可运行 `bash build.sh --reuse-assets --banner`。
 
 ## 反馈与致谢
 

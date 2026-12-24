@@ -1,6 +1,6 @@
-import {BotEngine} from './engine/engine.ts';
-import {EXPRESSIONS} from './engine/expressions.ts';
-import {SHAPES} from './engine/skins.ts';
+import {BotEngine} from '../src/engine/engine.ts';
+import {EXPRESSIONS} from '../src/engine/expressions.ts';
+import {SHAPES} from '../src/engine/skins.ts';
 import {writeFileSync} from 'node:fs';
 const NS=SHAPES.length,NE=EXPRESSIONS.length, NX=13,NY=11;
 const all=[],rests=[];

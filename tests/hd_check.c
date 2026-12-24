@@ -3,7 +3,7 @@
 /* Offline renderer regression: native output at multiple scales and all live Orbit frames. */
 static U hi[VECTOR_MAX*VECTOR_MAX],low[WID*WID],old[VECTOR_MAX*VECTOR_MAX];
 int main(void){
- FILE*f=fopen("/tmp/bloub-hd-preview.raw","wb");if(!f)return 1;
+ FILE*f=fopen("bloub-hd-preview.raw","wb");if(!f)return 1;
  if(!decode(shapeStart[0],body))return 2;
  float e[2][9];for(int k=0;k<2;k++)matrixsingle(0,0,0,0,k,e[k]);
  for(int i=0;i<WID*WID;i++)pixels[i]=tintBody(body[i],palette[0]);
