@@ -155,7 +155,7 @@ Generated files in `build/` are not tracked. Run `bash build.sh --reuse-assets -
 
 ## Credits
 
-- Author: lianzc81 / dot
+- Author: [lianzc81](https://github.com/lianzc81)
 - Original [Bloub](https://github.com/jeremy-prt/bloub) by Jérémy Perret (MIT, based on commit `b4bb3c1`)
 - Plush textures: [MeowSora / Synthetify Labs](assets/plush/NOTICE.md) (MIT)
 - Special thanks: 苗蛋

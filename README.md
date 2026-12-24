@@ -202,7 +202,7 @@ build.sh   一键构建入口
 
 欢迎在 [Issues](https://github.com/lianzc81/BloubPet/issues) 提交问题或功能建议。反馈显示问题时，请附上 BloubPet 版本、Windows 版本、显示器分辨率及系统缩放比例。
 
-- **作者：** lianzc81 / dot
+- **作者：** [lianzc81](https://github.com/lianzc81)
 - **原作：** [Jérémy Perret · Bloub](https://github.com/jeremy-prt/bloub)（MIT，基于 commit `b4bb3c1`）
 - **毛绒纹理：** [MeowSora / Synthetify Labs](assets/plush/NOTICE.md)（MIT）
 - **特别鸣谢：** 苗蛋
