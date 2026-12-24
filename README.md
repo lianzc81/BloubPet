@@ -203,8 +203,8 @@ build.sh   一键构建入口
 欢迎在 [Issues](https://github.com/lianzc81/BloubPet/issues) 提交问题或功能建议。反馈显示问题时，请附上 BloubPet 版本、Windows 版本、显示器分辨率及系统缩放比例。
 
 - **作者：** [lianzc81](https://github.com/lianzc81)
-- **原作：** [Jérémy Perret · Bloub](https://github.com/jeremy-prt/bloub)（MIT，基于 commit `b4bb3c1`）
-- **毛绒纹理：** [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub)（[MIT 授权说明](assets/plush/NOTICE.md)）
+- **原作：** [Jérémy Perret · Bloub](https://github.com/jeremy-prt/bloub)
+- **毛绒纹理：** [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub)
 - **特别鸣谢：** 苗蛋
 
 本项目保留原作 MIT 许可及版权声明，完整内容见 [LICENSE](LICENSE)。本项目非 xAI 官方项目。

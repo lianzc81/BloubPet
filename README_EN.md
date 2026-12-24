@@ -156,8 +156,8 @@ Generated files in `build/` are not tracked. Run `bash build.sh --reuse-assets -
 ## Credits
 
 - Author: [lianzc81](https://github.com/lianzc81)
-- Original [Bloub](https://github.com/jeremy-prt/bloub) by Jérémy Perret (MIT, based on commit `b4bb3c1`)
-- Plush textures: [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub) ([MIT attribution](assets/plush/NOTICE.md))
+- Original [Bloub](https://github.com/jeremy-prt/bloub) by Jérémy Perret
+- Plush textures: [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub)
 - Special thanks: 苗蛋
 
 See [LICENSE](LICENSE) for the retained MIT license and copyright notice. This is not an official xAI project.
