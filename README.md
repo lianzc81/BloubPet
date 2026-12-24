@@ -40,6 +40,14 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 | <img src="docs/countdown.gif" alt="下班倒计时" width="280"> | <img src="docs/gallery.png" alt="八种形状和十二种配色" width="280"> |
 | 可设置上下班时间及工作日，头顶显示实时倒计时或休息状态 | 8 种形状、12 种配色、中文 / English |
 
+### 16 种表情
+
+右键 → **表情**，可在自动情绪与任意固定表情之间切换。以下为程序实际渲染效果。
+
+<div align="center">
+<img src="docs/expression-preview.png" width="780" alt="16 BloubPet expressions / 16 种表情">
+</div>
+
 ### 毛绒效果
 
 右键勾选「毛绒效果」，即可在经典平面与柔软毛绒外观之间切换。8 种形状、12 种配色均可使用，表情、追踪、变形及下班离场保持原有互动。采用 MIT 授权的 [MeowSora PlushBot 纹理](https://github.com/meowsora/bloub)，在原生渲染器中处理，不依赖网页运行时。毛绒边缘经过多重采样与透明羽化处理，浅色桌面也能保持自然轮廓。

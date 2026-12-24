@@ -40,6 +40,14 @@ The standalone executable requires no installation, browser, or separate runtime
 | <img src="docs/countdown.gif" width="280" alt="Countdown"> | <img src="docs/gallery.png" width="280" alt="Shapes and colors"> |
 | Set your working hours | 8 shapes, 12 colors, English and Simplified Chinese |
 
+### 16 expressions
+
+Right-click → **Expression** to choose Auto moods or a fixed expression. The gallery below is rendered by BloubPet itself.
+
+<div align="center">
+<img src="docs/expression-preview.png" width="780" alt="16 BloubPet expressions / 16 种表情">
+</div>
+
 ### Plush effect
 
 Toggle **Plush effect** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Supersampling and alpha-aware edge feathering keep the fur natural on light backgrounds.
