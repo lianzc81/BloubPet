@@ -11,13 +11,19 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-84A98C?style=flat-square)](LICENSE)
 [![Releases](https://img.shields.io/github/v/release/lianzc81/BloubPet?style=flat-square&label=Release)](https://github.com/lianzc81/BloubPet/releases)
 
-[**下载 / Download**](https://github.com/lianzc81/BloubPet/releases) · [功能体验](#功能体验) · [使用指南](#使用指南) · [English](README_EN.md)
+[**下载 EXE / Download**](https://github.com/lianzc81/BloubPet/releases/latest/download/BloubPet.exe) · [版本记录](https://github.com/lianzc81/BloubPet/releases) · [功能体验](#功能体验) · [使用指南](#使用指南) · [English](README_EN.md)
 
 </div>
 
 BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开发的 Windows 原生桌面宠物。它不会追着鼠标乱跑，而是用眼睛、表情和小动作回应你；工作时安静陪伴，下班时还能和你一起离开。
 
 单文件 EXE，无需安装、浏览器或运行时环境。正常使用可离线完成，只有主动检查更新时才联网。
+
+## v0.1.8 更新内容
+
+- **毛绒模式**：八种形状、十二种颜色均可在经典与毛绒外观间切换。
+- **高清透明边缘**：小尺寸采用多重采样，减少白色背景上的锯齿与杂散像素。
+- **菜单整理**：有子菜单的设置集中在上方，独立开关集中在下方；关于页仅保留本项目仓库链接。
 
 ## 功能体验
 
@@ -30,6 +36,21 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 | :---: | :---: |
 | <img src="docs/countdown.gif" alt="下班倒计时" width="280"> | <img src="docs/gallery.png" alt="八种形状和十二种配色" width="280"> |
 | 可设置下班时间，头顶显示实时数码管 | 8 种形状、12 种配色、中文 / English |
+
+### 毛绒模式
+
+右键勾选「毛绒模式」，即可在经典平面与柔软毛绒外观之间切换。8 种形状、12 种配色均可使用，表情、追踪、变形及下班离场保持原有互动。采用 MIT 授权的 [MeowSora PlushBot 纹理](assets/plush/NOTICE.md)，在原生渲染器中处理，不依赖网页运行时。毛绒边缘经过多重采样与透明羽化处理，浅色桌面也能保持自然轮廓。
+
+<div align="center">
+<img src="docs/plush-preview.png" width="780" alt="经典与毛绒模式的八种形状对比">
+</div>
+
+<details>
+<summary>查看白底下的毛绒细节优化</summary>
+
+<img src="docs/plush-edge.png" width="780" alt="白色背景下原版与精修版的细节对比">
+
+</details>
 
 ### 下班啦！今天怎么回家？
 
@@ -45,7 +66,7 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 
 选择交通工具后，宠物先跳上车，再驶离桌面；动画结束后退出程序。如果还想留它陪你工作，选择「暂不离开」即可。右键菜单也提供独立的离场预览，预览不会退出程序。
 
-> 图示为程序离线渲染，并非 Windows 实机录屏。v0.1.7 更新了四种离场动画和贴近桌宠的选择气泡。
+> 图示为程序离线渲染，并非 Windows 实机录屏。四种离场动画和贴近桌宠的选择气泡均保留。
 
 ## 使用指南
 
@@ -80,10 +101,13 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 | **形状 / 颜色** | 8 种形状、12 种颜色 |
 | **语言** | 简体中文 / English |
 | **视线追踪** | 全屏跟随或仅近距离跟随 |
-| **自动情绪** | 根据交互和闲置状态变化表情 |
-| **下班倒计时** | 显示倒计时、设置时间、预览离场 |
+| **下班倒计时** | 设置时间、预览离场、显示倒计时 |
 | **小游戏** | 捕捉光点（15 秒），记录最高分 |
+| **毛绒模式** | 切换真实毛绒纹理，自动记住选择 |
+| **自动情绪** | 根据交互和闲置状态变化表情 |
 | **始终置顶** | 控制宠物是否位于其他窗口前方 |
+
+右键菜单按子菜单、操作、独立开关分组，勾选项集中在下方。
 
 不同分辨率、Windows 缩放比例和多显示器环境下，宠物、倒计时和离场弹窗会按当前屏幕的 DPI 适配。你也可以在「大小」菜单中手动微调，设置会自动保存。
 
@@ -113,7 +137,7 @@ BloubPet 采用 C + Win32 原生窗口，将原始 Bloub 的矢量轮廓按显�
 | 项目 | 说明 |
 | :--- | :--- |
 | 目标平台 | Windows x64 |
-| 渲染 | Win32 分层窗口、矢量抗锯齿、高清星环图集 |
+| 渲染 | Win32 分层窗口、矢量抗锯齿、高清星环图集、毛绒多重采样 |
 | 网络 | 仅主动检查更新和下载时访问 GitHub |
 | 配置 | 本地 INI，无需账户 |
 | 许可证 | MIT |
@@ -121,16 +145,16 @@ BloubPet 采用 C + Win32 原生窗口，将原始 Bloub 的矢量轮廓按显�
 <details>
 <summary><b>从源码构建（Linux x86-64）</b></summary>
 
-需要 Node.js 24、Python 3（Pillow）、GCC、GNU binutils（支持 PE x86-64）、Noto Sans CJK 字体、liblz4、librsvg、libcairo 和 libgobject。
+需要 Node.js 24、Python 3（Pillow、NumPy）、GCC、GNU binutils（支持 PE x86-64）、Noto Sans CJK 字体、liblz4、librsvg、libcairo 和 libgobject。
 
 ```bash
-sudo apt install gcc binutils python3 python3-pil fonts-noto-cjk liblz4-1 librsvg2-2 libcairo2 libglib2.0-0 file
+sudo apt install gcc binutils python3 python3-pil python3-numpy fonts-noto-cjk liblz4-1 librsvg2-2 libcairo2 libglib2.0-0 file
 git clone https://github.com/lianzc81/BloubPet.git
 cd BloubPet
 bash build.sh
 ```
 
-构建脚本生成矢量轮廓、高清星环图集、眼睛矩阵、图标和出行资源，执行逻辑测试，并输出独立的 Windows x64 文件 `BloubPet.exe`。
+构建脚本生成矢量轮廓、高清星环图集、眼睛矩阵、图标、毛绒纹理和出行资源，执行渲染、菜单及逻辑测试，并输出独立的 Windows x64 文件 `BloubPet.exe`。
 
 </details>
 
@@ -140,6 +164,7 @@ bash build.sh
 
 - **作者：** lianzc81 / dot
 - **原作：** [Jérémy Perret · Bloub](https://github.com/jeremy-prt/bloub)（MIT，基于 commit `b4bb3c1`）
+- **毛绒纹理：** [MeowSora / Synthetify Labs](assets/plush/NOTICE.md)（MIT）
 - **特别鸣谢：** 苗蛋
 
 本项目保留原作 MIT 许可及版权声明，完整内容见 [LICENSE](LICENSE)。本项目非 xAI 官方项目。

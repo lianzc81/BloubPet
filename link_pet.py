@@ -22,7 +22,7 @@ for i,v in enumerate(dlls.values()):
 for i,(d,v) in enumerate(dlls.items()):
  asm += [f'dll{i}:',f'.asciz "{d}"']
  for f in v.split():asm+=['.balign 2',f'hint_{f}:','.short 0',f'.asciz "{f}"']
-asm+=['.section .rodata,"a",@progbits','.balign 8','.global hdOrbit','hdOrbit:','.incbin "orbit_hd.bin"']
+asm+=['.section .rodata,"a",@progbits','.balign 8','.global hdOrbit','hdOrbit:','.incbin "orbit_hd.bin"','.balign 8','.global plushData','plushData:','.incbin "plush.bin"']
 Path('imports.s').write_text('\n'.join(asm)+'\n')
 Path('layout.ld').write_text('''ENTRY(entry)
 SECTIONS {

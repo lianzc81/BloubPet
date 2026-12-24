@@ -11,13 +11,19 @@
 ![Native Win32](https://img.shields.io/badge/Native-Win32-6886A7?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/License-MIT-84A98C?style=flat-square)](LICENSE)
 
-[**Download**](https://github.com/lianzc81/BloubPet/releases) · [Features](#features) · [Usage](#usage) · [简体中文](README.md)
+[**Download EXE**](https://github.com/lianzc81/BloubPet/releases/latest/download/BloubPet.exe) · [Releases](https://github.com/lianzc81/BloubPet/releases) · [Features](#features) · [Usage](#usage) · [简体中文](README.md)
 
 </div>
 
 BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com/jeremy-prt/bloub). It doesn't chase your cursor across the desktop. Instead, it watches with its eyes, reacts with expressions and keeps you company while you work.
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
+
+## What's new in v0.1.8
+
+- **Plush style:** switch between classic and textured looks for all eight shapes and twelve colors.
+- **Refined edges:** supersampling and alpha-aware feathering reduce jaggies and stray pixels on light backgrounds.
+- **Organized menus:** list-style settings are grouped above independent toggles; the About dialog keeps only the project's repository link.
 
 ## Features
 
@@ -30,6 +36,21 @@ The standalone executable requires no installation, browser, or separate runtime
 | :---: | :---: |
 | <img src="docs/countdown.gif" width="280" alt="Countdown"> | <img src="docs/gallery.png" width="280" alt="Shapes and colors"> |
 | Set your work end time | 8 shapes, 12 colors, English and Simplified Chinese |
+
+### Plush style
+
+Toggle **Plush style** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](assets/plush/NOTICE.md) are baked into the native renderer; no browser runtime is required. Supersampling and alpha-aware edge feathering keep the fur natural on light backgrounds.
+
+<div align="center">
+<img src="docs/plush-preview.png" width="780" alt="Eight shapes in classic and plush styles">
+</div>
+
+<details>
+<summary>View refined fur edges on a white background</summary>
+
+<img src="docs/plush-edge.png" width="780" alt="Before and after edge detail on a white background">
+
+</details>
 
 ### Time to go!
 
@@ -45,7 +66,7 @@ At the end of your countdown, a compact popup anchored to Bloub invites you to c
 
 Selecting a transport exits the app after the animation. Choose **Stay here** to keep Bloub around. The preview option plays the animation and brings the pet back.
 
-> Previews are offline renders from the program rather than recorded Windows sessions. v0.1.7 updates all four departure animations and anchors the picker to the pet.
+> Previews are offline renders from the program rather than recorded Windows sessions. All four departure animations and the anchored picker remain available.
 
 ## Usage
 
@@ -68,7 +89,7 @@ Selecting a transport exits the app after the animation. Choose **Stay here** to
 
 ### Settings
 
-Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color and language, select full-screen or nearby eye tracking, enable automatic expressions, configure the work countdown, play Catch the Glow, or toggle always-on-top.
+Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, language, eye tracking and countdown from the submenu group. Below the game action are three independent toggles: Plush style, Auto moods and Always on top.
 
 The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 
@@ -85,7 +106,7 @@ BloubPet uses C and native Win32 layered windows with native-resolution antialia
 On Linux x86-64, install Node.js 24 along with the following dependencies:
 
 ```bash
-sudo apt install gcc binutils python3 python3-pil fonts-noto-cjk liblz4-1 librsvg2-2 libcairo2 libglib2.0-0 file
+sudo apt install gcc binutils python3 python3-pil python3-numpy fonts-noto-cjk liblz4-1 librsvg2-2 libcairo2 libglib2.0-0 file
 git clone https://github.com/lianzc81/BloubPet.git
 cd BloubPet
 bash build.sh
@@ -97,6 +118,7 @@ The build generates the assets, runs logic tests, and creates a standalone Windo
 
 - Author: lianzc81 / dot
 - Original [Bloub](https://github.com/jeremy-prt/bloub) by Jérémy Perret (MIT, based on commit `b4bb3c1`)
+- Plush textures: [MeowSora / Synthetify Labs](assets/plush/NOTICE.md) (MIT)
 - Special thanks: 苗蛋
 
 See [LICENSE](LICENSE) for the retained MIT license and copyright notice. This is not an official xAI project.
