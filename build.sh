@@ -25,7 +25,7 @@ python3 "$ROOT/tools/plush_assets.py"
 COMMON=(-I"$ROOT/src" -I"$OUT" -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections -Os)
 gcc -DTEST "${COMMON[@]}" "$ROOT/src/desk.c" -o test_desk
 ./test_desk
-for name in countdown departure_placement menu; do
+for name in countdown departure_placement menu lunch instance; do
   gcc "${COMMON[@]}" "$ROOT/tests/${name}_check.c" -o "test_${name}"
   "./test_${name}"
 done

@@ -9,10 +9,10 @@ typedef struct{W year,month,dow,day,h,m,s,ms;} ST;
 #define I(ret,name,args) extern ret (*p_##name) args __attribute__((visibility("hidden")))
 #define S(x) ((const W*)L##x)
 I(H,GetModuleHandleW,(const W*));I(void,ExitProcess,(U));I(UL,GetTickCount64,(void));I(void,GetLocalTime,(ST*));I(U,GetEnvironmentVariableW,(const W*,W*,U));I(B,CreateDirectoryW,(const W*,H));I(U,GetPrivateProfileIntW,(const W*,const W*,int,const W*));I(B,WritePrivateProfileStringW,(const W*,const W*,const W*,const W*));
-I(U,RegisterClassExW,(WC*));I(H,CreateWindowExW,(U,const W*,const W*,U,int,int,int,int,H,H,H,H));I(L,DefWindowProcW,(H,U,UL,L));I(B,ShowWindow,(H,int));I(B,GetMessageW,(MSG*,H,U,U));I(B,TranslateMessage,(MSG*));I(L,DispatchMessageW,(MSG*));I(void,PostQuitMessage,(int));I(H,LoadCursorW,(H,const W*));I(int,GetSystemMetrics,(int));I(UL,SetTimer,(H,UL,U,H));I(B,KillTimer,(H,UL));I(B,GetCursorPos,(POINT*));I(B,GetWindowRect,(H,RECT*));I(H,SetCapture,(H));I(B,ReleaseCapture,(void));I(B,SetWindowPos,(H,H,int,int,int,int,U));I(B,DestroyWindow,(H));I(H,GetDC,(H));I(int,ReleaseDC,(H,H));I(B,UpdateLayeredWindow,(H,H,POINT*,SIZE*,H,POINT*,U,BLEND*,U));
+I(U,RegisterClassExW,(WC*));I(H,CreateWindowExW,(U,const W*,const W*,U,int,int,int,int,H,H,H,H));I(L,DefWindowProcW,(H,U,UL,L));I(B,ShowWindow,(H,int));I(B,ShowWindowAsync,(H,int));I(L,SendMessageTimeoutW,(H,U,UL,L,U,U,UL*));I(B,GetMessageW,(MSG*,H,U,U));I(B,TranslateMessage,(MSG*));I(L,DispatchMessageW,(MSG*));I(void,PostQuitMessage,(int));I(H,LoadCursorW,(H,const W*));I(int,GetSystemMetrics,(int));I(UL,SetTimer,(H,UL,U,H));I(B,KillTimer,(H,UL));I(B,GetCursorPos,(POINT*));I(B,GetWindowRect,(H,RECT*));I(H,SetCapture,(H));I(B,ReleaseCapture,(void));I(B,SetWindowPos,(H,H,int,int,int,int,U));I(B,DestroyWindow,(H));I(H,GetDC,(H));I(int,ReleaseDC,(H,H));I(B,UpdateLayeredWindow,(H,H,POINT*,SIZE*,H,POINT*,U,BLEND*,U));
 I(H,CreatePopupMenu,(void));I(B,AppendMenuW,(H,U,UL,const W*));I(U,TrackPopupMenu,(H,U,int,int,int,H,const RECT*));I(B,DestroyMenu,(H));I(B,SetForegroundWindow,(H));I(H,SetFocus,(H));I(L,SendMessageW,(H,U,UL,L));I(B,IsDialogMessageW,(H,MSG*));I(int,MessageBoxW,(H,const W*,const W*,U));
 I(H,CreateCompatibleDC,(H));I(H,CreateDIBSection,(H,BI*,U,void**,H,U));I(H,SelectObject,(H,H));I(B,DeleteObject,(H));I(B,DeleteDC,(H));I(H,GetStockObject,(int));I(H,CreateFontW,(int,int,int,int,int,U,U,U,U,U,U,U,U,const W*));I(U,SetTextColor,(H,U));I(int,SetBkMode,(H,int));I(H,SetCursor,(H));I(U,GetDoubleClickTime,(void));I(H,GetSysColorBrush,(int));I(H,ShellExecuteW,(H,const W*,const W*,const W*,const W*,int));
-I(H,LoadLibraryW,(const W*));I(void*,GetProcAddress,(H,const char*));I(B,FreeLibrary,(H));I(H,CreateMutexW,(H,B,const W*));I(U,GetLastError,(void));I(H,FindWindowW,(const W*,const W*));I(H,LoadIconW,(H,const W*));I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
+I(H,LoadLibraryW,(const W*));I(void*,GetProcAddress,(H,const char*));I(B,FreeLibrary,(H));I(H,CreateMutexW,(H,B,const W*));I(U,GetLastError,(void));I(void,SetLastError,(U));I(void,Sleep,(U));I(H,FindWindowW,(const W*,const W*));I(H,LoadIconW,(H,const W*));I(H,CreateThread,(H,UL,U(*)(H),H,U,U*));I(B,CloseHandle,(H));I(B,PostMessageW,(H,U,UL,L));I(B,EnableWindow,(H,B));I(B,SetWindowTextW,(H,const W*));
 I(int,SHGetKnownFolderPath,(const void*,U,H,W**));I(void,CoTaskMemFree,(void*));I(U,GetFileAttributesW,(const W*));I(H,CreateFileW,(const W*,U,U,H,U,U,H));I(B,WriteFile,(H,const void*,U,U*,H));I(B,MoveFileW,(const W*,const W*));I(B,DeleteFileW,(const W*));
 I(int,BCryptOpenAlgorithmProvider,(H*,const W*,const W*,U));I(int,BCryptGetProperty,(H,const W*,unsigned char*,U,U*,U));I(int,BCryptCreateHash,(H,H*,unsigned char*,U,unsigned char*,U,U));I(int,BCryptHashData,(H,unsigned char*,U,U));I(int,BCryptFinishHash,(H,unsigned char*,U,U));I(int,BCryptDestroyHash,(H));I(int,BCryptCloseAlgorithmProvider,(H,U));
 I(H,WinHttpOpen,(const W*,U,const W*,const W*,U));I(H,WinHttpConnect,(H,const W*,W,U));I(H,WinHttpOpenRequest,(H,const W*,const W*,const W*,const W*,const W**,U));I(B,WinHttpSetTimeouts,(H,int,int,int,int));I(B,WinHttpSendRequest,(H,const W*,U,H,U,U,UL));I(B,WinHttpReceiveResponse,(H,H));I(B,WinHttpQueryHeaders,(H,U,const W*,H,U*,U*));I(B,WinHttpReadData,(H,H,U,U*));I(B,WinHttpCloseHandle,(H));
@@ -24,6 +24,7 @@ I(H,WinHttpOpen,(const W*,U,const W*,const W*,U));I(H,WinHttpConnect,(H,const W*
 #define WINH (WID+TOPPAD)
 #define NREACT (sizeof(reactions)/sizeof(reactions[0]))
 #define ORBIT_REACTION 10
+#define RESTORE_PET 0x8049
 #define DEFAULT_TRACKING 0 /* Nearby only; honor saved values when present. */
 static H win,inst,mem,bmp,oldbmp,singleInstance;
 static U spritePixels[WID*WID],mainLogical[WID*WINH];static U *pixels=spritePixels,*canvas=mainLogical,*mainSurface;
@@ -49,7 +50,7 @@ static int best=0,lastScore=0,playing=0,score=0,target=0,color=0,colorPrev=0,las
 static UL colorAt=0,pressAt=0,clickAt=0,gestureAt=0,pendingDouble=0;
 static U clickGap=330;
 static int plush=0;
-static int zh=0,clockOn=0,endmin=1080,clockValue=-1;static UL clockPoll=0;static H timeDialog,timeHour,timeMinute,timeFont;static int gesture=0;static U eyeColor=0xf4f8ff;
+static int zh=0,clockOn=0,startmin=540,endmin=1080,clockValue=-1;static UL clockPoll=0;static H timeDialog,timeHour,timeMinute,timeEndHour,timeEndMinute,timeFont;static int timeMode=0;static int gesture=0;static U eyeColor=0xf4f8ff;
 static const U palette[]={0x111a27,0x8b5e3c,0xe8483f,0xf08a24,0xf0b429,0x3ecf8e,0x2fbfa0,0x3b93f0,0x8b5cf6,0xe152b0,0xa3a3a3,0xf1efe9};
 static const W *colorNames[]={S("Ink"),S("Brown"),S("Red"),S("Orange"),S("Amber"),S("Green"),S("Turquoise"),S("Blue"),S("Violet"),S("Pink"),S("Gray"),S("Cream")};
 static U rng=0x5eed1234;
@@ -264,7 +265,7 @@ static void scoredisplay(int n,U color){int buf[8],len=0;do{buf[len++]=n%10;n/=1
 }
 static void overlay(void){UL now=p_GetTickCount64();if(playing){glow(targets[target].x,targets[target].y);scoredisplay(score,0xeffcff);rectfill(12,140,120,3,0x304155,210);UL elapsed=now-gameStart;if(elapsed<15000){int w=(int)(120*(15000-elapsed)/15000);if(w>0)rectfill(12,140,w,3,0x88f3d1,240);}}
  else if(resultUntil>now)scoredisplay(lastScore,0x93f4cb);}
-/* Countdown to the next occurrence of the selected local time, including overnight. */
+/* Legacy helper retained for preview/tests; live clocks use the daily work interval. */
 static int remain(int h,int m,int sec,int target){int x=target*60-h*3600-m*60-sec;return x<0?x+86400:x;}
 static void pairtime(W*p,int n){p[0]='0'+n/10;p[1]='0'+n%10;}
 static void timeText(W*b,int m){pairtime(b,m/60);b[2]=':';pairtime(b+3,m%60);b[5]=0;}
@@ -274,31 +275,41 @@ static int clockDay(int y,int m,int d){
  static const int before[]={0,31,59,90,120,151,181,212,243,273,304,334};
  int yr=y-1;return yr*365+yr/4-yr/100+yr/400+before[m-1]+d+(m>2&&y%4==0&&(y%100!=0||y%400==0));
 }
+static int validWork(int start,int end){return start>=0&&end<1440&&start<end;}
+static int workInside(int sec){return sec>=startmin*60&&sec<endmin*60;}
 static int departDay=-1,departSecond=-1,departPending=0,departFiredDay=-1;
 static int departCross(int day,int sec,int target){
  int dueDay=-1;
- if(departDay==day&&departSecond<target&&sec>=target)dueDay=day;
- else if(day==departDay+1&&departSecond>=0){
-  if(sec>=target)dueDay=day;
-  else if(departSecond<target)dueDay=departDay;
- }
+ if(departDay==day&&departSecond>=startmin*60&&departSecond<target&&sec>=target)dueDay=day;
  departDay=day;departSecond=sec;
  if(dueDay<0||dueDay<=departFiredDay)return 0;
  departFiredDay=dueDay;return 1;
 }
 static void resetDepartureClock(void){departDay=-1;departSecond=-1;departPending=0;departFiredDay=-1;}
+#include "lunch_clock.h"
 static void pollClock(UL now){
- if(!clockOn)return;if(clockPoll==now/1000&&clockValue>=0)return;
- clockPoll=now/1000;ST t;p_GetLocalTime(&t);int n=remain(t.h,t.m,t.s,endmin);
- if(departCross(clockDay(t.year,t.month,t.day),t.h*3600+t.m*60+t.s,endmin*60)){departPending=1;n=0;}
- if(n!=clockValue){clockValue=n;lastframe=-1;}
+ if(!clockOn&&!lunchOn){updateLunchPresence(now,-1);if(clockValue>=0){clockValue=-1;clockKind=0;lastframe=-1;}return;}
+ if(clockPoll==now/1000&&clockValue>=0)return;
+ clockPoll=now/1000;ST t;p_GetLocalTime(&t);int day=clockDay(t.year,t.month,t.day),sec=t.h*3600+t.m*60+t.s;
+ int work=clockOn&&workInside(sec)?endmin*60-sec:-1;
+ if(clockOn&&departCross(day,sec,endmin*60)){departPending=1;work=0;}
+ if(lunchOn){if(lunchCross(day,sec))lunchPending=1;if(!lunchInside(sec))lunchPending=0;}
+ updateLunchPresence(now,sec);
+ int kind=0,n=chooseClock(sec,work,&kind);
+ if(n!=clockValue||kind!=clockKind){clockValue=n;clockKind=kind;lastframe=-1;}
 }
 static void refreshCountdown(void){resetDepartureClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
-static int applyEndTime(int h,int m){
- int val=selectedTime(h,m);if(val<0)return 0;
- endmin=val;clockOn=1;put(S("endmin"),endmin);put(S("clockOn"),clockOn);refreshCountdown();return 1;
+static int applyWorkTime(int sh,int sm,int eh,int em){
+ int a=selectedTime(sh,sm),b=selectedTime(eh,em);if(!validWork(a,b))return 0;
+ startmin=a;endmin=b;clockOn=1;put(S("startmin"),a);put(S("endmin"),b);put(S("clockOn"),1);refreshCountdown();return 1;
+}
+static void refreshLunch(void){resetLunchClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
+static int applyLunchTime(int sh,int sm,int eh,int em){
+ int a=selectedTime(sh,sm),b=selectedTime(eh,em);if(!validLunch(a,b))return 0;
+ lunchStart=a;lunchEnd=b;lunchOn=1;put(S("lunchStart"),a);put(S("lunchEnd"),b);put(S("lunchOn"),1);refreshLunch();return 1;
 }
 static void maybeDeparture(void);
+static void maybeLunch(UL now);
 static void animateDeparture(UL now);
 static H departAnim;
 static int clockRW=WID,clockRH=TOPPAD;static float clockK=1.f;
@@ -336,40 +347,72 @@ static void numeral(int x,int y,int n,U c){
  static const float lines[7][4]={{1.8f,0,6.2f,0},{8,1.8f,8,6.2f},{8,9.8f,8,14.2f},{1.8f,16,6.2f,16},{0,9.8f,0,14.2f},{0,1.8f,0,6.2f},{1.8f,8,6.2f,8}};
  for(int i=0;i<7;i++)if(b&(1<<i))clockstroke(x+lines[i][0],y+lines[i][1],x+lines[i][2],y+lines[i][3],.92f,c,255);
 }
+/* A solitary crescent centered over the pet, no pill or lettering. */
+static void drawRestClock(void){
+ U fg=0x9d91d7;
+ for(int y=0;y<clockRH;y++)for(int x=0;x<clockRW;x++){
+  int hits=0;
+  for(int sy=0;sy<4;sy++)for(int sx=0;sx<4;sx++){
+   float dx=(x+(sx+.5f)*.25f)/clockK-72,dy=(y+(sy+.5f)*.25f)/clockK-14;
+   if(dx*dx+dy*dy<=81&&(dx-5.0f)*(dx-5.0f)+(dy+4.0f)*(dy+4.0f)>76.0f)hits++;
+  }
+  if(hits)clockpix(x,y,fg,255*hits/16);
+ }
+}
 static void drawclock(void){
- if(!clockOn||clockValue<0)return;
- clockpill(72,15.5f,50,13.0f,13,0x050a13,42);
- clockpill(72,14.5f,49,12.0f,12,0x8393a3,140);
- clockpill(72,14.5f,48.25f,11.25f,11.25f,0x101821,246);
+ if(!clockVisible())return;
+ if(clockKind==3){drawRestClock();return;}
+ float hw=61;
+ U edge=clockKind==1?0xd4a168:clockKind==2?0x78caba:0x9fc3ed;
+ U bg=clockKind==1?0x38271d:clockKind==2?0x123b38:0x426b9a;
+ clockpill(72,15.5f,hw,13.0f,13,0x050a13,42);
+ clockpill(72,14.5f,hw-1,12.0f,12,edge,150);
+ clockpill(72,14.5f,hw-1.75f,11.25f,11.25f,bg,246);
+ if(clockKind){
+  U fg=clockKind==1?0xffd39f:0xb8f0dc;
+  /* Small bowl + steam icon at left, no text needed at tiny sizes. */
+  clockpill(26,16,7,5,5,fg,255);clockstroke(20,12,32,12,.85f,fg,255);
+  clockstroke(23,7,23,9,.7f,fg,220);clockstroke(27,6,27,9,.7f,fg,220);
+ }else{
+  /* Same size/position as the bowl icon: a tiny open laptop. */
+  U fg=0xe0eeff;
+  clockstroke(20,8,32,8,.82f,fg,255);
+  clockstroke(20,8,20,17,.82f,fg,255);
+  clockstroke(32,8,32,17,.82f,fg,255);
+  clockstroke(20,17,32,17,.82f,fg,255);
+  clockstroke(20,17,18,20,.85f,fg,255);
+  clockstroke(32,17,34,20,.85f,fg,255);
+  clockstroke(18,20,34,20,.99f,fg,255);
+ }
  int h=clockValue/3600,m=clockValue/60%60,s=clockValue%60;
  int value[]={h/10,h%10,m/10,m%10,s/10,s%10};
- U c=clockValue?0xf3f7fb:0x9ee7ca;
- int x=32;
+ U c=clockKind==1?0xffe5bf:clockKind==2?0xcaf6e9:clockValue?0xf1f7ff:0xc9f4d9;
+ int x=43;
  for(int i=0;i<6;i++){
   numeral(x,6,value[i],c);x+=12;
   if(i==1||i==3){clockstroke(x-.5f,11,x-.5f,11,1.1f,c,210);clockstroke(x-.5f,17,x-.5f,17,1.1f,c,210);x+=6;}
  }
 }
-static U cachedClock[WID*TOPPAD];static int cachedClockValue=-2;
+static U cachedClock[WID*TOPPAD];static int cachedClockValue=-2,cachedClockKind=-1,cachedClockLang=-1;
 static void presentClock(void){
- if(!clockOn||clockValue<0){for(int i=0;i<WID*TOPPAD;i++)canvas[i]=0;return;}
- if(cachedClockValue!=clockValue){
+ if(!clockVisible()){for(int i=0;i<WID*TOPPAD;i++)canvas[i]=0;return;}
+ if(cachedClockValue!=clockValue||cachedClockKind!=clockKind||cachedClockLang!=zh){
   U *saved=canvas;canvas=cachedClock;for(int i=0;i<WID*TOPPAD;i++)canvas[i]=0;
-  drawclock();canvas=saved;cachedClockValue=clockValue;
+  drawclock();canvas=saved;cachedClockValue=clockValue;cachedClockKind=clockKind;cachedClockLang=zh;
  }
  for(int i=0;i<WID*TOPPAD;i++)canvas[i]=cachedClock[i];
 }
 /* Draw the digital clock at native monitor pixel density, rather than magnifying its low-DPI raster. */
-static U highClock[WID*3*TOPPAD*3];static int highClockW,highClockH,highClockValue=-2;
+static U highClock[WID*3*TOPPAD*3];static int highClockW,highClockH,highClockValue=-2,highClockKind=-1,highClockLang=-1;
 static void renderNativeClock(U*target,int w,int h,int pct){
  int ch=scaledFor(TOPPAD,pct);if(ch>h)ch=h;
- if(!clockOn||clockValue<0)return;
+ if(!clockVisible())return;
  if(w==WID&&ch==TOPPAD)return;
- if(highClockW!=w||highClockH!=ch||highClockValue!=clockValue){
+ if(highClockW!=w||highClockH!=ch||highClockValue!=clockValue||highClockKind!=clockKind||highClockLang!=zh){
   U *save=canvas;canvas=highClock;clockRW=w;clockRH=ch;clockK=(float)w/WID;
   for(int i=0;i<w*ch;i++)highClock[i]=0;
   drawclock();canvas=save;clockRW=WID;clockRH=TOPPAD;clockK=1.f;
-  highClockW=w;highClockH=ch;highClockValue=clockValue;
+  highClockW=w;highClockH=ch;highClockValue=clockValue;highClockKind=clockKind;highClockLang=zh;
  }
  for(int i=0;i<w*ch;i++)target[i]=highClock[i];
 }
@@ -396,11 +439,13 @@ static B presentNative(void){
  return p_UpdateLayeredWindow(win,0,0,&sz,mem,&src,0,&blend,2);
 }
 #include "plush_render.h"
+static void drawLunchRest(U *dst,int w,int h,UL now);
 static void showframe(int index){
  UL now=p_GetTickCount64();U tint=currenttint(now);if(index==lastframe&&(int)tint==lastTint)return;
  if(!decodeOrbitHD(index)||!mainSurface)return;
  orbitAt(pixels,WID,WID,tint);orbitAt(nativeBody(),mainW,bodyNativeH(),tint);
  if(plush){furOrbit(pixels,WID,WID,tint);furOrbit(nativeBody(),mainW,bodyNativeH(),tint);}
+ if(lunchActive&&!playing){drawLunchRest(pixels,WID,WID,now);drawLunchRest(nativeBody(),mainW,bodyNativeH(),now);}
  composeNativeOverlay(nativeBody(),mainW,bodyNativeH(),now);overlay();
  if(presentNative()){lastframe=index;lastTint=(int)tint;}
 }
@@ -480,8 +525,7 @@ static void renderEyeAt(U *dst,int w,int h,const float*e,int blink){
  }
 }
 static void rendereye(float*e,int blink){renderEyeAt(pixels,WID,WID,e,blink);}
-static int renderIdleNative(U *dst,int w,int h,int bi,U tint,const float eyes[2][9],int blink,int g,int ms){
- float sx=1,sy=1,ox=0,oy=0;if(g)gesturePose(g,ms,&sx,&sy,&ox,&oy);
+static int renderPoseNative(U *dst,int w,int h,int bi,U tint,const float eyes[2][9],int blink,float sx,float sy,float ox,float oy){
  if(!plush||!furBody(dst,w,h,bi,tint,sx,sy,ox,oy)){
   if(!nativeMaskReady(bi,w,h,sx,sy,ox,oy))return 0;
   for(int i=0;i<w*h;i++)dst[i]=tintBody((U)nativeMask[i]<<24,tint);
@@ -493,24 +537,32 @@ static int renderIdleNative(U *dst,int w,int h,int bi,U tint,const float eyes[2]
  }
  return 1;
 }
+static int renderIdleNative(U *dst,int w,int h,int bi,U tint,const float eyes[2][9],int blink,int g,int ms){
+ float sx=1,sy=1,ox=0,oy=0;if(g)gesturePose(g,ms,&sx,&sy,&ox,&oy);
+ if(lunchActive&&!playing){sx*=.94f;sy*=.93f;oy-=7.f;}
+ return renderPoseNative(dst,w,h,bi,tint,eyes,blink,sx,sy,ox,oy);
+}
+#include "lunch_render.h"
 static void showidle(int x,int y,int blink){
  UL now=p_GetTickCount64();int mstep=clamp((int)(now-moodAt),0,450),sstep=morphing?clamp((int)((now-shapeAt)*60/1000),0,27):27;
  int bi=morphing?(int)transitionStart[shapeFrom][shape]+sstep:(int)shapeStart[shape];U tint=currenttint(now);
- int mc=mood*512+mstep;
- if(!gesture&&!playing&&now>resultUntil&&lastframe==-2&&x==oldx&&y==oldy&&blink==oldblink&&bi==oldBody&&mc==oldMood&&attention==oldMix&&(int)tint==lastTint&&!morphing)return;
+ int mc=mood*512+mstep,mealBucket=lunchActive&&!playing?(int)(now/125):-1;
+ if(mealBucket==mealRestBucket&&!gesture&&!playing&&now>resultUntil&&lastframe==-2&&x==oldx&&y==oldy&&blink==oldblink&&bi==oldBody&&mc==oldMood&&attention==oldMix&&(int)tint==lastTint&&!morphing)return;
  if(bodyReady!=bi){if(!decode(bi,body))return;bodyReady=bi;}
  for(int i=0;i<WID*WID;i++)pixels[i]=tintBody(body[i],tint);float e[2][9];
  for(int i=0;i<2;i++){matrixat(x,y,i,e[i]);rendereye(e[i],blink);}
  int ms=gesture?(int)(now-gestureAt):0;
- if(plush){renderIdleNative(pixels,WID,WID,bi,tint,e,blink,gesture,ms);}
+ if(plush||(lunchActive&&!playing)){renderIdleNative(pixels,WID,WID,bi,tint,e,blink,gesture,ms);}
  else if(gesture)applyGesture(gesture,ms);
+ if(lunchActive&&!playing)drawLunchRest(pixels,WID,WID,now);
  overlay();if(mainSurface&&renderIdleNative(nativeBody(),mainW,bodyNativeH(),bi,tint,e,blink,gesture,ms)){
+ if(lunchActive&&!playing)drawLunchRest(nativeBody(),mainW,bodyNativeH(),now);
  composeNativeOverlay(nativeBody(),mainW,bodyNativeH(),now);
- if(presentNative()){lastframe=-2;oldx=x;oldy=y;oldblink=blink;oldBody=bi;oldMood=mc;oldMix=attention;lastTint=(int)tint;}
+ if(presentNative()){mealRestBucket=mealBucket;lastframe=-2;oldx=x;oldy=y;oldblink=blink;oldBody=bi;oldMood=mc;oldMix=attention;lastTint=(int)tint;}
  }
 }
 static void tick(void){
- UL now=p_GetTickCount64(),dt=now-started;if(departAnim){animateDeparture(now);return;}pollClock(now);maybeDeparture();flushDouble(now);
+ UL now=p_GetTickCount64(),dt=now-started;if(departAnim){animateDeparture(now);return;}pollClock(now);maybeDeparture();maybeLunch(now);if(lunchAnimating){animateLunch(now);return;}flushDouble(now);
  if(gesture&&now-gestureAt>=(UL)gestureDuration(gesture)){gesture=0;lastframe=-1;}if(playing&&now-gameStart>=15000)finishgame();if(resultUntil&&now>=resultUntil){resultUntil=0;lastframe=-1;}
  POINT p;RECT r;
  if(morphing&&now-shapeAt>=450){morphing=0;shapeFrom=shape;if(shapeQueued>=0){int q=shapeQueued;shapeQueued=-1;chooseShape(q);}}
@@ -532,13 +584,16 @@ static void tick(void){
 static L timeProc(H h,U msg,UL w,L l){
  if(msg==0x111){U id=w&0xffff;
   if(id==1){
-   if(applyEndTime((int)p_SendMessageW(timeHour,CB_GETCURSEL,0,0),(int)p_SendMessageW(timeMinute,CB_GETCURSEL,0,0)))p_DestroyWindow(h);
+   int a=(int)p_SendMessageW(timeHour,CB_GETCURSEL,0,0),b=(int)p_SendMessageW(timeMinute,CB_GETCURSEL,0,0);
+   int c=(int)p_SendMessageW(timeEndHour,CB_GETCURSEL,0,0),d=(int)p_SendMessageW(timeEndMinute,CB_GETCURSEL,0,0);
+   if(timeMode?applyLunchTime(a,b,c,d):applyWorkTime(a,b,c,d))p_DestroyWindow(h);
+   else p_MessageBoxW(h,timeMode?tr(S("Lunch end must be later than lunch start."),S("午饭结束时间必须晚于开始时间。")):tr(S("Work end must be later than work start."),S("下班时间必须晚于上班时间。")),timeMode?tr(S("Lunch time"),S("午饭时间")):tr(S("Work hours"),S("工作时间")),0x30);
    return 0;
   }
   if(id==2){p_DestroyWindow(h);return 0;}
  }
  if(msg==0x10){p_DestroyWindow(h);return 0;}
- if(msg==2){timeDialog=0;timeHour=0;timeMinute=0;if(timeFont){p_DeleteObject(timeFont);timeFont=0;}return 0;}
+ if(msg==2){timeDialog=0;timeHour=0;timeMinute=0;timeEndHour=0;timeEndMinute=0;timeMode=0;if(timeFont){p_DeleteObject(timeFont);timeFont=0;}return 0;}
  return p_DefWindowProcW(h,msg,w,l);
 }
 static void fillTimeCombo(H combo,int count,int selected,H font){
@@ -546,28 +601,39 @@ static void fillTimeCombo(H combo,int count,int selected,H font){
  for(int i=0;i<count;i++){W b[3];pairtime(b,i);b[2]=0;p_SendMessageW(combo,CB_ADDSTRING,0,(L)b);}
  p_SendMessageW(combo,CB_SETCURSEL,selected,0);
 }
-static void showTimeDialog(void){
+/* Both schedules use the same native dropdown layout. */
+static void showScheduleDialog(int lunch){
  if(timeDialog){p_SetForegroundWindow(timeDialog);return;}
+ timeMode=lunch;
  WC wc={0};wc.size=sizeof(wc);wc.proc=timeProc;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.brush=(H)16;wc.name=S("BloubClockSettings");p_RegisterClassExW(&wc);
- RECT r;p_GetWindowRect(win,&r);int dp=dpiPct();RECT mr=monitorRect(1);int x=clamp(r.left-scaledFor(67,dp),mr.left,mr.right-scaledFor(280,dp)),y=clamp(r.top-scaledFor(55,dp),mr.top,mr.bottom-scaledFor(180,dp));
- timeDialog=p_CreateWindowExW(8,wc.name,tr(S("Work end time"),S("设置下班时间")),0x00c80000,x,y,scaledFor(280,dp),scaledFor(180,dp),win,0,inst,0);
- if(!timeDialog)return;
- H label=p_CreateWindowExW(0,S("STATIC"),tr(S("End time (24h)"),S("下班时间（24小时制）")),0x50000000,scaledFor(20,dp),scaledFor(12,dp),scaledFor(240,dp),scaledFor(20,dp),timeDialog,0,inst,0);
- timeHour=p_CreateWindowExW(0,S("COMBOBOX"),S(""),0x50210003,scaledFor(48,dp),scaledFor(38,dp),scaledFor(78,dp),scaledFor(200,dp),timeDialog,(H)300,inst,0);
- H colon=p_CreateWindowExW(0,S("STATIC"),S(":"),0x50000001,scaledFor(128,dp),scaledFor(40,dp),scaledFor(12,dp),scaledFor(22,dp),timeDialog,0,inst,0);
- timeMinute=p_CreateWindowExW(0,S("COMBOBOX"),S(""),0x50210003,scaledFor(142,dp),scaledFor(38,dp),scaledFor(78,dp),scaledFor(200,dp),timeDialog,(H)303,inst,0);
- H hint=p_CreateWindowExW(0,S("STATIC"),tr(S("Past times count down to tomorrow."),S("已过所选时间则倒计时至次日。")),0x50000001,scaledFor(12,dp),scaledFor(74,dp),scaledFor(244,dp),scaledFor(24,dp),timeDialog,0,inst,0);
- H ok=p_CreateWindowExW(0,S("BUTTON"),tr(S("Start"),S("开始倒计时")),0x50010001,scaledFor(30,dp),scaledFor(108,dp),scaledFor(100,dp),scaledFor(26,dp),timeDialog,(H)1,inst,0);
- H cancel=p_CreateWindowExW(0,S("BUTTON"),tr(S("Cancel"),S("取消")),0x50010000,scaledFor(140,dp),scaledFor(108,dp),scaledFor(100,dp),scaledFor(26,dp),timeDialog,(H)2,inst,0);
- if(!timeHour||!timeMinute||!ok||!cancel){p_DestroyWindow(timeDialog);return;}
+ RECT r;p_GetWindowRect(win,&r);int dp=dpiPct();RECT mr=monitorRect(1);
+ int x=clamp(r.left-scaledFor(67,dp),mr.left,mr.right-scaledFor(290,dp)),y=clamp(r.top-scaledFor(95,dp),mr.top,mr.bottom-scaledFor(252,dp));
+ timeDialog=p_CreateWindowExW(8,wc.name,(lunch?tr(S("Lunch break"),S("午饭时间")):tr(S("Work hours"),S("设置工作时间"))),0x00c80000,x,y,scaledFor(290,dp),scaledFor(252,dp),win,0,inst,0);
+ if(!timeDialog){timeMode=0;return;}
  timeFont=p_CreateFontW(-scaledFor(13,dp),0,0,0,400,0,0,0,1,0,0,5,0,S("Segoe UI"));H font=timeFont?timeFont:p_GetStockObject(17);
- H labels[]={label,colon,hint,ok,cancel};for(int i=0;i<5;i++)if(labels[i])p_SendMessageW(labels[i],0x30,(UL)font,1);
- fillTimeCombo(timeHour,24,endmin/60,font);fillTimeCombo(timeMinute,60,endmin%60,font);
+ for(int i=0;i<2;i++){
+  int row=14+i*68,minutes=lunch?(i?lunchEnd:lunchStart):(i?endmin:startmin);
+  H label=p_CreateWindowExW(0,S("STATIC"),lunch?(i?tr(S("Lunch ends"),S("午休结束")):tr(S("Lunch starts"),S("开始吃饭"))):(i?tr(S("Work ends"),S("下班时间")):tr(S("Work starts"),S("上班时间"))),0x50000000,scaledFor(20,dp),scaledFor(row,dp),scaledFor(240,dp),scaledFor(20,dp),timeDialog,0,inst,0);
+  H hh=p_CreateWindowExW(0,S("COMBOBOX"),S(""),0x50210003,scaledFor(52,dp),scaledFor(row+24,dp),scaledFor(78,dp),scaledFor(200,dp),timeDialog,(H)(UL)(300+i*2),inst,0);
+  H mid=p_CreateWindowExW(0,S("STATIC"),S(":"),0x50000001,scaledFor(132,dp),scaledFor(row+26,dp),scaledFor(12,dp),scaledFor(22,dp),timeDialog,0,inst,0);
+  H mm=p_CreateWindowExW(0,S("COMBOBOX"),S(""),0x50210003,scaledFor(146,dp),scaledFor(row+24,dp),scaledFor(78,dp),scaledFor(200,dp),timeDialog,(H)(UL)(301+i*2),inst,0);
+  if(!hh||!mm){p_DestroyWindow(timeDialog);return;}
+  if(label)p_SendMessageW(label,0x30,(UL)font,1);if(mid)p_SendMessageW(mid,0x30,(UL)font,1);
+  fillTimeCombo(hh,24,minutes/60,font);fillTimeCombo(mm,60,minutes%60,font);
+  if(i){timeEndHour=hh;timeEndMinute=mm;}else{timeHour=hh;timeMinute=mm;}
+ }
+ H hint=p_CreateWindowExW(0,S("STATIC"),lunch?tr(S("Daily lunch break, local time."),S("每天午饭时间（本地时间）")):tr(S("Off duty outside work hours."),S("非工作时段显示休息。")),0x50000001,scaledFor(10,dp),scaledFor(151,dp),scaledFor(258,dp),scaledFor(24,dp),timeDialog,0,inst,0);
+ H ok=p_CreateWindowExW(0,S("BUTTON"),tr(S("Start"),S("开始倒计时")),0x50010001,scaledFor(34,dp),scaledFor(181,dp),scaledFor(100,dp),scaledFor(27,dp),timeDialog,(H)1,inst,0);
+ H cancel=p_CreateWindowExW(0,S("BUTTON"),tr(S("Cancel"),S("取消")),0x50010000,scaledFor(144,dp),scaledFor(181,dp),scaledFor(100,dp),scaledFor(27,dp),timeDialog,(H)2,inst,0);
+ if(!ok||!cancel){p_DestroyWindow(timeDialog);return;}
+ H labels[]={hint,ok,cancel};for(int i=0;i<3;i++)if(labels[i])p_SendMessageW(labels[i],0x30,(UL)font,1);
  p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeHour);
 }
+static void showTimeDialog(void){showScheduleDialog(0);}
+static void showLunchDialog(void){showScheduleDialog(1);}
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.1.9"
-#define APP_VERSION_CODE 1009
+#define APP_VERSION "v0.2.0"
+#define APP_VERSION_CODE 2000
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
@@ -815,7 +881,7 @@ static void about(H h){
  "Right-click settings\n"
  "Size / Shape / Color / Plush style / Language\n"
  "Full screen or nearby tracking / Auto moods\n"
- "Work countdown / Departure preview / Catch the Glow / Always on top / Exit");
+ "Lunch countdown / Work countdown / Departure preview / Catch the Glow / Always on top / Exit");
  const W *cn=S("桌宠Bloub " APP_VERSION "\n"
  "作者：lianzc81/dot\n"
  "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
@@ -825,7 +891,7 @@ static void about(H h){
  "右键功能\n"
  "大小 / 形状 / 颜色 / 毛绒模式 / 语言\n"
  "全屏或近距离追踪 / 自动情绪\n"
- "下班倒计时 / 离场预览 / 捕捉光点 / 始终置顶 / 退出");
+ "午饭倒计时 / 下班倒计时 / 离场预览 / 捕捉光点 / 始终置顶 / 退出");
  H library=p_LoadLibraryW(S("comctl32.dll"));
  if(library){
   typedef int(*TaskDialogFn)(const TDC*,int*,int*,B*);
@@ -844,10 +910,17 @@ static void about(H h){
  if(p_MessageBoxW(h,plain,tr(S("About BloubPet"),S("关于桌宠Bloub")),0x24)==6)beginUpdate(h);
 }
 #include "departure.h"
+static void maybeLunch(UL now){
+ if(lunchAnimating&&lunchMode!=MEAL_PREVIEW&&(departPending||!lunchOn||(!lunchActive&&lunchMode!=MEAL_OUTRO)))stopLunch();
+ int busy=departPending||departDialog||departAnim||menuBusy||grabbed||playing||timeDialog||aboutWindow||updateBusy||gesture||react>=0||pendingDouble||morphing;
+ if(busy){if(lunchEnding&&!lunchActive)lunchEnding=0;return;}
+ int action=mealAction(now,0);
+ if(action){lunchPending=0;lunchEnding=0;startMeal(now,action);}
+}
 /* Keep list-style settings together, then actions, then independent toggles. */
 static H buildContextMenu(void){
- H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu(),zs=p_CreatePopupMenu();
- W rec[64]={0},personality[64]={0},end[48]={0},time[6];timeText(time,endmin);
+ H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu(),zs=p_CreatePopupMenu(),lunchMenu=p_CreatePopupMenu();
+ W rec[64]={0},personality[64]={0},end[80]={0},time[6];W lunchLabel[80]={0};
  append(rec,tr(S("Last "),S("上次 ")));number(rec,lastScore);append(rec,tr(S("  |  Best "),S("  |  最高 ")));number(rec,best);
  append(personality,zh?zhMoods[mood]:moodNames[mood]);append(personality,S("  |  "));append(personality,zh?zhShapes[shape]:shapeNames[shape]);
  p_AppendMenuW(m,1,0,personality);p_AppendMenuW(m,0x800,0,0);
@@ -858,14 +931,19 @@ static H buildContextMenu(void){
  p_AppendMenuW(ls,zh?0:8,8,S("EN - English"));p_AppendMenuW(ls,zh?8:0,9,S("ZH - 简体中文"));
  p_AppendMenuW(gs,tracking?8:0,1,tr(S("Full screen"),S("全屏追踪")));
  p_AppendMenuW(gs,tracking?0:8,12,tr(S("Nearby only"),S("近距离追踪")));
- append(end,tr(S("Set end time: "),S("设置下班时间：")));append(end,time);p_AppendMenuW(ts,0,11,end);
+ append(end,tr(S("Work hours: "),S("设置工作时间：")));timeText(time,startmin);append(end,time);append(end,S(" - "));timeText(time,endmin);append(end,time);p_AppendMenuW(ts,0,11,end);
  p_AppendMenuW(ts,0,14,tr(S("Preview departure"),S("预览离场动画")));
  p_AppendMenuW(ts,0x800,0,0);p_AppendMenuW(ts,clockOn?8:0,10,tr(S("Show countdown"),S("显示倒计时")));
+ append(lunchLabel,tr(S("Lunch time: "),S("设置午饭时间：")));timeText(time,lunchStart);append(lunchLabel,time);append(lunchLabel,S(" - "));timeText(time,lunchEnd);append(lunchLabel,time);
+ p_AppendMenuW(lunchMenu,0,16,lunchLabel);
+ p_AppendMenuW(lunchMenu,0,17,tr(S("Preview lunch animation"),S("预览吃饭动画")));
+ p_AppendMenuW(lunchMenu,0x800,0,0);p_AppendMenuW(lunchMenu,lunchOn?8:0,18,tr(S("Show lunch countdown"),S("显示午饭倒计时")));
  p_AppendMenuW(m,0x10,(UL)zs,tr(S("Size"),S("大小")));
  p_AppendMenuW(m,0x10,(UL)ss,tr(S("Shape"),S("形状")));
  p_AppendMenuW(m,0x10,(UL)cs,tr(S("Color"),S("颜色")));
  p_AppendMenuW(m,0x10,(UL)ls,tr(S("Language"),S("语言")));
  p_AppendMenuW(m,0x10,(UL)gs,tr(S("Eye tracking"),S("视线追踪")));
+ p_AppendMenuW(m,0x10,(UL)lunchMenu,tr(S("Lunch countdown"),S("午饭倒计时")));
  p_AppendMenuW(m,0x10,(UL)ts,tr(S("Work countdown"),S("下班倒计时")));
  /* Action and score. */
  p_AppendMenuW(m,0x800,0,0);
@@ -881,50 +959,86 @@ static H buildContextMenu(void){
 static void menu(H h){
  resetClicks();H m=buildContextMenu();POINT p;p_GetCursorPos(&p);p_SetForegroundWindow(h);
  menuBusy=1;U cmd=p_TrackPopupMenu(m,0x102,p.x,p.y,0,h,0);menuBusy=0;p_DestroyMenu(m);if(cmd>=501&&cmd<=504){mainScaleAt(h,petDpi,75+(cmd-501)*25,0);put(S("petSize"),petSize);persist();return;}if(cmd>=100&&cmd<112){chooseColor(cmd-100);return;}if(cmd>=200&&cmd<208){react=-1;chooseShape(cmd-200);return;}
- if(cmd==15){plush=!plush;put(S("plush"),plush);lastframe=-1;return;}if(cmd==8||cmd==9){zh=cmd==9;put(S("zh"),zh);return;}if(cmd==10){clockOn=!clockOn;put(S("clockOn"),clockOn);refreshCountdown();return;}if(cmd==11){showTimeDialog();return;}if(cmd==14){if(!playing&&!updateBusy)showDepartureDialog(1);return;}if(cmd==13){about(h);return;}
+ if(cmd==16){showLunchDialog();return;}if(cmd==17){if(!departDialog&&!departAnim&&!playing&&!timeDialog&&!aboutWindow&&!updateBusy)beginLunch(p_GetTickCount64());return;}if(cmd==18){lunchOn=!lunchOn;put(S("lunchOn"),lunchOn);refreshLunch();return;}
+ if(cmd==15){plush=!plush;put(S("plush"),plush);lastframe=-1;return;}if(cmd==8||cmd==9){zh=cmd==9;put(S("zh"),zh);lastframe=-1;return;}if(cmd==10){clockOn=!clockOn;put(S("clockOn"),clockOn);refreshCountdown();return;}if(cmd==11){showTimeDialog();return;}if(cmd==14){if(!playing&&!updateBusy)showDepartureDialog(1);return;}if(cmd==13){about(h);return;}
  if(cmd==1||cmd==12){tracking=cmd==1;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastMotion=p_GetTickCount64();candidate=-1;persist();}if(cmd==2){top=!top;p_SetWindowPos(h,(H)(L)(top?-1:-2),0,0,0,0,0x13);persist();}if(cmd==4)p_DestroyWindow(h);if(cmd==6){if(playing)finishgame();else startgame();}if(cmd==7){autoMoods=!autoMoods;put(S("autoMoods"),autoMoods);if(!autoMoods)setMood(0,0,p_GetTickCount64());else nextMood=0;}
+}
+/* A second launch restores an existing pet, including a hidden or misplaced window. */
+static void revealPet(void){
+ if(departAnim){departPreview=1;finishDeparture();}
+ if(departDialog)closeDepartureDialog();
+ RECT r,m=monitorRect(1);
+ if(p_GetWindowRect(win,&r)){
+  int x=clamp(r.left,m.left,m.right-mainW),y=clamp(r.top,m.top,m.bottom-mainH);
+  p_SetWindowPos(win,(H)(L)(top?-1:-2),x,y,0,0,0x11);
+ }
+ lastframe=-1;p_ShowWindow(win,4);p_SetForegroundWindow(win);
 }
 static L wnd(H h,U m,UL w,L l){
  switch(m){
+ case RESTORE_PET:revealPet();return 0;
  case UPDATE_RESULT:finishUpdate((int)l);return 0;
  case DOWNLOAD_RESULT:finishDownload((int)l);return 0;
  case 0x02e0:{RECT *r=(RECT*)l;int dpi=(int)(w&0xffff);if(dpi>=72&&dpi<=768)mainScaleAt(h,dpi,petSize,r);return 0;}
  case 0x007e:{if(win){RECT r,m=monitorRect(1);if(p_GetWindowRect(h,&r)){int x=clamp(r.left,m.left,m.right-mainW),y=clamp(r.top,m.top,m.bottom-mainH);p_SetWindowPos(h,0,x,y,0,0,0x15);lastframe=-1;}}return 0;}
- case 0x0113:tick();return 0;
- case 0x0201:grabbed=1;moved=0;pressAt=p_GetTickCount64();p_GetCursorPos(&grab);p_GetWindowRect(h,&base);p_SetCapture(h);return 0;
+ case 0x0113:if(!departAnim)tick();return 0;
+ case 0x0201:if(lunchAnimating)stopLunch();grabbed=1;moved=0;pressAt=p_GetTickCount64();p_GetCursorPos(&grab);p_GetWindowRect(h,&base);p_SetCapture(h);return 0;
  case 0x0200:if(grabbed&&!playing){POINT pt;p_GetCursorPos(&pt);int dx=pt.x-grab.x,dy=pt.y-grab.y;if(absval(dx)>petPixels(3)||absval(dy)>petPixels(3)){if(!moved)resetClicks();moved=1;}if(moved)p_SetWindowPos(h,0,base.left+dx,base.top+dy,0,0,0x15);}return 0;
  case 0x0202:if(grabbed){grabbed=0;p_ReleaseCapture();if(playing){int x=petUnits((short)(l&0xffff)),y=petUnits((short)((l>>16)&0xffff))-TOPPAD;if(targethit(x,y))hit();}else if(moved)persist();else if(petUnits((short)((l>>16)&0xffff))>=TOPPAD){UL now=p_GetTickCount64();interact(now,now-pressAt);}}return 0;
  case 0x0215:if(grabbed)resetClicks();grabbed=0;return 0;
- case 0x007b:menu(h);return 0;
+ case 0x007b:if(lunchAnimating)stopLunch();menu(h);return 0;
  case 0x0010:p_DestroyWindow(h);return 0;
- case 2:p_KillTimer(h,1);persist();p_PostQuitMessage(0);return 0;
+ case 2:p_KillTimer(h,1);if(departAnim){H a=departAnim;departAnim=0;p_KillTimer(a,2);p_DestroyWindow(a);depRelease();}persist();p_PostQuitMessage(0);return 0;
  }
  return p_DefWindowProcW(h,m,w,l);
 }
-/* Retain a named mutex for the entire process lifetime. Windows releases it on exit. */
+/* Retain a named mutex throughout the process lifetime. On a duplicate launch,
+   recover a responsive hidden pet; retry a lock with no window briefly in case
+   the previous instance is starting up or shutting down. Never exit silently
+   with an orphaned lock or an unresponsive window. */
 static int singletonConflict(H lease,U error,H previous){return !lease||error==183||previous!=0;}
-static void acquireSingleInstance(void){
- singleInstance=p_CreateMutexW(0,0,S("Local\\BloubPet.Singleton"));
- U error=p_GetLastError();
- H existing=p_FindWindowW(S("BloubDeskWindow"),0);
- if(singletonConflict(singleInstance,error,existing)){
-  if(existing)p_SetForegroundWindow(existing);
-  else if(!singleInstance)p_MessageBoxW(0,S("BloubPet could not establish its single-instance lock."),S("BloubPet"),0x30);
-  if(singleInstance)p_CloseHandle(singleInstance);
-  p_ExitProcess(0);
+enum {INSTANCE_READY=0,INSTANCE_RESTORED=1,INSTANCE_LOCKED=2,INSTANCE_FAILED=3};
+static int openSingleton(void){
+ for(int attempt=0;attempt<20;attempt++){
+  p_SetLastError(0);
+  H lease=p_CreateMutexW(0,0,S("Local\\BloubPet.Singleton"));U error=p_GetLastError();
+  H previous=p_FindWindowW(S("BloubDeskWindow"),0);
+  if(!singletonConflict(lease,error,previous)){singleInstance=lease;return INSTANCE_READY;}
+  if(lease)p_CloseHandle(lease);
+  if(previous){
+   UL result=0;
+   if(!p_SendMessageTimeoutW(previous,0,0,0,2,1200,&result))return INSTANCE_LOCKED;
+   p_PostMessageW(previous,RESTORE_PET,0,0);
+   p_ShowWindowAsync(previous,4);p_SetForegroundWindow(previous);
+   return INSTANCE_RESTORED;
+  }
+  if(!lease)return INSTANCE_FAILED;
+  if(attempt<19)p_Sleep(100);
  }
+ return INSTANCE_LOCKED;
+}
+static void startupProblem(const W *msg,U code){p_MessageBoxW(0,msg,S("BloubPet"),0x30);p_ExitProcess(code);}
+static void acquireSingleInstance(void){
+ int result=openSingleton();
+ if(result==INSTANCE_READY)return;
+ if(result==INSTANCE_LOCKED)startupProblem(S("BloubPet is still running or not responding. End the old BloubPet process in Task Manager > Details, then try again.\n桌宠仍在运行或没有响应，请在任务管理器的详细信息中结束旧 BloubPet 进程后重试。"),3);
+ if(result==INSTANCE_FAILED)startupProblem(S("BloubPet could not establish its single-instance lock.\n无法建立单实例锁。"),4);
+ p_ExitProcess(0);
 }
 void entry(void){
  acquireSingleInstance();
- inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;best=(int)p_GetPrivateProfileIntW(S("desk"),S("best"),0,ini);lastScore=(int)p_GetPrivateProfileIntW(S("desk"),S("lastScore"),0,ini);shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
+ inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;best=(int)p_GetPrivateProfileIntW(S("desk"),S("best"),0,ini);lastScore=(int)p_GetPrivateProfileIntW(S("desk"),S("lastScore"),0,ini);shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);if(endmin==0)endmin=1080;startmin=(int)p_GetPrivateProfileIntW(S("desk"),S("startmin"),endmin>540?540:0,ini);if(!validWork(startmin,endmin))startmin=endmin>540?540:0;lunchOn=p_GetPrivateProfileIntW(S("desk"),S("lunchOn"),0,ini)!=0;lunchStart=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchStart"),690,ini);lunchEnd=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchEnd"),720,ini);if(!validLunch(lunchStart,lunchEnd)){lunchStart=690;lunchEnd=720;}plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
  tracking=loadTracking();attention=tracking?1024:0;
- H dc=p_GetDC(0);mem=p_CreateCompatibleDC(dc);p_ReleaseDC(0,dc);petDpi=windowDpi(0);if(!mem||!createMainSurface(effectiveScale(petDpi,petSize)))p_ExitProcess(1);
+ H dc=p_GetDC(0);mem=p_CreateCompatibleDC(dc);p_ReleaseDC(0,dc);petDpi=windowDpi(0);if(!mem||!createMainSurface(effectiveScale(petDpi,petSize)))startupProblem(S("Could not initialize the desktop renderer.\n无法初始化桌宠渲染。"),1);
  WC wc={0};wc.size=sizeof(wc);wc.proc=wnd;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDeskWindow");wc.icon=p_LoadIconW(inst,(const W*)101);wc.small=wc.icon;p_RegisterClassExW(&wc);
  int sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1),vx=p_GetSystemMetrics(76),vy=p_GetSystemMetrics(77),vw=p_GetSystemMetrics(78),vh=p_GetSystemMetrics(79);int x=sw-mainW-petPixels(48),y=sh-mainH-petPixels(66);
  if(ini[0]){U xx=p_GetPrivateProfileIntW(S("desk"),S("x"),-1,ini),yy=p_GetPrivateProfileIntW(S("desk"),S("y"),-1,ini);if(xx<(U)vw&&yy<(U)vh&&xx+(U)mainW<=(U)vw&&yy+(U)petPixels(WID)<=(U)vh){x=vx+(int)xx;y=vy+(int)yy-petPixels(TOPPAD);}}
- win=p_CreateWindowExW(0x80080|(top?8:0),wc.name,tr(S("BloubPet"),S("桌宠Bloub")),0x80000000,x,y,mainW,mainH,0,0,inst,0);if(!win)p_ExitProcess(2);int actualDpi=windowDpi(win);if(actualDpi!=petDpi)mainScaleAt(win,actualDpi,petSize,0);
+ win=p_CreateWindowExW(0x80080|(top?8:0),wc.name,tr(S("BloubPet"),S("桌宠Bloub")),0x80000000,x,y,mainW,mainH,0,0,inst,0);if(!win)startupProblem(S("Could not create the pet window.\n无法创建桌宠窗口。"),2);int actualDpi=windowDpi(win);if(actualDpi!=petDpi)mainScaleAt(win,actualDpi,petSize,0);
+ /* The saved virtual-desktop rectangle can contain gaps between screens. */
+ {RECT r,m=monitorRect(1);if(p_GetWindowRect(win,&r))p_SetWindowPos(win,0,clamp(r.left,m.left,m.right-mainW),clamp(r.top,m.top,m.bottom-mainH),0,0,0x15);}
  U sysGap=p_GetDoubleClickTime();if(sysGap>=100&&sysGap<=1000)clickGap=sysGap;
- started=p_GetTickCount64();lastMotion=started;moodAt=started>=450?started-450:0;nextMood=started+6000;rng^=(U)started;pollClock(started);showidle(0,0,1000);p_ShowWindow(win,4);p_SetTimer(win,1,16,0);
+ started=p_GetTickCount64();lastMotion=started;moodAt=started>=450?started-450:0;nextMood=started+6000;rng^=(U)started;pollClock(started);showidle(0,0,1000);if(lastframe!=-2)startupProblem(S("Could not draw the pet window.\n无法绘制桌宠窗口。"),5);
+ if(!p_SetTimer(win,1,16,0))startupProblem(S("Could not start the animation timer.\n无法启动动画计时器。"),6);p_ShowWindow(win,4);
  MSG msg;while(p_GetMessageW(&msg,0,0,0)>0){if(timeDialog&&p_IsDialogMessageW(timeDialog,&msg))continue;p_TranslateMessage(&msg);p_DispatchMessageW(&msg);}
  p_SelectObject(mem,oldbmp);p_DeleteObject(bmp);p_DeleteDC(mem);if(singleInstance)p_CloseHandle(singleInstance);p_ExitProcess(0);
 }
@@ -962,7 +1076,7 @@ if(remain(17,59,59,1080)!=1||remain(18,0,0,1080)!=0||remain(20,0,0,1080)!=79200|
 int d=clockDay(2026,12,31);if(clockDay(2027,1,1)!=d+1||clockDay(2028,3,1)!=clockDay(2028,2,29)+1)return 44;
 resetDepartureClock();if(departCross(d,18*3600+1,64800)||departCross(d,18*3600+2,64800)||departCross(d+1,64790,64800)||!departCross(d+1,64801,64800)||departCross(d+1,64802,64800))return 35;
 resetDepartureClock();if(departCross(d,64798,64800)||!departCross(d,64800,64800)||departCross(d,64798,64800)||departCross(d,64801,64800))return 36;
-resetDepartureClock();if(departCross(d,86399,0)||!departCross(d+1,1,0)||departCross(d+1,2,0)||departCross(d+1,86399,0)||!departCross(d+2,0,0))return 45;
+resetDepartureClock();if(departCross(d,64799,64800)||departCross(d+1,1,64800)||departCross(d+1,64801,64800))return 45;
 resetDepartureClock();if(departCross(d,64799,64800)||departCross(d+2,64802,64800))return 46;
 if(departHit(30,80)!=0||departHit(230,80)!=1||departHit(30,180)!=2||departHit(230,180)!=3||departHit(160,278)!=4||departHit(290,30)!=4||departHit(160,160)!=-1)return 37;
 DepPlacement aPlace=depPlaceDialog((RECT){1700,850,1844,1024},(RECT){0,0,1920,1040},100);

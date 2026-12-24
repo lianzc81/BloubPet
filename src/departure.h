@@ -226,9 +226,9 @@ static void depFlame(float x,float y,int t,float power){
 }
 static void finishDeparture(void){
  int preview=departPreview;
- if(departAnim){H h=departAnim;departAnim=0;p_DestroyWindow(h);}
+ if(departAnim){H h=departAnim;departAnim=0;p_KillTimer(h,2);p_DestroyWindow(h);}
  depRelease();departMode=-1;
- if(preview){p_ShowWindow(win,4);lastframe=-1;return;}
+ if(preview){if(!p_SetTimer(win,1,16,0)){p_MessageBoxW(win,tr(S("Could not restart animation."),S("无法恢复桌宠动画。")),S("BloubPet"),0x30);p_DestroyWindow(win);return;}p_ShowWindow(win,4);lastframe=-1;return;}
  /* Selecting a transport is the explicit choice to leave for the day. */
  p_DestroyWindow(win);
 }
@@ -300,7 +300,13 @@ static void animateDeparture(UL now){
  POINT pos=drawDepartureFrame(t);
  depPresent(departAnim,DAW,DAH,&pos);
 }
-static L departAnimProc(H h,U msg,UL w,L l){if(msg==0x84)return -1;return p_DefWindowProcW(h,msg,w,l);}
+static L departAnimProc(H h,U msg,UL w,L l){
+ if(msg==0x113&&w==2&&departAnim==h){animateDeparture(p_GetTickCount64());return 0;}
+ if(msg==0x10&&departAnim==h){finishDeparture();return 0;}
+ /* An external window close must not leave the main pet hidden without a timer. */
+ if(msg==2&&departAnim==h){departAnim=0;p_KillTimer(h,2);finishDeparture();return 0;}
+ if(msg==0x84)return -1;return p_DefWindowProcW(h,msg,w,l);
+}
 static void startDeparture(int mode){
  if(mode<0||mode>3||departAnim)return;
  for(int i=0;i<WID*WID;i++)departPet[i]=pixels[i];
@@ -314,11 +320,12 @@ static void startDeparture(int mode){
  WC wc={0};wc.size=sizeof(wc);wc.proc=departAnimProc;wc.inst=inst;wc.name=S("BloubDepartureAnimation");p_RegisterClassExW(&wc);
  departAnim=p_CreateWindowExW(0x080800a8,wc.name,S("BloubPet"),0x80000000,departOrigin.x,departOrigin.y,depW,depH,0,0,inst,0);
  if(!departAnim){depRelease();return;}
- departMode=mode;departAt=p_GetTickCount64();persist();p_ShowWindow(win,0);
+ if(!p_SetTimer(departAnim,2,16,0)){H h=departAnim;departAnim=0;p_DestroyWindow(h);depRelease();return;}
+ departMode=mode;departAt=p_GetTickCount64();persist();p_KillTimer(win,1);p_ShowWindow(win,0);
  animateDeparture(departAt);p_ShowWindow(departAnim,4);
 }
 static void maybeDeparture(void){
- if(departPending&&!departDialog&&!departAnim&&!menuBusy&&!grabbed&&!playing&&!timeDialog&&!aboutWindow&&!updateBusy){
+ if(departPending&&!lunchAnimating&&!departDialog&&!departAnim&&!menuBusy&&!grabbed&&!playing&&!timeDialog&&!aboutWindow&&!updateBusy){
   departPending=0;showDepartureDialog(0);
  }
 }

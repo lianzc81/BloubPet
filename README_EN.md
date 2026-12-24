@@ -19,7 +19,15 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## What's new in v0.1.9
+## What's new in v0.2.0
+
+- **Lunch countdown:** default 11:30–12:00, with configurable start/end times and an independent toggle.
+- **Persistent lunch scene:** the bowl stays visible during lunch, with periodic bites and ordinary interaction between them. Bloub puts the bowl away when the break ends.
+- **Work hours and rest:** set work start/end (default 09:00–18:00). Active lunch takes priority; a centered crescent appears at other off-duty times.
+- **Color-coded timers:** mist-blue laptop for clock-out, amber bowl before lunch, and teal bowl during lunch.
+- **Startup and shutdown:** a second launch restores the running pet; the departure animation has an independent timer, with diagnostics for an unresponsive previous instance.
+
+### v0.1.9 highlights
 
 - **Nearby tracking by default:** on first launch, the pet follows the cursor only when it is nearby. Previously saved tracking preferences are preserved.
 
@@ -39,7 +47,7 @@ The standalone executable requires no installation, browser, or separate runtime
 | Work countdown | Personalization |
 | :---: | :---: |
 | <img src="docs/countdown.gif" width="280" alt="Countdown"> | <img src="docs/gallery.png" width="280" alt="Shapes and colors"> |
-| Set your work end time | 8 shapes, 12 colors, English and Simplified Chinese |
+| Set your working hours | 8 shapes, 12 colors, English and Simplified Chinese |
 
 ### Plush style
 
@@ -55,6 +63,18 @@ Toggle **Plush style** in the context menu to switch between the classic and tex
 <img src="docs/plush-edge.png" width="780" alt="Before and after edge detail on a white background">
 
 </details>
+
+### Lunch break
+
+Open **Lunch countdown** in the context menu. Set a daily start and end time (11:30–12:00 by default). The amber bowl timer counts down to lunch; the green bowl timer shows the remaining break. The laptop icon identifies the clock-out timer. When lunch starts, Bloub enjoys a bowl of noodles right on the desktop; the bowl stays until the break ends, with periodic bites and normal interaction in between. Both classic and plush styles are supported.
+
+<div align="center">
+<img src="docs/lunch.gif" width="550" alt="Classic and plush lunch animations">
+</div>
+
+Lunch and clock-out can be enabled together. Lunch time always takes priority, even outside your work hours, and the lunch animation continues normally. During working hours before lunch, the timer shows the next upcoming event. At other times, only a centered crescent moon appears; no countdown to tomorrow. Preview lunch animation plays a compressed version of the full scene without changing the schedule.
+
+<img src="docs/clock-modes.png" width="780" alt="Waiting for lunch, lunch break, clock-out timer, and off-duty state">
 
 ### Time to go!
 
@@ -97,7 +117,9 @@ Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, la
 
 New installations default to nearby eye tracking; previously saved choices are preserved. The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 
-Open **Work countdown** to show the timer, choose the hour and minute from 24-hour drop-down lists (default 18:00), or preview departure. Confirming a time starts the timer immediately; past times count down to the next day. The timer uses your local time.
+Open **Work countdown** to choose work start and end from 24-hour drop-down lists (default 09:00–18:00), or preview departure. Confirming the interval takes effect immediately. Outside the chosen daily interval (except during lunch) the header shows a crescent moon; opening the app after work never replays departure. The timer uses your local time.
+
+Launching again restores the running pet instead of creating a duplicate. Departure is driven by its own animation timer. If the previous instance is unresponsive, the launcher displays a diagnostic message.
 
 Open **About → Check updates** to check GitHub Releases. Confirm a newer release to download its executable directly to your Downloads folder. File size and SHA-256 are checked. The app never replaces or launches the downloaded executable automatically.
 

@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include "desk.c"
 typedef struct {U flags;UL id;W label[96];} MenuItem;
-static MenuItem rows[8][32];static int counts[8],created;
+static MenuItem rows[9][32];static int counts[9],created;
 static H fakeCreate(void){return (H)(UL)++created;}
 static B fakeAppend(H menu,U flags,UL id,const W *label){
- int m=(int)(UL)menu;if(m<1||m>7||counts[m]>=32)return 0;
+ int m=(int)(UL)menu;if(m<1||m>8||counts[m]>=32)return 0;
  MenuItem *row=&rows[m][counts[m]++];row->flags=flags;row->id=id;
  int i=0;if(label)for(;i<95&&label[i];i++)row->label[i]=label[i];row->label[i]=0;return 1;
 }
@@ -26,21 +26,23 @@ static int trackingDefaults(void){
  ini[0]=0;return 0;
 }
 static int menuTest(int lang,int checks){
- created=0;for(int i=0;i<8;i++)counts[i]=0;
- zh=lang;plush=autoMoods=top=clockOn=tracking=checks;
+ created=0;for(int i=0;i<9;i++)counts[i]=0;
+ zh=lang;plush=autoMoods=top=clockOn=lunchOn=tracking=checks;
  petSize=125;shape=3;color=8;playing=0;
- if((UL)buildContextMenu()!=1||created!=7||counts[1]!=18)return 1;
+ if((UL)buildContextMenu()!=1||created!=8||counts[1]!=19)return 1;
  /* Ordered list: Size, Shape, Color, Language, eye tracking, countdown. */
- UL list[]={7,3,2,4,6,5};
- for(int i=0;i<6;i++)if(rows[1][2+i].flags!=0x10||rows[1][2+i].id!=list[i])return 2;
- if(rows[1][8].flags!=0x800||rows[1][9].id!=6||rows[1][10].flags!=1||rows[1][11].flags!=0x800)return 3;
+ UL list[]={7,3,2,4,6,8,5};
+ for(int i=0;i<7;i++)if(rows[1][2+i].flags!=0x10||rows[1][2+i].id!=list[i])return 2;
+ if(rows[1][9].flags!=0x800||rows[1][10].id!=6||rows[1][11].flags!=1||rows[1][12].flags!=0x800)return 3;
  UL toggles[]={15,7,2};
- for(int i=0;i<3;i++)if(rows[1][12+i].id!=toggles[i]||rows[1][12+i].flags!=(U)(checks?8:0))return 4;
- if(rows[1][15].flags!=0x800||rows[1][16].id!=13||rows[1][17].id!=4)return 5;
+ for(int i=0;i<3;i++)if(rows[1][13+i].id!=toggles[i]||rows[1][13+i].flags!=(U)(checks?8:0))return 4;
+ if(rows[1][16].flags!=0x800||rows[1][17].id!=13||rows[1][18].id!=4)return 5;
+ if(!eq(rows[5][0].label,lang?S("设置工作时间：09:00 - 18:00"):S("Work hours: 09:00 - 18:00")))return 11;
  if(counts[5]!=4||rows[5][0].id!=11||rows[5][1].id!=14||rows[5][2].flags!=0x800||rows[5][3].id!=10||rows[5][3].flags!=(U)(checks?8:0))return 6;
- if(!eq(rows[1][12].label,lang?S("毛绒模式"):S("Plush style"))||!eq(rows[1][2].label,lang?S("大小"):S("Size")))return 7;
+ if(!eq(rows[1][13].label,lang?S("毛绒模式"):S("Plush style"))||!eq(rows[1][2].label,lang?S("大小"):S("Size")))return 7;
+ if(counts[8]!=4||rows[8][0].id!=16||rows[8][1].id!=17||rows[8][2].flags!=0x800||rows[8][3].id!=18||rows[8][3].flags!=(U)(checks?8:0))return 10;
  if(counts[2]!=12||counts[3]!=8||counts[4]!=2||counts[6]!=2||counts[7]!=4)return 8;
  if(rows[2][8].flags!=8||rows[3][3].flags!=8||rows[7][2].flags!=8||rows[4][lang].flags!=8||rows[6][checks?0:1].flags!=8)return 9;
  return 0;
 }
-int main(void){int initial=trackingDefaults();if(initial){printf("FAIL tracking default %d\n",initial);return initial;}puts("PASS: nearby default with missing INI/key, preserved stored nearby or full-screen choice.");for(int l=0;l<2;l++)for(int c=0;c<2;c++){int r=menuTest(l,c);if(r){printf("FAIL %d %d %d\n",l,c,r);return r;}}puts("PASS: 6 submenus first, actions, 3 toggles below, about/exit last; countdown toggle last; both languages and on/off states.");return 0;}
+int main(void){int initial=trackingDefaults();if(initial){printf("FAIL tracking default %d\n",initial);return initial;}puts("PASS: nearby default with missing INI/key, preserved stored nearby or full-screen choice.");for(int l=0;l<2;l++)for(int c=0;c<2;c++){int r=menuTest(l,c);if(r){printf("FAIL %d %d %d\n",l,c,r);return r;}}puts("PASS: 7 submenus first, actions, 3 toggles below, about/exit last; countdown toggle last; both languages and on/off states.");return 0;}
