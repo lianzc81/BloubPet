@@ -51,7 +51,7 @@ The standalone executable requires no installation, browser, or separate runtime
 
 ### Plush style
 
-Toggle **Plush style** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](assets/plush/NOTICE.md) are baked into the native renderer; no browser runtime is required. Supersampling and alpha-aware edge feathering keep the fur natural on light backgrounds.
+Toggle **Plush style** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Supersampling and alpha-aware edge feathering keep the fur natural on light backgrounds.
 
 <div align="center">
 <img src="docs/plush-preview.png" width="780" alt="Eight shapes in classic and plush styles">
@@ -157,7 +157,7 @@ Generated files in `build/` are not tracked. Run `bash build.sh --reuse-assets -
 
 - Author: [lianzc81](https://github.com/lianzc81)
 - Original [Bloub](https://github.com/jeremy-prt/bloub) by Jérémy Perret (MIT, based on commit `b4bb3c1`)
-- Plush textures: [MeowSora / Synthetify Labs](assets/plush/NOTICE.md) (MIT)
+- Plush textures: [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub) ([MIT attribution](assets/plush/NOTICE.md))
 - Special thanks: 苗蛋
 
 See [LICENSE](LICENSE) for the retained MIT license and copyright notice. This is not an official xAI project.

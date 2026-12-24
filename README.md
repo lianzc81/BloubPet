@@ -51,7 +51,7 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 
 ### 毛绒模式
 
-右键勾选「毛绒模式」，即可在经典平面与柔软毛绒外观之间切换。8 种形状、12 种配色均可使用，表情、追踪、变形及下班离场保持原有互动。采用 MIT 授权的 [MeowSora PlushBot 纹理](assets/plush/NOTICE.md)，在原生渲染器中处理，不依赖网页运行时。毛绒边缘经过多重采样与透明羽化处理，浅色桌面也能保持自然轮廓。
+右键勾选「毛绒模式」，即可在经典平面与柔软毛绒外观之间切换。8 种形状、12 种配色均可使用，表情、追踪、变形及下班离场保持原有互动。采用 MIT 授权的 [MeowSora PlushBot 纹理](https://github.com/meowsora/bloub)，在原生渲染器中处理，不依赖网页运行时。毛绒边缘经过多重采样与透明羽化处理，浅色桌面也能保持自然轮廓。
 
 <div align="center">
 <img src="docs/plush-preview.png" width="780" alt="经典与毛绒模式的八种形状对比">
@@ -204,7 +204,7 @@ build.sh   一键构建入口
 
 - **作者：** [lianzc81](https://github.com/lianzc81)
 - **原作：** [Jérémy Perret · Bloub](https://github.com/jeremy-prt/bloub)（MIT，基于 commit `b4bb3c1`）
-- **毛绒纹理：** [MeowSora / Synthetify Labs](assets/plush/NOTICE.md)（MIT）
+- **毛绒纹理：** [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub)（[MIT 授权说明](assets/plush/NOTICE.md)）
 - **特别鸣谢：** 苗蛋
 
 本项目保留原作 MIT 许可及版权声明，完整内容见 [LICENSE](LICENSE)。本项目非 xAI 官方项目。
