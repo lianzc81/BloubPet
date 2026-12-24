@@ -19,7 +19,7 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 
 单文件 EXE，无需安装、浏览器或运行时环境。正常使用可离线完成，只有主动检查更新时才联网。
 
-## 功能概览 · v0.2.3
+## 功能概览 · v0.2.4
 
 - **灵动陪伴**：8 种形状、12 种配色、经典与毛绒效果；近距离或全屏视线追踪，表情与时间、鼠标互动自然联动。
 - **工作与午饭**：自定义工作日、上下班时间及午饭时间；午饭时吃面，下班可选择地铁、自行车、汽车或火箭离场。
@@ -50,16 +50,16 @@ BloubPet 是一款基于 [Bloub](https://github.com/jeremy-prt/bloub) 二次开�
 
 ### 毛绒效果
 
-右键勾选「毛绒效果」，即可在经典平面与柔软毛绒外观之间切换。8 种形状、12 种配色均可使用，表情、追踪、变形及下班离场保持原有互动。采用 MIT 授权的 [MeowSora PlushBot 纹理](https://github.com/meowsora/bloub)，在原生渲染器中处理，不依赖网页运行时。毛绒边缘经过多重采样与透明羽化处理，浅色桌面也能保持自然轮廓。
+右键勾选「毛绒效果」，即可在经典平面与柔软毛绒外观之间切换。8 种形状、12 种配色均可使用，表情、追踪、变形及下班离场保持原有互动。采用 MIT 授权的 [MeowSora PlushBot 纹理](https://github.com/meowsora/bloub)，在原生渲染器中处理，不依赖网页运行时。静态时直接保留 768px 原始毛绒素材与透明绒毛边缘，切换形状使用连续二维映射；毛绒眼睛拥有柔和接触阴影和暖色材质。原生多重采样兼顾清晰度与低开销。
 
 <div align="center">
-<img src="docs/plush-preview.png" width="780" alt="经典与毛绒效果的八种形状对比">
+<img src="docs/plush-preview-v024.png" width="780" alt="经典与毛绒效果的八种形状对比">
 </div>
 
 <details>
-<summary>查看白底下的毛绒细节优化</summary>
+<summary>查看深色和浅色背景下的边缘细节</summary>
 
-<img src="docs/plush-edge.png" width="780" alt="白色背景下原版与精修版的细节对比">
+<img src="docs/plush-edge-v024.png" width="780" alt="深色与浅色背景的毛绒边缘对照">
 
 </details>
 
@@ -172,7 +172,7 @@ BloubPet 采用 C + Win32 原生窗口，将原始 Bloub 的矢量轮廓按显�
 | 项目 | 说明 |
 | :--- | :--- |
 | 目标平台 | Windows x64 |
-| 渲染 | Win32 分层窗口、矢量抗锯齿、高清星环图集、毛绒多重采样 |
+| 渲染 | Win32 分层窗口、矢量抗锯齿、高清星环图集、毛绒原图多重采样 |
 | 网络 | 仅主动检查更新和下载时访问 GitHub |
 | 配置 | 本地 INI，无需账户 |
 | 许可证 | MIT |

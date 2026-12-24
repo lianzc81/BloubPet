@@ -19,7 +19,7 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## Overview · v0.2.3
+## Overview · v0.2.4
 
 - **Expressive companion:** eight shapes, twelve colors, classic and plush styles, proximity or full-screen eye tracking, and emotions that react to the daily routine and mouse gestures.
 - **Work and lunch:** configurable workdays and hours, a lunch scene, and four ways for Bloub to head home.
@@ -50,16 +50,16 @@ Right-click → **Expression** to choose Auto moods or a fixed expression. The g
 
 ### Plush effect
 
-Toggle **Plush effect** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Supersampling and alpha-aware edge feathering keep the fur natural on light backgrounds.
+Toggle **Plush effect** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Resting poses preserve the original 768px texture silhouette and translucent strands; shape changes use a continuous two-dimensional warp. Plush eyes feature soft contact shadows and a warm finish. Native supersampling keeps the fur crisp.
 
 <div align="center">
-<img src="docs/plush-preview.png" width="780" alt="Eight shapes in classic and plush styles">
+<img src="docs/plush-preview-v024.png" width="780" alt="Eight shapes in classic and plush styles">
 </div>
 
 <details>
 <summary>View refined fur edges on a white background</summary>
 
-<img src="docs/plush-edge.png" width="780" alt="Before and after edge detail on a white background">
+<img src="docs/plush-edge-v024.png" width="780" alt="Before and after edge detail on dark and light backgrounds">
 
 </details>
 

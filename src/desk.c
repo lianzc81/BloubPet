@@ -548,16 +548,33 @@ static void renderEyeAt(U *dst,int w,int h,const float*e,int blink){
  if(fabsf2(det)<0.001f||e[6]<0.001f)return;
  float inv=1.f/det,scalex=w/316.f,scaley=h/316.f,worldx=316.f/w,worldy=316.f/h;
  float hw=e[7],hh=e[8];float hx=fabsf2(a)*hw+fabsf2(c)*hh,hy=fabsf2(b)*hw+fabsf2(d)*hh;
- int l=clamp((int)((m-hx+158)*scalex)-1,0,w-1),r=clamp((int)((m+hx+158)*scalex)+2,0,w-1);
- int t=clamp((int)((n-hy+158)*scaley)-1,0,h-1),bot=clamp((int)((n+hy+158)*scaley)+2,0,h-1);
+ /* A soft contact shadow and warmer material distinguish plush eyes
+    from the flat vector style, without changing their animated geometry. */
+ float pad=plush?5.f:0.f;
+ int l=clamp((int)((m-hx-pad+158)*scalex)-1,0,w-1),r=clamp((int)((m+hx+pad+158)*scalex)+2,0,w-1);
+ int t=clamp((int)((n-hy-pad+158)*scaley)-1,0,h-1),bot=clamp((int)((n+hy+pad+158)*scaley)+2,0,h-1);
  for(int y=t;y<=bot;y++)for(int x=l;x<=r;x++){
-  U base=dst[y*w+x],alpha=base>>24;if(!alpha)continue;int hits=0;
+  U base=dst[y*w+x],alpha=base>>24;if(!alpha)continue;int hits=0;U paint=eyeColor;
+  if(plush){
+   float dx=(x+.5f)*worldx-158-m,dy=(y+.5f)*worldy-158-n;
+   float ux=(d*(dx-.8f)-c*(dy-2.0f))*inv,uy=(-b*(dx-.8f)+a*(dy-2.0f))*inv;
+   float rad=hw<hh?hw:hh,px=fabsf2(ux)-(hw-rad),py=fabsf2(uy)-(hh-rad);if(px<0)px=0;if(py<0)py=0;
+   float ext=rad+3.0f,dist2=px*px+py*py;
+   float shade=(ext*ext-dist2)/(ext*ext-rad*rad);shade=smooth01(shade);
+   U keep=256-(U)clamp((int)(shade*e[6]*58.f),0,58);
+   U rb=base&255,gg=(base>>8)&255,rr=(base>>16)&255;
+   base=(alpha<<24)|(((rr*keep+128)>>8)<<16)|(((gg*keep+128)>>8)<<8)|((rb*keep+128)>>8);
+   dst[y*w+x]=base;
+   float localY=(-b*dx+a*dy)*inv;int light=clamp((int)(-localY*7.f/(hh>1?hh:1)), -7,7);
+   U eye=eyeColor>0xaaaaaa?0xf3eedc:eyeColor;
+   paint=((U)clamp((int)((eye>>16)&255)+light,0,255)<<16)|((U)clamp((int)((eye>>8)&255)+light,0,255)<<8)|(U)clamp((int)(eye&255)+light,0,255);
+  }
   for(int sy=0;sy<3;sy++)for(int sx=0;sx<3;sx++){
    float dx=(x+(sx+.5f)/3.f)*worldx-158-m,dy=(y+(sy+.5f)/3.f)*worldy-158-n;
    hits+=inside((d*dx-c*dy)*inv,(-b*dx+a*dy)*inv,hw,hh);
   }
   if(hits){U q=(U)(hits*256.f*e[6]/9.f);if(q>256)q=256;U br=base&255,bg=(base>>8)&255,rr=(base>>16)&255;
-   br=(br*(256-q)+((eyeColor&255)*alpha/255)*q+128)>>8;bg=(bg*(256-q)+(((eyeColor>>8)&255)*alpha/255)*q+128)>>8;rr=(rr*(256-q)+(((eyeColor>>16)&255)*alpha/255)*q+128)>>8;
+   br=(br*(256-q)+((paint&255)*alpha/255)*q+128)>>8;bg=(bg*(256-q)+(((paint>>8)&255)*alpha/255)*q+128)>>8;rr=(rr*(256-q)+(((paint>>16)&255)*alpha/255)*q+128)>>8;
    dst[y*w+x]=(alpha<<24)|(rr<<16)|(bg<<8)|br;}
  }
 }
@@ -703,8 +720,8 @@ static void showScheduleDialog(int lunch){
 static void showTimeDialog(void){showScheduleDialog(0);}
 static void showLunchDialog(void){showScheduleDialog(1);}
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.2.3"
-#define APP_VERSION_CODE 2003
+#define APP_VERSION "v0.2.4"
+#define APP_VERSION_CODE 2004
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;

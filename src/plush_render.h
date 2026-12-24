@@ -1,17 +1,19 @@
 /* Native plush rendering. MIT textures and tint calibration: see assets/plush/NOTICE.md.
-   Resample the neutral fur on the current vector contour. Two body caches preserve
+   Preserve the photographed silhouette at rest; use smooth radial deformation only during shape changes. Two body caches preserve
    a cheap eye-only update; all texture pixels are premultiplied before composition. */
 #include "plush_assets.h"
 extern const unsigned char plushData[] __attribute__((visibility("hidden")));
 static unsigned char furData[2][PLUSH_W*PLUSH_W*2];
 static int furShape[2]={-1,-1};
+static int furRadiiShape[2]={-1,-1};
 static U furRamp[256];static U furTint=0xffffffff;
-static int furLeft[VECTOR_MAX],furRight[VECTOR_MAX];
-static unsigned char furDistance[VECTOR_MAX*VECTOR_MAX];
-static U furSum[VECTOR_MAX][4];
+#define FUR_RAYS 256
+static unsigned short furRadii[2][FUR_RAYS],targetRadii[FUR_RAYS];
+static U furRaster[VECTOR_MAX*VECTOR_MAX];
 static U furCacheNative[VECTOR_MAX*VECTOR_MAX],furCacheLogical[WID*WID];
 typedef struct {int bi,w,h;U tint;float sx,sy,ox,oy;} FurKey;
-static FurKey furKey[2]={{-1},{-1}};
+static FurKey furKey[2]={{-1},{-1}},furRasterKey={-1};
+static int furKeySame(const FurKey*k,int bi,int w,int h,U tint,float sx,float sy,float ox,float oy){return k->bi==bi&&k->w==w&&k->h==h&&k->tint==tint&&k->sx==sx&&k->sy==sy&&k->ox==ox&&k->oy==oy;}
 static int furLoad(int slot,int sh){
  if(sh<0||sh>=8)return 0;
  if(furShape[slot]==sh)return 1;
@@ -54,53 +56,77 @@ static void furPair(int bi,int *a,int *b,int *k){
   *a=i;*b=j;int t=(bi-transitionStart[i][j])*256/27;*k=t*t/256*(768-2*t)/256;return;
  }
 }
+/* The source WebPs contain a complete photographed silhouette, including
+   wispy, naturally antialiased fibers. Never map each scanline independently:
+   concave cloud lobes cause an abrupt row-to-row discontinuity. */
 static int furSpan(int w,int h,int *l,int *t,int *r,int *b){
  *l=w;*t=h;*r=*b=-1;
- for(int y=0;y<h;y++){
-  int a=w,z=-1;for(int x=0;x<w;x++)if(nativeMask[y*w+x]>=128){if(a==w)a=x;z=x;}
-  furLeft[y]=a;furRight[y]=z;
-  if(z>=a){if(a<*l)*l=a;if(z>*r)*r=z;if(y<*t)*t=y;*b=y;}
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++)if(nativeMask[y*w+x]>=128){
+  if(x<*l)*l=x;if(x>*r)*r=x;if(y<*t)*t=y;if(y>*b)*b=y;
  }
  return *b>*t&&*r>*l;
 }
-typedef struct {int y,x,dx;} FurRow;
-/* Scanline warp aligns both shape textures to the live contour, including
-   the photographed soft alpha fringe. Clamp at narrow tips to avoid stretching. */
-static FurRow furRow(int sh,int l,int t,int r,int b,int y){
- const short *bounds=plushBounds[sh];
- int yy=(bounds[1]<<8)+((y-t)*(bounds[3]-bounds[1])*256)/(b-t);
- int fixed=clamp(yy,bounds[1]<<8,bounds[3]<<8),row=fixed>>8,next=row<bounds[3]?row+1:row;
- int frac=fixed&255;
- int ry=clamp(y,t,b);int dl=furLeft[ry],dr=furRight[ry];
- if(dr<dl){dl=l;dr=r;}
- int sl=(plushEdges[sh][row][0]*(256-frac)+plushEdges[sh][next][0]*frac);
- int sr=(plushEdges[sh][row][1]*(256-frac)+plushEdges[sh][next][1]*frac);
- int scale=(bounds[2]-bounds[0])*256/(r-l);
- int dx=clamp((sr-sl)/(dr-dl+1),scale*60/100,scale*180/100);
- int x=(sl+sr)/2-(dl+dr)*dx/2;
- return (FurRow){yy,x,dx};
+typedef struct{int l,t,r,b;} FurBounds;
+/* Square-direction parameterization avoids trig or a large mesh. The
+   radius is evaluated around a common center in normalized bbox space.
+   Interpolate neighbouring rays to avoid angular seams. */
+static void furDir(int i,int*dx,int*dy){
+ int side=i/64,j=i%64,k=j*8;
+ if(side==0){*dx=-256+k;*dy=-256;}
+ else if(side==1){*dx=256;*dy=-256+k;}
+ else if(side==2){*dx=256-k;*dy=256;}
+ else {*dx=-256;*dy=256-k;}
 }
-/* Chamfer distance to the actual silhouette, not merely the row's outer
-   bounds. This also cleans up stray fibers between the cloud's lobes. */
-static int furMin(int a,int b){return a<b?a:b;}
-static void furDistances(int w,int h){
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){
-  int i=y*w+x,v=nativeMask[i]>=128?0:nativeMask[i]>0?1:250;
-  if(x)v=furMin(v,furDistance[i-1]+3);
-  if(y){v=furMin(v,furDistance[i-w]+3);if(x)v=furMin(v,furDistance[i-w-1]+4);if(x+1<w)v=furMin(v,furDistance[i-w+1]+4);}
-  furDistance[i]=(unsigned char)v;
+static int furRay(int x,int y){
+ int ax=absval(x),ay=absval(y),d=ax>ay?ax:ay;
+ if(!d)return 0;
+ if(ay>=ax&&y<0)return (x+d)*8192/d;
+ if(ax>=ay&&x>=0)return 16384+(y+d)*8192/d;
+ if(ay>=ax&&y>=0)return 32768+(d-x)*8192/d;
+ return (49152+(d-y)*8192/d)&65535;
+}
+static int furProfileAt(const unsigned short*r,int ray){
+ int n=(ray>>8)&255,f=ray&255;return (r[n]*(256-f)+r[(n+1)&255]*f+128)>>8;
+}
+static void furProfile(const unsigned char*data,int w,int h,int channels,int alpha,FurBounds b,unsigned short*out){
+ unsigned short r[FUR_RAYS];int cx=b.l+b.r,cy=b.t+b.b,dx=b.r-b.l,dy=b.b-b.t;
+ for(int i=0;i<FUR_RAYS;i++){
+  int vx,vy;furDir(i,&vx,&vy);int radius;
+  for(radius=256;radius>24;radius-=2){
+   int x=clamp((cx+vx*radius*dx/65536+1)/2,0,w-1);
+   int y=clamp((cy+vy*radius*dy/65536+1)/2,0,h-1);
+   if(data[(y*w+x)*channels+alpha]>=128)break;
+  }
+  r[i]=(unsigned short)radius;
  }
- for(int y=h-1;y>=0;y--)for(int x=w-1;x>=0;x--){
-  int i=y*w+x,v=furDistance[i];
-  if(x+1<w)v=furMin(v,furDistance[i+1]+3);
-  if(y+1<h){v=furMin(v,furDistance[i+w]+3);if(x)v=furMin(v,furDistance[i+w-1]+4);if(x+1<w)v=furMin(v,furDistance[i+w+1]+4);}
-  furDistance[i]=(unsigned char)v;
- }
+ /* A small circular smoothing kernel prevents interpolation of single
+    antialiasing pixels into visible bands during a morph. */
+ for(int i=0;i<FUR_RAYS;i++)out[i]=(unsigned short)((r[(i+254)&255]+2*r[(i+255)&255]+4*r[i]+2*r[(i+1)&255]+r[(i+2)&255]+5)/10);
+}
+static FurBounds furSourceBounds(int sh){const short*q=plushBounds[sh];return (FurBounds){q[0],q[1],q[2],q[3]};}
+static void furPrepareProfile(int slot,int sh){
+ if(furRadiiShape[slot]==sh)return;
+ furProfile(furData[slot],PLUSH_W,PLUSH_W,2,1,furSourceBounds(sh),furRadii[slot]);furRadiiShape[slot]=sh;
+}
+static U furAffine(int slot,FurBounds sb,FurBounds target,int x,int y){
+ int sx=(sb.l<<8)+(x-target.l)*(sb.r-sb.l)*256/(target.r-target.l);
+ int sy=(sb.t<<8)+(y-target.t)*(sb.b-sb.t)*256/(target.b-target.t);
+ return furSample(slot,sx,sy);
+}
+static U furRadial(int slot,FurBounds sb,int nx,int ny,int targetR,int ray,int strength){
+ int sr=furProfileAt(furRadii[slot],ray),ratio=sr*256/(targetR>24?targetR:24);
+ ratio=clamp(ratio,128,512);
+ /* Full affine at either endpoint, smooth radial displacement in between.
+    Mapping is continuous in both axes, including the angle wraparound. */
+ int scale=256+(ratio-256)*strength/256;
+ int x=(sb.l+sb.r)*128+(nx*scale/256)*(sb.r-sb.l)/2;
+ int y=(sb.t+sb.b)*128+(ny*scale/256)*(sb.b-sb.t)/2;
+ return furSample(slot,x,y);
 }
 static int furBody(U *dst,int w,int h,int bi,U tint,float sx,float sy,float ox,float oy){
  int logical=(w==WID&&h==WID),idx=logical?0:1;
  U *cache=logical?furCacheLogical:furCacheNative;FurKey *key=&furKey[idx];
- if(key->bi==bi&&key->w==w&&key->h==h&&key->tint==tint&&key->sx==sx&&key->sy==sy&&key->ox==ox&&key->oy==oy){
+ if(furKeySame(key,bi,w,h,tint,sx,sy,ox,oy)){
   for(int i=0;i<w*h;i++)dst[i]=cache[i];return 1;
  }
  if(w<1||h<1||w>VECTOR_MAX||h>VECTOR_MAX)return 0;
@@ -108,28 +134,41 @@ static int furBody(U *dst,int w,int h,int bi,U tint,float sx,float sy,float ox,f
     premultiplied pixels into a single output pixel; faces stay native-sharp. */
  int ss=clamp(VECTOR_MAX/(w>h?w:h),1,4),rw=w*ss,rh=h*ss;
  if(!nativeMaskReady(bi,rw,rh,sx,sy,ox,oy))return 0;
- int a,b,k,l,t,r,bot;furPair(bi,&a,&b,&k);
- if(!furLoad(0,a)||(k&&a!=b&&!furLoad(1,b))||!furSpan(rw,rh,&l,&t,&r,&bot))return 0;
- furColor(tint);furDistances(rw,rh);
- /* Roughly two logical pixels. Smoothly attenuate strands beyond the core. */
- int fringe=clamp((rw*3+40)/64,4,24),n=ss*ss;
- for(int y=0;y<h;y++){
-  for(int x=0;x<w;x++)for(int i=0;i<4;i++)furSum[x][i]=0;
-  for(int j=0;j<ss;j++){
-   int yy=y*ss+j;FurRow p=furRow(a,l,t,r,bot,yy),q=p;
-   if(k&&a!=b)q=furRow(b,l,t,r,bot,yy);
+ /* Logical and HiDPI body draws often share the same 432px intermediate.
+    Reuse that exact premultiplied raster instead of computing the same warp
+    twice; the extra cache is bounded at about 730 KiB. */
+ if(!furKeySame(&furRasterKey,bi,rw,rh,tint,sx,sy,ox,oy)){
+  int a,b,k,l,t,r,bot;furPair(bi,&a,&b,&k);
+  if(!furLoad(0,a)||(k&&a!=b&&!furLoad(1,b))||!furSpan(rw,rh,&l,&t,&r,&bot))return 0;
+  furColor(tint);
+  FurBounds target={l,t,r,bot},sa=furSourceBounds(a),sb=furSourceBounds(b);
+  int morph=(a!=b&&k>0&&k<256),strength=morph?4*k*(256-k)/256:0;
+  if(morph){furPrepareProfile(0,a);furPrepareProfile(1,b);furProfile(nativeMask,rw,rh,1,0,target,targetRadii);}
+  for(int yy=0;yy<rh;yy++){
+   int ny=(2*yy-t-bot)*256/(bot-t);
    for(int xx=0;xx<rw;xx++){
-    int d=furDistance[yy*rw+xx];if(d>=fringe)continue;
-    U c=furSample(0,p.x+xx*p.dx,p.y);
-    if(k&&a!=b)c=lerpPixel(c,furSample(1,q.x+xx*q.dx,q.y),k);
-    if(d&&c){U z=(U)d*256/fringe;U fade=256-(z*z/256)*(768-2*z)/256;c=lerpPixel(0,c,fade);}
-    int x=xx/ss;for(int i=0;i<4;i++)furSum[x][i]+=(c>>(8*i))&255;
+    U c;
+    if(!morph)c=(k>=256&&a!=b)?furAffine(1,sb,target,xx,yy):furAffine(0,sa,target,xx,yy);
+    else{
+     int nx=(2*xx-l-r)*256/(r-l),ray=furRay(nx,ny),radius=furProfileAt(targetRadii,ray);
+     U ca=furRadial(0,sa,nx,ny,radius,ray,strength),cb=furRadial(1,sb,nx,ny,radius,ray,strength);
+     c=lerpPixel(ca,cb,k);
+    }
+    furRaster[yy*rw+xx]=c;
    }
   }
-  for(int x=0;x<w;x++){
-   U c=0;for(int i=0;i<4;i++)c|=((furSum[x][i]+n/2)/n)<<(8*i);
-   cache[y*w+x]=dst[y*w+x]=c;
+  furRasterKey=(FurKey){bi,rw,rh,tint,sx,sy,ox,oy};
+ }
+ int n=ss*ss;
+ if(ss==1){for(int i=0;i<w*h;i++)cache[i]=dst[i]=furRaster[i];}
+ else for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+  U sum[4]={0};
+  for(int j=0;j<ss;j++)for(int i=0;i<ss;i++){
+   U c=furRaster[(y*ss+j)*rw+x*ss+i];
+   for(int k=0;k<4;k++)sum[k]+=(c>>(8*k))&255;
   }
+  U c=0;for(int k=0;k<4;k++)c|=((sum[k]+n/2)/n)<<(8*k);
+  cache[y*w+x]=dst[y*w+x]=c;
  }
  *key=(FurKey){bi,w,h,tint,sx,sy,ox,oy};return 1;
 }
