@@ -19,7 +19,18 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## What's new in v0.2.0
+## What's new in v0.2.1
+
+- **Custom workdays:** Monday through Friday by default; select days individually under Work countdown → Workdays. Automatic timers and departure are paused on days off.
+- **Daily rhythm:** more focused while working, happy during lunch, gradually sleepy after work. Direct interactions retain priority.
+- **Fullscreen auto-hide:** hides during fullscreen apps on the same monitor and reappears afterwards; toggle it in the context menu.
+- **Stretch reminder:** optional 30 / 45 / 60 / 90-minute reminders with two visible hops, a stretch and a ten-second reminder chip, no popup or sound.
+- **System tray:** click the notification-area icon to hide or restore the pet; right-click for show/hide, About and Exit. Hidden pets use low-frequency state checks.
+- **Adaptive refresh:** the pet refreshes faster during interaction, slows while idle and skips rendering while hidden. Dragging ends within a real monitor's work area.
+
+<img src="docs/routine-preview.png" width="780" alt="Working, lunch and off-duty moods">
+
+### v0.2.0 highlights
 
 - **Lunch countdown:** default 11:30–12:00, with configurable start/end times and an independent toggle.
 - **Persistent lunch scene:** the bowl stays visible during lunch, with periodic bites and ordinary interaction between them. Bloub puts the bowl away when the break ends.
@@ -72,9 +83,17 @@ Open **Lunch countdown** in the context menu. Set a daily start and end time (11
 <img src="docs/lunch.gif" width="550" alt="Classic and plush lunch animations">
 </div>
 
-Lunch and clock-out can be enabled together. Lunch time always takes priority, even outside your work hours, and the lunch animation continues normally. During working hours before lunch, the timer shows the next upcoming event. At other times, only a centered crescent moon appears; no countdown to tomorrow. Preview lunch animation plays a compressed version of the full scene without changing the schedule.
+Lunch and clock-out can be enabled together on selected workdays. Lunch time always takes priority, even outside your work hours, and the lunch animation continues normally. During working hours before lunch, the timer shows the next upcoming event. At other times, only a centered crescent moon appears; no countdown to tomorrow. Preview lunch animation plays a compressed version of the full scene without changing the schedule.
 
 <img src="docs/clock-modes.png" width="780" alt="Waiting for lunch, lunch break, clock-out timer, and off-duty state">
+
+### Stretch reminder
+
+Right-click **Stretch reminder** to enable a 30, 45, 60 or 90-minute interval (60 minutes by default; initially disabled), or preview the gesture. After a period of continuous computer use, Bloub hops twice with motion accents and stretches; an amber raising-arms icon and TAKE A BREAK chip temporarily replace the countdown. It lasts ten seconds or can be dismissed by clicking it, then the usual clock returns. Lunch, off-duty time, fullscreen hiding and five minutes of inactivity reset the interval. No popup, focus stealing, sound, posture detection or input logging.
+
+<div align="center">
+<img src="docs/stretch.gif" width="530" alt="Classic and plush Bloub stretching">
+</div>
 
 ### Time to go!
 
@@ -111,11 +130,15 @@ Selecting a transport exits the app after the animation. Choose **Stay here** to
 | Fast approach | Scared |
 | Right-click | Settings |
 
+Find BloubPet in the Windows notification area (expand the hidden icons if necessary). Left-click to hide/show or right-click for About and Exit. Hide to tray is available in the pet context menu too.
+
 ### Settings
 
-Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, language, eye tracking and countdown from the submenu group. Below the game action are three independent toggles: Plush style, Auto moods and Always on top.
+Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, language, eye tracking and countdown from the submenu group. Below the game action are four independent toggles: Plush style, Auto moods, Always on top and Hide in fullscreen.
 
 New installations default to nearby eye tracking; previously saved choices are preserved. The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
+
+Use **Work countdown → Workdays** to select the days (Monday–Friday by default). Fullscreen auto-hide only applies to the monitor on which the pet sits; leaving fullscreen restores it without stealing focus.
 
 Open **Work countdown** to choose work start and end from 24-hour drop-down lists (default 09:00–18:00), or preview departure. Confirming the interval takes effect immediately. Outside the chosen daily interval (except during lunch) the header shows a crescent moon; opening the app after work never replays departure. The timer uses your local time.
 

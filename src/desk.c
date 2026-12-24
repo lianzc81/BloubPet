@@ -50,7 +50,9 @@ static int best=0,lastScore=0,playing=0,score=0,target=0,color=0,colorPrev=0,las
 static UL colorAt=0,pressAt=0,clickAt=0,gestureAt=0,pendingDouble=0;
 static U clickGap=330;
 static int plush=0;
-static int zh=0,clockOn=0,startmin=540,endmin=1080,clockValue=-1;static UL clockPoll=0;static H timeDialog,timeHour,timeMinute,timeEndHour,timeEndMinute,timeFont;static int timeMode=0;static int gesture=0;static U eyeColor=0xf4f8ff;
+static int zh=0,clockOn=0,startmin=540,endmin=1080,clockValue=-1;
+static int workDays=62,dayPhase=0;static UL dayPhaseAt=0; /* Sunday bit 0; weekdays by default. 0 neutral, 1 work, 2 lunch, 3 rest. */
+static int quietMode=1,quietHidden=0,manualHidden=0,trayRegistered=0,petTimerMs=16;static UL quietPoll=0,quietOverride=0,renderMotionAt=0;static UL clockPoll=0;static H timeDialog,timeHour,timeMinute,timeEndHour,timeEndMinute,timeFont;static int timeMode=0;static int gesture=0;static U eyeColor=0xf4f8ff;
 static const U palette[]={0x111a27,0x8b5e3c,0xe8483f,0xf08a24,0xf0b429,0x3ecf8e,0x2fbfa0,0x3b93f0,0x8b5cf6,0xe152b0,0xa3a3a3,0xf1efe9};
 static const W *colorNames[]={S("Ink"),S("Brown"),S("Red"),S("Orange"),S("Amber"),S("Green"),S("Turquoise"),S("Blue"),S("Violet"),S("Pink"),S("Gray"),S("Cream")};
 static U rng=0x5eed1234;
@@ -72,6 +74,16 @@ static int baselineMood(UL idle,int near,int hover,UL hoverDuration){
  if(near&&idle<3500)return 11; // Curious about nearby motion
  if(idle<2200)return 1; // Focused while user is working
  return 0; // Calm, with no special event
+}
+static void setDayPhase(int phase,UL now){if(dayPhase!=phase){dayPhase=phase;dayPhaseAt=now;candidate=-1;}}
+static UL phaseIdle(UL now,UL idle){UL since=now>=dayPhaseAt?now-dayPhaseAt:0;return dayPhase&&since<idle?since:idle;}
+/* The real schedule provides the baseline; mouse reactions and held gestures win. */
+static int dayMood(int base,UL idle,int interacting){
+ if(interacting||!dayPhase)return base;
+ if(dayPhase==2)return 4; /* happy at lunch */
+ if(dayPhase==3)return idle>=25000?15:0; /* relaxed, then sleepy */
+ if(dayPhase==1)return idle<25000?1:idle>=120000?15:0;
+ return base;
 }
 static int gameMood(int hits,int record){if(record&&hits>=3)return 12;if(hits>=8)return 5;if(hits>=4)return 4;if(hits>0)return 10;return 7;}
 static void setMood(int m,UL hold,UL now){
@@ -103,7 +115,9 @@ static void interact(UL now,UL held){
  else if(k==3)setMood(13,3000,now);
  else if(k==4)setMood(6,2800,now);
 }
-static int gestureDuration(int g){return g==4?420:g==3?440:360;}
+#include "stretch_clock.h"
+static int gestureDuration(int g){return g==STRETCH_GESTURE?STRETCH_DURATION:g==4?420:g==3?440:360;}
+static void beginStretch(UL now){resetClicks();gesture=STRETCH_GESTURE;gestureAt=now;react=-1;lastframe=-1;setMood(4,STRETCH_DURATION+1200,now);showStretchBadge(now);}
 static int absval(int x);
 /* Tracking is always present; the setting selects its range. Smooth fade avoids a snap at the edge. */
 static int gazeTarget(int full,int dx,int dy){
@@ -129,10 +143,10 @@ static void contactMoodTick(UL now,POINT p,RECT r){
  if(contact&&!contactState){UL idle=now-lastMotion;contactAt=now;lastMotion=now;
   if(autoMoods&&!playing){if(idle>90000)eventMood(2,1500,now);else if(mag*1000LL/(long long)(span<8?8:span)>1700)eventMood(2,1400,now);else eventMood(11,1500,now);}}
  else if(!contact&&contactState){lastMotion=now;contactAt=0;}
- if(contact&&mag>=2)lastMotion=now;contactState=contact;lastCursor=p;sampleAt=now;
+ if((contact||dayPhase==1)&&mag>=2)lastMotion=now;contactState=contact;lastCursor=p;sampleAt=now;
  if(!autoMoods||playing||now<moodHold)return;
  UL idle=now-lastMotion,hover=contact&&contactAt?now-contactAt:0;
- int wanted=contact?(hover>=4500?13:hover>=1500?4:11):(idle>=90000?15:idle>=30000?14:0);
+ int wanted=dayMood(contact?(hover>=4500?13:hover>=1500?4:11):(idle>=90000?15:idle>=30000?14:0),phaseIdle(now,idle),contact);
  if(wanted!=candidate){candidate=wanted;candidateAt=now;return;}
  if(wanted!=mood&&now-candidateAt>=700&&now-moodAt>=1200)setMood(wanted,0,now);
 }
@@ -164,7 +178,7 @@ static void moodTick(UL now,POINT p,RECT r){
  lastCursor=p;sampleAt=now;oldDist=dist;
  if(!autoMoods||playing||now<moodHold)return;
  UL idle=now-lastMotion,hover=hoverState&&hoverAt?now-hoverAt:0;
- int wanted=baselineMood(idle,nearState,hoverState,hover);
+ int wanted=dayMood(baselineMood(idle,nearState,hoverState,hover),phaseIdle(now,idle),nearState);
  // A baseline needs to be stable for a short period, avoiding twitchy expression changes.
  if(wanted!=candidate){candidate=wanted;candidateAt=now;return;}
  if(wanted!=mood&&now-candidateAt>=700&&now-moodAt>=1200)setMood(wanted,0,now);
@@ -276,6 +290,7 @@ static int clockDay(int y,int m,int d){
  int yr=y-1;return yr*365+yr/4-yr/100+yr/400+before[m-1]+d+(m>2&&y%4==0&&(y%100!=0||y%400==0));
 }
 static int validWork(int start,int end){return start>=0&&end<1440&&start<end;}
+static int isWorkDay(int dow){return dow>=0&&dow<7&&((workDays>>dow)&1);}
 static int workInside(int sec){return sec>=startmin*60&&sec<endmin*60;}
 static int departDay=-1,departSecond=-1,departPending=0,departFiredDay=-1;
 static int departCross(int day,int sec,int target){
@@ -288,9 +303,17 @@ static int departCross(int day,int sec,int target){
 static void resetDepartureClock(void){departDay=-1;departSecond=-1;departPending=0;departFiredDay=-1;}
 #include "lunch_clock.h"
 static void pollClock(UL now){
- if(!clockOn&&!lunchOn){updateLunchPresence(now,-1);if(clockValue>=0){clockValue=-1;clockKind=0;lastframe=-1;}return;}
+ if(!clockOn&&!lunchOn){setDayPhase(0,now);updateLunchPresence(now,-1);if(clockValue>=0){clockValue=-1;clockKind=0;lastframe=-1;}return;}
  if(clockPoll==now/1000&&clockValue>=0)return;
  clockPoll=now/1000;ST t;p_GetLocalTime(&t);int day=clockDay(t.year,t.month,t.day),sec=t.h*3600+t.m*60+t.s;
+ if(!isWorkDay(t.dow)){
+  setDayPhase(3,now);departPending=0;lunchPending=0;
+  departDay=day;departSecond=sec;lunchDay=day;lunchSecond=sec;
+  updateLunchPresence(now,-1);lunchEnding=0;
+  if(clockKind!=3||clockValue!=0){clockKind=3;clockValue=0;lastframe=-1;}return;
+ }
+ setDayPhase(lunchOn&&lunchInside(sec)?2:workInside(sec)?1:3,now);
+ if(departDay>=0&&departDay!=day)departPending=0;
  int work=clockOn&&workInside(sec)?endmin*60-sec:-1;
  if(clockOn&&departCross(day,sec,endmin*60)){departPending=1;work=0;}
  if(lunchOn){if(lunchCross(day,sec))lunchPending=1;if(!lunchInside(sec))lunchPending=0;}
@@ -298,12 +321,13 @@ static void pollClock(UL now){
  int kind=0,n=chooseClock(sec,work,&kind);
  if(n!=clockValue||kind!=clockKind){clockValue=n;clockKind=kind;lastframe=-1;}
 }
-static void refreshCountdown(void){resetDepartureClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
+static void refreshCountdown(void){resetStretch();resetDepartureClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
 static int applyWorkTime(int sh,int sm,int eh,int em){
  int a=selectedTime(sh,sm),b=selectedTime(eh,em);if(!validWork(a,b))return 0;
  startmin=a;endmin=b;clockOn=1;put(S("startmin"),a);put(S("endmin"),b);put(S("clockOn"),1);refreshCountdown();return 1;
 }
-static void refreshLunch(void){resetLunchClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
+static void refreshWorkDays(void){resetStretch();resetDepartureClock();resetLunchClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
+static void refreshLunch(void){resetStretch();resetLunchClock();clockValue=-1;pollClock(p_GetTickCount64());lastframe=-1;}
 static int applyLunchTime(int sh,int sm,int eh,int em){
  int a=selectedTime(sh,sm),b=selectedTime(eh,em);if(!validLunch(a,b))return 0;
  lunchStart=a;lunchEnd=b;lunchOn=1;put(S("lunchStart"),a);put(S("lunchEnd"),b);put(S("lunchOn"),1);refreshLunch();return 1;
@@ -359,8 +383,14 @@ static void drawRestClock(void){
   if(hits)clockpix(x,y,fg,255*hits/16);
  }
 }
+/* Quiet, localized reminder chip in place of the countdown. Font-free
+   monoline glyphs keep the native executable lightweight and DPI crisp. */
+#include "stretch_badge.h"
+static int headerKind(void){return stretchBadgeActive?4:clockKind;}
+static int headerValue(void){return stretchBadgeActive?stretchBadgePhase:clockValue;}
 static void drawclock(void){
  if(!clockVisible())return;
+ if(stretchBadgeActive){drawStretchBadge();return;}
  if(clockKind==3){drawRestClock();return;}
  float hw=61;
  U edge=clockKind==1?0xd4a168:clockKind==2?0x78caba:0x9fc3ed;
@@ -396,9 +426,9 @@ static void drawclock(void){
 static U cachedClock[WID*TOPPAD];static int cachedClockValue=-2,cachedClockKind=-1,cachedClockLang=-1;
 static void presentClock(void){
  if(!clockVisible()){for(int i=0;i<WID*TOPPAD;i++)canvas[i]=0;return;}
- if(cachedClockValue!=clockValue||cachedClockKind!=clockKind||cachedClockLang!=zh){
+ if(cachedClockValue!=headerValue()||cachedClockKind!=headerKind()||cachedClockLang!=zh){
   U *saved=canvas;canvas=cachedClock;for(int i=0;i<WID*TOPPAD;i++)canvas[i]=0;
-  drawclock();canvas=saved;cachedClockValue=clockValue;cachedClockKind=clockKind;cachedClockLang=zh;
+  drawclock();canvas=saved;cachedClockValue=headerValue();cachedClockKind=headerKind();cachedClockLang=zh;
  }
  for(int i=0;i<WID*TOPPAD;i++)canvas[i]=cachedClock[i];
 }
@@ -408,11 +438,11 @@ static void renderNativeClock(U*target,int w,int h,int pct){
  int ch=scaledFor(TOPPAD,pct);if(ch>h)ch=h;
  if(!clockVisible())return;
  if(w==WID&&ch==TOPPAD)return;
- if(highClockW!=w||highClockH!=ch||highClockValue!=clockValue||highClockKind!=clockKind||highClockLang!=zh){
+ if(highClockW!=w||highClockH!=ch||highClockValue!=headerValue()||highClockKind!=headerKind()||highClockLang!=zh){
   U *save=canvas;canvas=highClock;clockRW=w;clockRH=ch;clockK=(float)w/WID;
   for(int i=0;i<w*ch;i++)highClock[i]=0;
   drawclock();canvas=save;clockRW=WID;clockRH=TOPPAD;clockK=1.f;
-  highClockW=w;highClockH=ch;highClockValue=clockValue;highClockKind=clockKind;highClockLang=zh;
+  highClockW=w;highClockH=ch;highClockValue=headerValue();highClockKind=headerKind();highClockLang=zh;
  }
  for(int i=0;i<w*ch;i++)target[i]=highClock[i];
 }
@@ -458,7 +488,30 @@ static void gesturePose(int kind,int ms,float *sx,float *sy,float *ox,float *oy)
   float t=ms<85?smooth01(ms/85.f):ms<185?1-smooth01((ms-85)/100.f):0;
   float rebound=ms<185?0:ms<260?smooth01((ms-185)/75.f):1-smooth01((ms-260)/100.f);
   *sx=1+(kind==3?.06f:.11f)*t-.04f*rebound;*sy=1-.12f*t+.06f*rebound;*oy=3*t-2*rebound;
+ }else if(kind==STRETCH_GESTURE){
+  if(ms<STRETCH_BOUNCE_MS){
+   int hop=ms/480,t=ms%480;
+   float crouch=smooth01(t/65.f)*(1-smooth01((t-65)/45.f));
+   float jump=(t<75||t>380)?0:4.f*((t-75)/305.f)*(1-(t-75)/305.f);
+   float land=smooth01((t-375)/45.f)*(1-smooth01((t-420)/60.f));
+   *sx=1+.07f*crouch-.045f*jump+.06f*land;*sy=1-.09f*crouch+.07f*jump-.075f*land;
+   *oy=3.f*crouch-(hop==0?15.f:18.f)*jump+3.f*land;return;
+  }
+  ms-=STRETCH_BOUNCE_MS;
+  /* Slow inhale, full-body vertical stretch, two side releases, gentle settle. */
+  float prep=smooth01(ms/280.f)*(1-smooth01((ms-280)/260.f));
+  float tall=smooth01((ms-320)/540.f)*(1-smooth01((ms-1550)/740.f));
+  float left=smooth01((ms-900)/340.f)*(1-smooth01((ms-1240)/360.f));
+  float right=smooth01((ms-1570)/340.f)*(1-smooth01((ms-1910)/360.f));
+  float settle=smooth01((ms-2220)/230.f)*(1-smooth01((ms-2450)/380.f));
+  *sx=1+.07f*prep-.105f*tall+.055f*settle;*sy=1-.09f*prep+.235f*tall-.06f*settle;
+  *ox=-5.f*left+5.f*right;*oy=3.f*prep-8.f*tall+2.f*settle;
  }else if(kind==4){int phase=ms/70;float q=smooth01((ms%70)/70.f);float a=phase==0?0:(phase%2?3.f:-3.f)*(1-phase/6.f),b=phase>=5?0:(phase%2?-3.f:3.f)*(1-(phase+1)/6.f);*ox=mix(a,b,q);*sy=.97f+.03f*smooth01(ms/420.f);}
+}
+static int stretchBlink(int ms){
+ if(ms<STRETCH_BOUNCE_MS)return 1000;ms-=STRETCH_BOUNCE_MS;
+ float closed=smooth01((ms-280)/320.f)*(1-smooth01((ms-1550)/460.f));
+ return 1000-(int)(closed*820);
 }
 static U spriteSample(float x,float y){
  int ix=(int)x,iy=(int)y;if(x<0||y<0||x>=WID-1||y>=WID-1)return 0;
@@ -543,6 +596,19 @@ static int renderIdleNative(U *dst,int w,int h,int bi,U tint,const float eyes[2]
  return renderPoseNative(dst,w,h,bi,tint,eyes,blink,sx,sy,ox,oy);
 }
 #include "lunch_render.h"
+/* Short motion accents only while hopping, outside the body silhouette. */
+static void drawStretchRays(U *dst,int w,int h,int ms){
+ if(ms<75||ms>=STRETCH_BOUNCE_MS)return;
+ int t=ms%480;if(t<75||t>=380)return;
+ float f=(t-75)/305.f,pulse=4*f*(1-f);int a=(int)(220*pulse);
+ MealCanvas c={dst,w,h,w/144.f,h/144.f};U gold=0xc6964e;
+ for(int side=-1;side<=1;side+=2){
+  float x=72+side*56,y=59-12*f;
+  mealStroke(c,x,y,x+side*8,y-6,1.12f,gold,a);
+  mealStroke(c,x+side*2,y+10,x+side*10,y+8,1.f,gold,a);
+  mealStroke(c,x,y+19,x+side*7,y+22,.9f,gold,a*3/4);
+ }
+}
 static void showidle(int x,int y,int blink){
  UL now=p_GetTickCount64();int mstep=clamp((int)(now-moodAt),0,450),sstep=morphing?clamp((int)((now-shapeAt)*60/1000),0,27):27;
  int bi=morphing?(int)transitionStart[shapeFrom][shape]+sstep:(int)shapeStart[shape];U tint=currenttint(now);
@@ -555,18 +621,38 @@ static void showidle(int x,int y,int blink){
  if(plush||(lunchActive&&!playing)){renderIdleNative(pixels,WID,WID,bi,tint,e,blink,gesture,ms);}
  else if(gesture)applyGesture(gesture,ms);
  if(lunchActive&&!playing)drawLunchRest(pixels,WID,WID,now);
+ if(gesture==STRETCH_GESTURE)drawStretchRays(pixels,WID,WID,ms);
  overlay();if(mainSurface&&renderIdleNative(nativeBody(),mainW,bodyNativeH(),bi,tint,e,blink,gesture,ms)){
  if(lunchActive&&!playing)drawLunchRest(nativeBody(),mainW,bodyNativeH(),now);
+ if(gesture==STRETCH_GESTURE)drawStretchRays(nativeBody(),mainW,bodyNativeH(),ms);
  composeNativeOverlay(nativeBody(),mainW,bodyNativeH(),now);
  if(presentNative()){mealRestBucket=mealBucket;lastframe=-2;oldx=x;oldy=y;oldblink=blink;oldBody=bi;oldMood=mc;oldMix=attention;lastTint=(int)tint;}
  }
 }
+static int quietTick(UL now);
+static void trayPulse(UL now);
+static void trayHidePet(void);
+static void pollStretch(UL now);
+static int tickInterval(UL now,int busy,int near,int phase){
+ if(manualHidden||quietHidden)return 250;
+ if(busy||near||now-renderMotionAt<1000||phase<200||phase>3600)return 16;
+ return 50;
+}
+static void setPetTimer(int ms){if(ms!=petTimerMs&&p_SetTimer(win,1,(U)ms,0))petTimerMs=ms;}
 static void tick(void){
- UL now=p_GetTickCount64(),dt=now-started;if(departAnim){animateDeparture(now);return;}pollClock(now);maybeDeparture();maybeLunch(now);if(lunchAnimating){animateLunch(now);return;}flushDouble(now);
+ UL now=p_GetTickCount64(),dt=now-started;if(departAnim){animateDeparture(now);return;}pollClock(now);trayPulse(now);updateStretchBadge(now);
+ if(manualHidden||quietTick(now)){departPending=0;lunchPending=0;lunchEnding=0;resetStretch();dismissStretchBadge();if(gesture==STRETCH_GESTURE)gesture=0;setPetTimer(250);return;}
+ pollStretch(now);
+ int interval=tickInterval(now,grabbed||playing||gesture||react>=0||morphing||pendingDouble||lunchAnimating||now-moodAt<500,nearState||contactState,(int)(dt%3750));
+ int a0,b0,a1,b1;ambientGaze(dt,&a0,&b0);ambientGaze(dt+50,&a1,&b1);
+ if(interval==50&&(a0!=a1||b0!=b1))interval=33;setPetTimer(interval);
+ if(departPending)dismissStretchBadge();maybeDeparture();maybeLunch(now);if(lunchAnimating){setPetTimer(16);animateLunch(now);return;}flushDouble(now);
  if(gesture&&now-gestureAt>=(UL)gestureDuration(gesture)){gesture=0;lastframe=-1;}if(playing&&now-gameStart>=15000)finishgame();if(resultUntil&&now>=resultUntil){resultUntil=0;lastframe=-1;}
  POINT p;RECT r;
  if(morphing&&now-shapeAt>=450){morphing=0;shapeFrom=shape;if(shapeQueued>=0){int q=shapeQueued;shapeQueued=-1;chooseShape(q);}}
- if(p_GetCursorPos(&p)&&p_GetWindowRect(win,&r)){p.x=petUnits(p.x);p.y=petUnits(p.y);r.left=petUnits(r.left);r.top=petUnits(r.top)+TOPPAD;moodTick(now,p,r);
+ if(p_GetCursorPos(&p)&&p_GetWindowRect(win,&r)){p.x=petUnits(p.x);p.y=petUnits(p.y);r.left=petUnits(r.left);r.top=petUnits(r.top)+TOPPAD;
+  if((tracking||gazeTarget(0,p.x-(r.left+WID/2),p.y-(r.top+WID/2)))&&(lastCursor.x!=p.x||lastCursor.y!=p.y)){renderMotionAt=now;setPetTimer(16);}
+  moodTick(now,p,r);
   int dx=p.x-(r.left+WID/2),dy=p.y-(r.top+WID/2);
   attention=step(attention,gazeTarget(tracking,dx,dy));
   int denom=absval(dx)>absval(dy)?absval(dx):absval(dy);if(denom<110)denom=110;
@@ -574,6 +660,7 @@ static void tick(void){
  }else{attention=step(attention,0);gx=step(gx,384);gy=step(gy,-336);}
  if(react>=0){UL i=(now-reactStart)*60/1000;if(i<reactions[react].count){showframe(reactions[react].start+(int)i);return;}react=-1;lastframe=-1;}
  U t=(U)(dt%3750);int blink=t<80?1000-(int)(t*1000/80):t<180?(int)((t-80)*1000/100):1000;if(grabbed&&!moved&&!playing&&now-pressAt>300){int held=clamp(1000-(int)((now-pressAt-300)*850/300),150,1000);if(blink>held)blink=held;}
+ if(gesture==STRETCH_GESTURE){int b=stretchBlink((int)(now-gestureAt));if(blink>b)blink=b;}
  int ax,ay;ambientGaze(dt,&ax,&ay);
  showidle(displayGaze(ax,gx,attention),displayGaze(ay,gy,attention),blink);
 }
@@ -632,8 +719,8 @@ static void showScheduleDialog(int lunch){
 static void showTimeDialog(void){showScheduleDialog(0);}
 static void showLunchDialog(void){showScheduleDialog(1);}
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.2.0"
-#define APP_VERSION_CODE 2000
+#define APP_VERSION "v0.2.1"
+#define APP_VERSION_CODE 2001
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
@@ -881,7 +968,7 @@ static void about(H h){
  "Right-click settings\n"
  "Size / Shape / Color / Plush style / Language\n"
  "Full screen or nearby tracking / Auto moods\n"
- "Lunch countdown / Work countdown / Departure preview / Catch the Glow / Always on top / Exit");
+ "Lunch countdown / Work countdown / Stretch reminder / Departure preview / Catch the Glow / Always on top / Hide to tray / Exit");
  const W *cn=S("桌宠Bloub " APP_VERSION "\n"
  "作者：lianzc81/dot\n"
  "<a href=\"https://github.com/lianzc81/BloubPet\">github.com/lianzc81/BloubPet</a>\n"
@@ -891,7 +978,7 @@ static void about(H h){
  "右键功能\n"
  "大小 / 形状 / 颜色 / 毛绒模式 / 语言\n"
  "全屏或近距离追踪 / 自动情绪\n"
- "午饭倒计时 / 下班倒计时 / 离场预览 / 捕捉光点 / 始终置顶 / 退出");
+ "午饭倒计时 / 下班倒计时 / 久坐提醒 / 离场预览 / 捕捉光点 / 始终置顶 / 隐藏到托盘 / 退出");
  H library=p_LoadLibraryW(S("comctl32.dll"));
  if(library){
   typedef int(*TaskDialogFn)(const TDC*,int*,int*,B*);
@@ -917,9 +1004,64 @@ static void maybeLunch(UL now){
  int action=mealAction(now,0);
  if(action){lunchPending=0;lunchEnding=0;startMeal(now,action);}
 }
+/* Fullscreen suppression is monitor-local and never hides our own UI. */
+I(H,GetForegroundWindow,(void));I(U,GetWindowThreadProcessId,(H,U*));I(U,GetCurrentProcessId,(void));
+I(int,GetClassNameW,(H,W*,int));I(B,IsIconic,(H));I(int,GetWindowLongW,(H,int));
+static int sameText(const W*a,const W*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
+static int fullscreenRect(RECT r,RECT m,int style){
+ if((style&0x00c00000)==0x00c00000&&(style&0x01000000))return 0; /* ordinary maximized framed window */
+ return r.left<=m.left+2&&r.top<=m.top+2&&r.right>=m.right-2&&r.bottom>=m.bottom-2;
+}
+static int foregroundFullscreen(void){
+ H h=p_GetForegroundWindow();if(!h||h==win||p_IsIconic(h))return 0;
+ U owner=0;p_GetWindowThreadProcessId(h,&owner);if(!owner||owner==p_GetCurrentProcessId())return 0;
+ W cls[80]={0};p_GetClassNameW(h,cls,80);
+ if(sameText(cls,S("Progman"))||sameText(cls,S("WorkerW"))||sameText(cls,S("Shell_TrayWnd"))||sameText(cls,S("Shell_SecondaryTrayWnd")))return 0;
+ H screen=p_MonitorFromWindow(h,2);if(!screen||screen!=p_MonitorFromWindow(win,2))return 0;
+ MONINFO info={0};info.size=sizeof(info);RECT r;
+ return p_GetMonitorInfoW(screen,&info)&&p_GetWindowRect(h,&r)&&fullscreenRect(r,info.monitor,p_GetWindowLongW(h,-16));
+}
+static void quietShow(void){
+ if(!quietHidden||manualHidden)return;quietHidden=0;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastframe=-1;
+ p_ShowWindow(win,4);setPetTimer(16);
+}
+static int quietTick(UL now){
+ if(manualHidden)return 1;
+ if(!quietMode||now<quietOverride){quietShow();return 0;}
+ if(now-quietPoll<400)return quietHidden;
+ quietPoll=now;
+ if(departDialog||departAnim||menuBusy||timeDialog||aboutWindow||updateBusy||grabbed||playing){quietShow();return 0;}
+ int hide=foregroundFullscreen();
+ if(hide&&!quietHidden){
+  if(lunchAnimating)stopLunch();quietHidden=1;p_ShowWindow(win,0);
+ }else if(!hide)quietShow();
+ return quietHidden;
+}
+typedef struct{U size,time;} LASTINPUT;
+I(B,GetLastInputInfo,(LASTINPUT*));
+static int stretchWorkTime(ST t){
+ int sec=t.h*3600+t.m*60+t.s;
+ return isWorkDay(t.dow)&&workInside(sec)&&(!lunchOn||!lunchInside(sec));
+}
+static U idleAge(UL now,U last){return (U)now-last;}
+static int stretchBusy(void){
+ return departPending||departDialog||departAnim||menuBusy||grabbed||playing||timeDialog||aboutWindow||updateBusy||gesture||react>=0||pendingDouble||morphing||lunchAnimating||lunchActive;
+}
+static void pollStretch(UL now){
+ if(!stretchOn){if(stretchLast||stretchPending)resetStretch();return;}
+ if(stretchPoll&&now-stretchPoll<1000)return;
+ ST t;p_GetLocalTime(&t);LASTINPUT input={sizeof(input),0};
+ int eligible=stretchWorkTime(t)&&!quietHidden&&p_GetLastInputInfo(&input);
+ U idle=eligible?idleAge(now,input.time):STRETCH_BREAK_MS;
+ advanceStretch(now,idle,eligible);stretchPoll=now;
+ if(takeStretch(idle,stretchBusy())){beginStretch(now);setPetTimer(16);}
+}
+static void applyStretchSetting(int minutes,int enabled){
+ stretchMinutes=validStretchMinutes(minutes);stretchOn=enabled!=0;put(S("stretchMinutes"),stretchMinutes);put(S("stretchOn"),stretchOn);resetStretch();if(!stretchOn){dismissStretchBadge();if(gesture==STRETCH_GESTURE){gesture=0;lastframe=-1;}}
+}
 /* Keep list-style settings together, then actions, then independent toggles. */
 static H buildContextMenu(void){
- H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu(),zs=p_CreatePopupMenu(),lunchMenu=p_CreatePopupMenu();
+ H m=p_CreatePopupMenu(),cs=p_CreatePopupMenu(),ss=p_CreatePopupMenu(),ls=p_CreatePopupMenu(),ts=p_CreatePopupMenu(),gs=p_CreatePopupMenu(),zs=p_CreatePopupMenu(),lunchMenu=p_CreatePopupMenu(),daysMenu=p_CreatePopupMenu(),stretchMenu=p_CreatePopupMenu();
  W rec[64]={0},personality[64]={0},end[80]={0},time[6];W lunchLabel[80]={0};
  append(rec,tr(S("Last "),S("上次 ")));number(rec,lastScore);append(rec,tr(S("  |  Best "),S("  |  最高 ")));number(rec,best);
  append(personality,zh?zhMoods[mood]:moodNames[mood]);append(personality,S("  |  "));append(personality,zh?zhShapes[shape]:shapeNames[shape]);
@@ -932,6 +1074,10 @@ static H buildContextMenu(void){
  p_AppendMenuW(gs,tracking?8:0,1,tr(S("Full screen"),S("全屏追踪")));
  p_AppendMenuW(gs,tracking?0:8,12,tr(S("Nearby only"),S("近距离追踪")));
  append(end,tr(S("Work hours: "),S("设置工作时间：")));timeText(time,startmin);append(end,time);append(end,S(" - "));timeText(time,endmin);append(end,time);p_AppendMenuW(ts,0,11,end);
+ p_AppendMenuW(ts,0x10,(UL)daysMenu,tr(S("Workdays"),S("工作日")));
+ const W *enDays[]={S("Sunday"),S("Monday"),S("Tuesday"),S("Wednesday"),S("Thursday"),S("Friday"),S("Saturday")};
+ const W *cnDays[]={S("星期日"),S("星期一"),S("星期二"),S("星期三"),S("星期四"),S("星期五"),S("星期六")};
+ for(int i=0;i<7;i++){int dow=(i+1)%7;p_AppendMenuW(daysMenu,isWorkDay(dow)?8:0,600+dow,zh?cnDays[dow]:enDays[dow]);}
  p_AppendMenuW(ts,0,14,tr(S("Preview departure"),S("预览离场动画")));
  p_AppendMenuW(ts,0x800,0,0);p_AppendMenuW(ts,clockOn?8:0,10,tr(S("Show countdown"),S("显示倒计时")));
  append(lunchLabel,tr(S("Lunch time: "),S("设置午饭时间：")));timeText(time,lunchStart);append(lunchLabel,time);append(lunchLabel,S(" - "));timeText(time,lunchEnd);append(lunchLabel,time);
@@ -945,6 +1091,10 @@ static H buildContextMenu(void){
  p_AppendMenuW(m,0x10,(UL)gs,tr(S("Eye tracking"),S("视线追踪")));
  p_AppendMenuW(m,0x10,(UL)lunchMenu,tr(S("Lunch countdown"),S("午饭倒计时")));
  p_AppendMenuW(m,0x10,(UL)ts,tr(S("Work countdown"),S("下班倒计时")));
+ for(int i=0;i<4;i++){W name[32]={0};number(name,stretchChoices[i]);append(name,tr(S(" minutes"),S(" 分钟")));p_AppendMenuW(stretchMenu,stretchMinutes==stretchChoices[i]?8:0,700+i,name);}
+ p_AppendMenuW(stretchMenu,0,741,tr(S("Preview stretch"),S("预览伸懒腰")));
+ p_AppendMenuW(stretchMenu,0x800,0,0);p_AppendMenuW(stretchMenu,stretchOn?8:0,740,tr(S("Enable reminder"),S("开启久坐提醒")));
+ p_AppendMenuW(m,0x10,(UL)stretchMenu,tr(S("Stretch reminder"),S("久坐提醒")));
  /* Action and score. */
  p_AppendMenuW(m,0x800,0,0);
  p_AppendMenuW(m,0,6,playing?tr(S("End game now"),S("结束游戏")):tr(S("Play: Catch the Glow (15s)"),S("小游戏：捕捉光点（15秒）")));p_AppendMenuW(m,1,0,rec);
@@ -953,12 +1103,19 @@ static H buildContextMenu(void){
  p_AppendMenuW(m,plush?8:0,15,tr(S("Plush style"),S("毛绒模式")));
  p_AppendMenuW(m,autoMoods?8:0,7,tr(S("Auto moods"),S("自动情绪")));
  p_AppendMenuW(m,top?8:0,2,tr(S("Always on top"),S("始终置顶")));
- p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(m,0,13,tr(S("About"),S("关于")));p_AppendMenuW(m,0,4,tr(S("Exit"),S("退出")));
+ p_AppendMenuW(m,quietMode?8:0,19,tr(S("Hide in fullscreen"),S("全屏时自动隐藏")));
+ p_AppendMenuW(m,0x800,0,0);p_AppendMenuW(m,trayRegistered?0:1,20,tr(S("Hide to tray"),S("隐藏到托盘")));p_AppendMenuW(m,0,13,tr(S("About"),S("关于")));p_AppendMenuW(m,0,4,tr(S("Exit"),S("退出")));
  return m;
 }
 static void menu(H h){
  resetClicks();H m=buildContextMenu();POINT p;p_GetCursorPos(&p);p_SetForegroundWindow(h);
  menuBusy=1;U cmd=p_TrackPopupMenu(m,0x102,p.x,p.y,0,h,0);menuBusy=0;p_DestroyMenu(m);if(cmd>=501&&cmd<=504){mainScaleAt(h,petDpi,75+(cmd-501)*25,0);put(S("petSize"),petSize);persist();return;}if(cmd>=100&&cmd<112){chooseColor(cmd-100);return;}if(cmd>=200&&cmd<208){react=-1;chooseShape(cmd-200);return;}
+ if(cmd>=700&&cmd<704){applyStretchSetting(stretchChoices[cmd-700],1);return;}
+ if(cmd==740){applyStretchSetting(stretchMinutes,!stretchOn);return;}
+ if(cmd==741){if(!departDialog&&!departAnim&&!playing&&!timeDialog&&!aboutWindow&&!updateBusy&&!lunchAnimating){beginStretch(p_GetTickCount64());setPetTimer(16);}return;}
+ if(cmd>=600&&cmd<607){workDays^=1<<(cmd-600);put(S("workDays"),workDays);refreshWorkDays();return;}
+ if(cmd==20){trayHidePet();return;}
+ if(cmd==19){quietMode=!quietMode;put(S("quietMode"),quietMode);quietPoll=0;if(!quietMode)quietShow();return;}
  if(cmd==16){showLunchDialog();return;}if(cmd==17){if(!departDialog&&!departAnim&&!playing&&!timeDialog&&!aboutWindow&&!updateBusy)beginLunch(p_GetTickCount64());return;}if(cmd==18){lunchOn=!lunchOn;put(S("lunchOn"),lunchOn);refreshLunch();return;}
  if(cmd==15){plush=!plush;put(S("plush"),plush);lastframe=-1;return;}if(cmd==8||cmd==9){zh=cmd==9;put(S("zh"),zh);lastframe=-1;return;}if(cmd==10){clockOn=!clockOn;put(S("clockOn"),clockOn);refreshCountdown();return;}if(cmd==11){showTimeDialog();return;}if(cmd==14){if(!playing&&!updateBusy)showDepartureDialog(1);return;}if(cmd==13){about(h);return;}
  if(cmd==1||cmd==12){tracking=cmd==1;lastCursor.x=-99999;nearState=hoverState=contactState=0;lastMotion=p_GetTickCount64();candidate=-1;persist();}if(cmd==2){top=!top;p_SetWindowPos(h,(H)(L)(top?-1:-2),0,0,0,0,0x13);persist();}if(cmd==4)p_DestroyWindow(h);if(cmd==6){if(playing)finishgame();else startgame();}if(cmd==7){autoMoods=!autoMoods;put(S("autoMoods"),autoMoods);if(!autoMoods)setMood(0,0,p_GetTickCount64());else nextMood=0;}
@@ -967,6 +1124,9 @@ static void menu(H h){
 static void revealPet(void){
  if(departAnim){departPreview=1;finishDeparture();}
  if(departDialog)closeDepartureDialog();
+ manualHidden=0;quietOverride=p_GetTickCount64()+5000;quietShow();
+ lastCursor.x=-99999;nearState=hoverState=contactState=0;
+ setPetTimer(16);
  RECT r,m=monitorRect(1);
  if(p_GetWindowRect(win,&r)){
   int x=clamp(r.left,m.left,m.right-mainW),y=clamp(r.top,m.top,m.bottom-mainH);
@@ -974,8 +1134,11 @@ static void revealPet(void){
  }
  lastframe=-1;p_ShowWindow(win,4);p_SetForegroundWindow(win);
 }
+#include "tray.h"
 static L wnd(H h,U m,UL w,L l){
+ if(taskbarCreated&&m==taskbarCreated){trayExplorerRestart();return 0;}
  switch(m){
+ case TRAY_CALLBACK:trayEvent(w,l);return 0;
  case RESTORE_PET:revealPet();return 0;
  case UPDATE_RESULT:finishUpdate((int)l);return 0;
  case DOWNLOAD_RESULT:finishDownload((int)l);return 0;
@@ -984,11 +1147,11 @@ static L wnd(H h,U m,UL w,L l){
  case 0x0113:if(!departAnim)tick();return 0;
  case 0x0201:if(lunchAnimating)stopLunch();grabbed=1;moved=0;pressAt=p_GetTickCount64();p_GetCursorPos(&grab);p_GetWindowRect(h,&base);p_SetCapture(h);return 0;
  case 0x0200:if(grabbed&&!playing){POINT pt;p_GetCursorPos(&pt);int dx=pt.x-grab.x,dy=pt.y-grab.y;if(absval(dx)>petPixels(3)||absval(dy)>petPixels(3)){if(!moved)resetClicks();moved=1;}if(moved)p_SetWindowPos(h,0,base.left+dx,base.top+dy,0,0,0x15);}return 0;
- case 0x0202:if(grabbed){grabbed=0;p_ReleaseCapture();if(playing){int x=petUnits((short)(l&0xffff)),y=petUnits((short)((l>>16)&0xffff))-TOPPAD;if(targethit(x,y))hit();}else if(moved)persist();else if(petUnits((short)((l>>16)&0xffff))>=TOPPAD){UL now=p_GetTickCount64();interact(now,now-pressAt);}}return 0;
+ case 0x0202:if(grabbed){grabbed=0;p_ReleaseCapture();if(playing){int x=petUnits((short)(l&0xffff)),y=petUnits((short)((l>>16)&0xffff))-TOPPAD;if(targethit(x,y))hit();}else if(moved){RECT r,m=monitorRect(1);if(p_GetWindowRect(h,&r))p_SetWindowPos(h,0,clamp(r.left,m.left,m.right-mainW),clamp(r.top,m.top,m.bottom-mainH),0,0,0x15);persist();}else if(stretchBadgeActive&&petUnits((short)((l>>16)&0xffff))<TOPPAD){dismissStretchBadge();}else if(petUnits((short)((l>>16)&0xffff))>=TOPPAD){UL now=p_GetTickCount64();interact(now,now-pressAt);}}return 0;
  case 0x0215:if(grabbed)resetClicks();grabbed=0;return 0;
  case 0x007b:if(lunchAnimating)stopLunch();menu(h);return 0;
  case 0x0010:p_DestroyWindow(h);return 0;
- case 2:p_KillTimer(h,1);if(departAnim){H a=departAnim;departAnim=0;p_KillTimer(a,2);p_DestroyWindow(a);depRelease();}persist();p_PostQuitMessage(0);return 0;
+ case 2:trayRemove();p_KillTimer(h,1);if(departAnim){H a=departAnim;departAnim=0;p_KillTimer(a,2);p_DestroyWindow(a);depRelease();}persist();p_PostQuitMessage(0);return 0;
  }
  return p_DefWindowProcW(h,m,w,l);
 }
@@ -1027,20 +1190,20 @@ static void acquireSingleInstance(void){
 }
 void entry(void){
  acquireSingleInstance();
- inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;best=(int)p_GetPrivateProfileIntW(S("desk"),S("best"),0,ini);lastScore=(int)p_GetPrivateProfileIntW(S("desk"),S("lastScore"),0,ini);shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);if(endmin==0)endmin=1080;startmin=(int)p_GetPrivateProfileIntW(S("desk"),S("startmin"),endmin>540?540:0,ini);if(!validWork(startmin,endmin))startmin=endmin>540?540:0;lunchOn=p_GetPrivateProfileIntW(S("desk"),S("lunchOn"),0,ini)!=0;lunchStart=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchStart"),690,ini);lunchEnd=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchEnd"),720,ini);if(!validLunch(lunchStart,lunchEnd)){lunchStart=690;lunchEnd=720;}plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
+ inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;best=(int)p_GetPrivateProfileIntW(S("desk"),S("best"),0,ini);lastScore=(int)p_GetPrivateProfileIntW(S("desk"),S("lastScore"),0,ini);shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);if(endmin==0)endmin=1080;startmin=(int)p_GetPrivateProfileIntW(S("desk"),S("startmin"),endmin>540?540:0,ini);if(!validWork(startmin,endmin))startmin=endmin>540?540:0;workDays=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("workDays"),62,ini),0,127);quietMode=p_GetPrivateProfileIntW(S("desk"),S("quietMode"),1,ini)!=0;stretchMinutes=validStretchMinutes((int)p_GetPrivateProfileIntW(S("desk"),S("stretchMinutes"),60,ini));stretchOn=p_GetPrivateProfileIntW(S("desk"),S("stretchOn"),0,ini)!=0;lunchOn=p_GetPrivateProfileIntW(S("desk"),S("lunchOn"),0,ini)!=0;lunchStart=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchStart"),690,ini);lunchEnd=(int)p_GetPrivateProfileIntW(S("desk"),S("lunchEnd"),720,ini);if(!validLunch(lunchStart,lunchEnd)){lunchStart=690;lunchEnd=720;}plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
  tracking=loadTracking();attention=tracking?1024:0;
  H dc=p_GetDC(0);mem=p_CreateCompatibleDC(dc);p_ReleaseDC(0,dc);petDpi=windowDpi(0);if(!mem||!createMainSurface(effectiveScale(petDpi,petSize)))startupProblem(S("Could not initialize the desktop renderer.\n无法初始化桌宠渲染。"),1);
- WC wc={0};wc.size=sizeof(wc);wc.proc=wnd;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDeskWindow");wc.icon=p_LoadIconW(inst,(const W*)101);wc.small=wc.icon;p_RegisterClassExW(&wc);
+ WC wc={0};wc.size=sizeof(wc);wc.proc=wnd;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDeskWindow");wc.icon=p_LoadIconW(inst,(const W*)101);wc.small=wc.icon;trayIcon=wc.icon;taskbarCreated=p_RegisterWindowMessageW(S("TaskbarCreated"));p_RegisterClassExW(&wc);
  int sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1),vx=p_GetSystemMetrics(76),vy=p_GetSystemMetrics(77),vw=p_GetSystemMetrics(78),vh=p_GetSystemMetrics(79);int x=sw-mainW-petPixels(48),y=sh-mainH-petPixels(66);
  if(ini[0]){U xx=p_GetPrivateProfileIntW(S("desk"),S("x"),-1,ini),yy=p_GetPrivateProfileIntW(S("desk"),S("y"),-1,ini);if(xx<(U)vw&&yy<(U)vh&&xx+(U)mainW<=(U)vw&&yy+(U)petPixels(WID)<=(U)vh){x=vx+(int)xx;y=vy+(int)yy-petPixels(TOPPAD);}}
  win=p_CreateWindowExW(0x80080|(top?8:0),wc.name,tr(S("BloubPet"),S("桌宠Bloub")),0x80000000,x,y,mainW,mainH,0,0,inst,0);if(!win)startupProblem(S("Could not create the pet window.\n无法创建桌宠窗口。"),2);int actualDpi=windowDpi(win);if(actualDpi!=petDpi)mainScaleAt(win,actualDpi,petSize,0);
  /* The saved virtual-desktop rectangle can contain gaps between screens. */
  {RECT r,m=monitorRect(1);if(p_GetWindowRect(win,&r))p_SetWindowPos(win,0,clamp(r.left,m.left,m.right-mainW),clamp(r.top,m.top,m.bottom-mainH),0,0,0x15);}
  U sysGap=p_GetDoubleClickTime();if(sysGap>=100&&sysGap<=1000)clickGap=sysGap;
- started=p_GetTickCount64();lastMotion=started;moodAt=started>=450?started-450:0;nextMood=started+6000;rng^=(U)started;pollClock(started);showidle(0,0,1000);if(lastframe!=-2)startupProblem(S("Could not draw the pet window.\n无法绘制桌宠窗口。"),5);
- if(!p_SetTimer(win,1,16,0))startupProblem(S("Could not start the animation timer.\n无法启动动画计时器。"),6);p_ShowWindow(win,4);
+ started=p_GetTickCount64();lastMotion=renderMotionAt=started;moodAt=started>=450?started-450:0;nextMood=started+6000;rng^=(U)started;pollClock(started);showidle(0,0,1000);if(lastframe!=-2)startupProblem(S("Could not draw the pet window.\n无法绘制桌宠窗口。"),5);
+ if(!p_SetTimer(win,1,16,0))startupProblem(S("Could not start the animation timer.\n无法启动动画计时器。"),6);p_ShowWindow(win,4);trayLastTry=p_GetTickCount64();trayAdd();
  MSG msg;while(p_GetMessageW(&msg,0,0,0)>0){if(timeDialog&&p_IsDialogMessageW(timeDialog,&msg))continue;p_TranslateMessage(&msg);p_DispatchMessageW(&msg);}
- p_SelectObject(mem,oldbmp);p_DeleteObject(bmp);p_DeleteDC(mem);if(singleInstance)p_CloseHandle(singleInstance);p_ExitProcess(0);
+ trayRemove();p_SelectObject(mem,oldbmp);p_DeleteObject(bmp);p_DeleteDC(mem);if(singleInstance)p_CloseHandle(singleInstance);p_ExitProcess(0);
 }
 #ifdef TEST
 int main(void){

@@ -25,6 +25,7 @@ int (*p_MessageBoxW)(H,const W*,const W*,U)=fakeMessage;
 static void at(int day,int h,int m,int s){fakeTick+=1000;fakeTime.day=day;fakeTime.h=h;fakeTime.m=m;fakeTime.s=s;pollClock(fakeTick);}
 static void openLunch(void){timeDialog=(H)10;timeHour=(H)11;timeMinute=(H)12;timeEndHour=(H)13;timeEndMinute=(H)14;timeMode=1;}
 int main(void){
+ workDays=127; /* legacy daily clock cases */
  assert(!lunchOn&&lunchStart==690&&lunchEnd==720);
  ini[0]='x';openLunch();timeProc(timeDialog,0x111,1,0);
  assert(!lunchActive&&lunchOn&&lunchStart==690&&lunchEnd==720&&saves==3&&destroyed==1&&clockKind==1&&clockValue==2&&!lunchPending);
@@ -74,5 +75,16 @@ int main(void){
  at(29,12,10,0);assert(clockKind==2&&clockValue==3000&&lunchActive);
  at(29,13,0,0);assert(clockKind==3&&!lunchActive);
  at(29,14,0,0);assert(clockKind==0&&clockValue==14400);
+ // Default weekday schedule: no lunch or departure on Saturday/Sunday.
+ workDays=62;startmin=540;endmin=1080;lunchStart=690;lunchEnd=720;clockOn=lunchOn=1;
+ fakeTime.dow=6;resetDepartureClock();resetLunchClock();
+ at(30,11,30,0);assert(clockKind==3&&dayPhase==3&&!lunchActive&&!lunchPending);
+ at(30,18,1,0);assert(!departPending);
+ fakeTime.dow=0;at(31,11,30,0);assert(clockKind==3&&!lunchActive);
+ workDays|=1;refreshWorkDays();assert(clockKind==2&&dayPhase==2&&lunchActive&&!departPending);
+ workDays&=~1;refreshWorkDays();assert(clockKind==3&&!lunchActive&&!lunchEnding);
+ fakeTime.year=2027;fakeTime.month=1;fakeTime.dow=1;at(4,9,0,0);assert(clockKind==1&&dayPhase==1&&!departPending);
+ at(4,11,30,0);assert(clockKind==2&&dayPhase==2&&lunchActive);
+ at(4,12,0,0);assert(clockKind==0&&dayPhase==1&&!lunchActive);
  puts("PASS: persistent lunch state, repeated bites, outro, independent lunch and work timers, default interval, one-time crossing, rollback, next day, missed window, native confirm/cancel and valid/invalid time ranges.");
 }

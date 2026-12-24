@@ -47,4 +47,4 @@ static int chooseClock(int sec,int workRemaining,int *kind){
  if(clockOn&&workRemaining>0)return workRemaining;
  *kind=3;return 0;
 }
-static int clockVisible(void){return (clockOn||lunchOn)&&clockValue>=0;}
+static int clockVisible(void){return stretchBadgeActive||((clockOn||lunchOn)&&clockValue>=0);}

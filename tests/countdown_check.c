@@ -29,6 +29,7 @@ B (*p_DeleteObject)(H)=fakeDelete;
 L (*p_DefWindowProcW)(H,U,UL,L)=fakeDef;
 static void openSettings(void){timeDialog=(H)10;timeHour=(H)11;timeMinute=(H)12;timeEndHour=(H)13;timeEndMinute=(H)14;timeMode=0;}
 int main(void){
+ workDays=127; /* legacy daily clock cases */
  ini[0]='x';openSettings();
  fillTimeCombo(timeHour,24,9,0);fillTimeCombo(timeMinute,60,0,0);
  assert(nHours==24&&nMinutes==60&&hour==9&&minute==0);

@@ -151,7 +151,7 @@ static void showDepartureDialog(int preview){
  if(departDialog||departAnim)return;
  departPreview=preview;departFocus=-1;resetClicks();
  RECT r=monitorRect(1),pet;if(!p_GetWindowRect(win,&pet))return;
- if(!clockOn)pet.top+=petPixels(TOPPAD);
+ if(!clockVisible())pet.top+=petPixels(TOPPAD);
  depPlacement=depPlaceDialog(pet,r,dpiPct());depScale=depPlacement.scale;
  if(!depDib(DPW,DPH)){depRelease();return;}
  WC wc={0};wc.size=sizeof(wc);wc.proc=departureProc;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDepartureChoice");p_RegisterClassExW(&wc);
@@ -228,7 +228,7 @@ static void finishDeparture(void){
  int preview=departPreview;
  if(departAnim){H h=departAnim;departAnim=0;p_KillTimer(h,2);p_DestroyWindow(h);}
  depRelease();departMode=-1;
- if(preview){if(!p_SetTimer(win,1,16,0)){p_MessageBoxW(win,tr(S("Could not restart animation."),S("无法恢复桌宠动画。")),S("BloubPet"),0x30);p_DestroyWindow(win);return;}p_ShowWindow(win,4);lastframe=-1;return;}
+ if(preview){if(!p_SetTimer(win,1,16,0)){p_MessageBoxW(win,tr(S("Could not restart animation."),S("无法恢复桌宠动画。")),S("BloubPet"),0x30);p_DestroyWindow(win);return;}petTimerMs=16;p_ShowWindow(win,4);lastframe=-1;return;}
  /* Selecting a transport is the explicit choice to leave for the day. */
  p_DestroyWindow(win);
 }

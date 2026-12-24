@@ -4,10 +4,10 @@ import struct
 def run(*args):sp.run(args,check=True)
 def out(*args):return sp.check_output(args,text=True)
 dlls={
-'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW CreateMutexW GetLastError SetLastError Sleep CreateThread CloseHandle LoadLibraryW GetProcAddress FreeLibrary GetFileAttributesW CreateFileW WriteFile MoveFileW DeleteFileW',
-'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow ShowWindowAsync SendMessageTimeoutW GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW IsDialogMessageW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush FindWindowW LoadIconW PostMessageW EnableWindow SetWindowTextW MonitorFromWindow GetMonitorInfoW',
+'kernel32.dll':'GetModuleHandleW ExitProcess GetTickCount64 GetLocalTime GetEnvironmentVariableW CreateDirectoryW GetPrivateProfileIntW WritePrivateProfileStringW CreateMutexW GetLastError SetLastError Sleep GetCurrentProcessId CreateThread CloseHandle LoadLibraryW GetProcAddress FreeLibrary GetFileAttributesW CreateFileW WriteFile MoveFileW DeleteFileW',
+'user32.dll':'RegisterClassExW CreateWindowExW DefWindowProcW ShowWindow ShowWindowAsync SendMessageTimeoutW GetMessageW TranslateMessage DispatchMessageW PostQuitMessage LoadCursorW GetSystemMetrics SetTimer KillTimer GetCursorPos GetWindowRect SetCapture ReleaseCapture SetWindowPos DestroyWindow GetDC ReleaseDC UpdateLayeredWindow CreatePopupMenu AppendMenuW TrackPopupMenu DestroyMenu SetForegroundWindow SetFocus SendMessageW IsDialogMessageW MessageBoxW SetCursor GetDoubleClickTime GetSysColorBrush FindWindowW LoadIconW PostMessageW EnableWindow SetWindowTextW GetForegroundWindow GetWindowThreadProcessId GetClassNameW IsIconic GetWindowLongW GetLastInputInfo RegisterWindowMessageW MonitorFromWindow GetMonitorInfoW',
 'gdi32.dll':'CreateCompatibleDC CreateDIBSection SelectObject DeleteObject DeleteDC GetStockObject CreateFontW SetTextColor SetBkMode',
-'shell32.dll':'ShellExecuteW SHGetKnownFolderPath',
+'shell32.dll':'ShellExecuteW SHGetKnownFolderPath Shell_NotifyIconW',
 'ole32.dll':'CoTaskMemFree',
 'bcrypt.dll':'BCryptOpenAlgorithmProvider BCryptGetProperty BCryptCreateHash BCryptHashData BCryptFinishHash BCryptDestroyHash BCryptCloseAlgorithmProvider',
 'winhttp.dll':'WinHttpOpen WinHttpConnect WinHttpOpenRequest WinHttpSetTimeouts WinHttpSendRequest WinHttpReceiveResponse WinHttpQueryHeaders WinHttpReadData WinHttpCloseHandle'}
