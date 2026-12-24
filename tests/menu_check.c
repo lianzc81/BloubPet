@@ -11,6 +11,20 @@ static B fakeAppend(H menu,U flags,UL id,const W *label){
 H (*p_CreatePopupMenu)(void)=fakeCreate;
 B (*p_AppendMenuW)(H,U,UL,const W*)=fakeAppend;
 static int eq(const W*a,const W*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
+static int storedTracking=-1,profileCalls=0;
+static U fakeReadTracking(const W*section,const W*key,int def,const W*path){
+ profileCalls++;if(!eq(section,S("desk"))||!eq(key,S("tracking"))||!path[0])return 99;
+ return storedTracking<0?(U)def:(U)storedTracking;
+}
+U (*p_GetPrivateProfileIntW)(const W*,const W*,int,const W*)=fakeReadTracking;
+static int trackingDefaults(void){
+ if(tracking!=0||attention!=0||loadTracking()!=0||profileCalls)return 1;
+ ini[0]='x';ini[1]=0;
+ if(loadTracking()!=0||profileCalls!=1)return 2;
+ storedTracking=1;if(loadTracking()!=1||profileCalls!=2)return 3;
+ storedTracking=0;if(loadTracking()!=0||profileCalls!=3)return 4;
+ ini[0]=0;return 0;
+}
 static int menuTest(int lang,int checks){
  created=0;for(int i=0;i<8;i++)counts[i]=0;
  zh=lang;plush=autoMoods=top=clockOn=tracking=checks;
@@ -29,4 +43,4 @@ static int menuTest(int lang,int checks){
  if(rows[2][8].flags!=8||rows[3][3].flags!=8||rows[7][2].flags!=8||rows[4][lang].flags!=8||rows[6][checks?0:1].flags!=8)return 9;
  return 0;
 }
-int main(void){for(int l=0;l<2;l++)for(int c=0;c<2;c++){int r=menuTest(l,c);if(r){printf("FAIL %d %d %d\n",l,c,r);return r;}}puts("PASS: 6 submenus first, actions, 3 toggles below, about/exit last; countdown toggle last; both languages and on/off states.");return 0;}
+int main(void){int initial=trackingDefaults();if(initial){printf("FAIL tracking default %d\n",initial);return initial;}puts("PASS: nearby default with missing INI/key, preserved stored nearby or full-screen choice.");for(int l=0;l<2;l++)for(int c=0;c<2;c++){int r=menuTest(l,c);if(r){printf("FAIL %d %d %d\n",l,c,r);return r;}}puts("PASS: 6 submenus first, actions, 3 toggles below, about/exit last; countdown toggle last; both languages and on/off states.");return 0;}

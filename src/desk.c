@@ -24,16 +24,17 @@ I(H,WinHttpOpen,(const W*,U,const W*,const W*,U));I(H,WinHttpConnect,(H,const W*
 #define WINH (WID+TOPPAD)
 #define NREACT (sizeof(reactions)/sizeof(reactions[0]))
 #define ORBIT_REACTION 10
+#define DEFAULT_TRACKING 0 /* Nearby only; honor saved values when present. */
 static H win,inst,mem,bmp,oldbmp,singleInstance;
 static U spritePixels[WID*WID],mainLogical[WID*WINH];static U *pixels=spritePixels,*canvas=mainLogical,*mainSurface;
 static int petDpi=96,petSize=100,petScale=100,mainW=WID,mainH=WINH;
 static U body[144*144],gesturePixels[144*144];static int bodyReady=-1,oldx=99999,oldy=99999,oldblink=-1,oldBody=-1,oldMood=-1,oldMix=-1;
 static W ini[520];
-static int tracking=1,top=1,grabbed=0,moved=0,react=-1,lastframe=-1,gx=0,gy=0;
+static int tracking=DEFAULT_TRACKING,top=1,grabbed=0,moved=0,react=-1,lastframe=-1,gx=0,gy=0;
 static POINT grab;
 static RECT base;
 static UL started=0,reactStart=0,gameStart=0,resultUntil=0;
-static int shape=0,shapeFrom=0,shapeQueued=-1,morphing=0,mood=0,moodFrom=0,autoMoods=1,attention=1024;
+static int shape=0,shapeFrom=0,shapeQueued=-1,morphing=0,mood=0,moodFrom=0,autoMoods=1,attention=DEFAULT_TRACKING?1024:0;
 static UL shapeAt=0,moodAt=0,moodHold=0,nextMood=0,lastMotion=0;static POINT lastCursor={-99999,-99999};
 static UL sampleAt=0,hoverAt=0,lastEntry=0,reversalAt=0,candidateAt=0,tapAt=0,eventAt=0;static int nearState=0,hoverState=0,entries=0,reversals=0,moveX=0,moveY=0,candidate=-1,taps=0,contactState=0;static UL contactAt=0;static long long oldDist=0;
 static const W *moodNames[]={S("Calm"),S("Focused"),S("Surprised"),S("Excited"),S("Happy"),S("Laughing"),S("Annoyed"),S("Sad"),S("Scared"),S("Suspicious"),S("Confused"),S("Curious"),S("Proud"),S("Shy"),S("Bored"),S("Sleepy")};
@@ -55,6 +56,7 @@ static U rng=0x5eed1234;
 static const POINT targets[]={{15,18},{48,12},{96,12},{129,18},{132,72},{129,124},{96,127},{48,127},{15,124},{12,72}};
 static void append(W*d,const W*s){while(*d)d++;while((*d++=*s++));}
 static void put(const W*k,int n){if(!ini[0]||n<0)return;W b[16];int i=0;do{b[i++]='0'+n%10;n/=10;}while(n);b[i]=0;for(int a=0;a<i/2;a++){W z=b[a];b[a]=b[i-a-1];b[i-a-1]=z;}p_WritePrivateProfileStringW(S("desk"),k,b,ini);}
+static int loadTracking(void){return ini[0]?p_GetPrivateProfileIntW(S("desk"),S("tracking"),DEFAULT_TRACKING,ini)!=0:DEFAULT_TRACKING;}
 static int petPixels(int v);
 static void persist(void){RECT r;if(p_GetWindowRect(win,&r)){put(S("x"),r.left-p_GetSystemMetrics(76));put(S("y"),r.top+petPixels(TOPPAD)-p_GetSystemMetrics(77));}put(S("tracking"),tracking);put(S("top"),top);}
 static void saverecords(void){put(S("best"),best);put(S("lastScore"),lastScore);}
@@ -564,8 +566,8 @@ static void showTimeDialog(void){
  p_ShowWindow(timeDialog,5);p_SetForegroundWindow(timeDialog);p_SetFocus(timeHour);
 }
 /* Updates are checked only on explicit click. No tokens, installation, or background network use. */
-#define APP_VERSION "v0.1.8"
-#define APP_VERSION_CODE 1008
+#define APP_VERSION "v0.1.9"
+#define APP_VERSION_CODE 1009
 #define UPDATE_RESULT 0x8014
 #define DOWNLOAD_RESULT 0x8015
 static H aboutWindow;
@@ -914,7 +916,8 @@ static void acquireSingleInstance(void){
 }
 void entry(void){
  acquireSingleInstance();
- inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));tracking=p_GetPrivateProfileIntW(S("desk"),S("tracking"),1,ini)!=0;top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;best=(int)p_GetPrivateProfileIntW(S("desk"),S("best"),0,ini);lastScore=(int)p_GetPrivateProfileIntW(S("desk"),S("lastScore"),0,ini);shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
+ inst=p_GetModuleHandleW(0);U n=p_GetEnvironmentVariableW(S("APPDATA"),ini,480);if(n&&n<480){append(ini,S("\\BloubDesk"));p_CreateDirectoryW(ini,0);append(ini,S("\\settings.ini"));top=p_GetPrivateProfileIntW(S("desk"),S("top"),1,ini)!=0;best=(int)p_GetPrivateProfileIntW(S("desk"),S("best"),0,ini);lastScore=(int)p_GetPrivateProfileIntW(S("desk"),S("lastScore"),0,ini);shape=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("shape"),0,ini),0,7);shapeFrom=shape;color=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("color"),0,ini),0,11);colorPrev=color;zh=p_GetPrivateProfileIntW(S("desk"),S("zh"),0,ini)!=0;clockOn=p_GetPrivateProfileIntW(S("desk"),S("clockOn"),0,ini)!=0;endmin=clamp((int)p_GetPrivateProfileIntW(S("desk"),S("endmin"),1080,ini),0,1439);plush=p_GetPrivateProfileIntW(S("desk"),S("plush"),0,ini)!=0;autoMoods=p_GetPrivateProfileIntW(S("desk"),S("autoMoods"),1,ini)!=0;petSize=(int)p_GetPrivateProfileIntW(S("desk"),S("petSize"),100,ini);if(petSize!=75&&petSize!=100&&petSize!=125&&petSize!=150)petSize=100;}else ini[0]=0;
+ tracking=loadTracking();attention=tracking?1024:0;
  H dc=p_GetDC(0);mem=p_CreateCompatibleDC(dc);p_ReleaseDC(0,dc);petDpi=windowDpi(0);if(!mem||!createMainSurface(effectiveScale(petDpi,petSize)))p_ExitProcess(1);
  WC wc={0};wc.size=sizeof(wc);wc.proc=wnd;wc.inst=inst;wc.cursor=p_LoadCursorW(0,(const W*)32512);wc.name=S("BloubDeskWindow");wc.icon=p_LoadIconW(inst,(const W*)101);wc.small=wc.icon;p_RegisterClassExW(&wc);
  int sw=p_GetSystemMetrics(0),sh=p_GetSystemMetrics(1),vx=p_GetSystemMetrics(76),vy=p_GetSystemMetrics(77),vw=p_GetSystemMetrics(78),vh=p_GetSystemMetrics(79);int x=sw-mainW-petPixels(48),y=sh-mainH-petPixels(66);

@@ -19,7 +19,11 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## What's new in v0.1.8
+## What's new in v0.1.9
+
+- **Nearby tracking by default:** on first launch, the pet follows the cursor only when it is nearby. Previously saved tracking preferences are preserved.
+
+### v0.1.8 highlights
 
 - **Plush style:** switch between classic and textured looks for all eight shapes and twelve colors.
 - **Refined edges:** supersampling and alpha-aware feathering reduce jaggies and stray pixels on light backgrounds.
@@ -91,7 +95,7 @@ Selecting a transport exits the app after the animation. Choose **Stay here** to
 
 Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, language, eye tracking and countdown from the submenu group. Below the game action are three independent toggles: Plush style, Auto moods and Always on top.
 
-The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
+New installations default to nearby eye tracking; previously saved choices are preserved. The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 
 Open **Work countdown** to show the timer, choose the hour and minute from 24-hour drop-down lists (default 18:00), or preview departure. Confirming a time starts the timer immediately; past times count down to the next day. The timer uses your local time.
 
