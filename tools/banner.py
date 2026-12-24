@@ -60,5 +60,5 @@ d.text((62,291),'工作时陪伴，下班时一起离开。',font=cn(29),fill='#
 d.text((62,369),'WINDOWS  /  NATIVE WIN32  /  NO INSTALL',font=font(17,True),fill='#7087a6')
 d.text((895,424),'CLASSIC',font=font(15,True),fill='#5c7190',anchor='mm')
 d.text((1167,443),'PLUSH',font=font(15,True),fill='#655f8c',anchor='mm')
-base.convert('RGB').save(ROOT/'docs/banner.png',optimize=True)
-print('Updated docs/banner.png from native renders.')
+base.convert('RGB').save(ROOT/'docs/banner-plush.png',optimize=True)
+print('Updated docs/banner-plush.png from native renders.')

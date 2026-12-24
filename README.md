@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="BloubPet · 桌面上的一点陪伴" width="100%">
+<img src="docs/banner-plush.png" alt="BloubPet · 桌面上的一点陪伴" width="100%">
 
 # 桌宠Bloub · BloubPet
 
