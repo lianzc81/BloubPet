@@ -36,11 +36,11 @@ int main(void){
  }}
  resetClicks();interact(500000,50);assert(mood==3&&fixedMood==4);
  gesture=0;restoreFixedMood(502199);assert(mood==3);restoreFixedMood(502200);assert(mood==4);
- resetClicks();interact(510000,50);interact(510100,50);flushDouble(510100+clickGap);assert(mood==10);
+ resetClicks();interact(510000,50);interact(510100,50);flushMulti(510100+clickGap);assert(mood==10);
  restoreFixedMood(moodHold);assert(mood==4);
- resetClicks();interact(520000,50);interact(520100,50);interact(520200,50);assert(react==ORBIT_REACTION&&mood==5);
+ resetClicks();interact(520000,50);interact(520100,50);interact(520200,50);assert(react<0&&pendingMulti);flushMulti(520200+clickGap);assert(react==ORBIT_REACTION&&mood==5);
  restoreFixedMood(moodHold);assert(mood==5);react=-1;restoreFixedMood(moodHold);assert(mood==4);
- resetClicks();interact(530000,50);interact(530100,50);interact(530200,50);interact(530300,50);assert(mood==6);gesture=0;restoreFixedMood(moodHold);assert(mood==4);
+ resetClicks();interact(530000,50);interact(530100,50);interact(530200,50);assert(react<0&&pendingMulti);interact(530300,50);assert(mood==6&&react<0&&!pendingMulti);gesture=0;restoreFixedMood(moodHold);assert(mood==4);
  interact(540000,600);assert(mood==13);gesture=0;restoreFixedMood(moodHold);assert(mood==4);
  for(int mode=0;mode<2;mode++){
   UL t=550000+mode*10000;tracking=mode;lastCursor.x=-99999;lastMotion=t;eventAt=0;setMood(4,0,t-1000);

@@ -133,28 +133,37 @@ static int furBody(U *dst,int w,int h,int bi,U tint,float sx,float sy,float ox,f
  /* Supersample only the fur. At 100% DPI, integrate each 3x3 group of
     premultiplied pixels into a single output pixel; faces stay native-sharp. */
  int ss=clamp(VECTOR_MAX/(w>h?w:h),1,4),rw=w*ss,rh=h*ss;
- if(!nativeMaskReady(bi,rw,rh,sx,sy,ox,oy))return 0;
  /* Logical and HiDPI body draws often share the same 432px intermediate.
     Reuse that exact premultiplied raster instead of computing the same warp
     twice; the extra cache is bounded at about 730 KiB. */
  if(!furKeySame(&furRasterKey,bi,rw,rh,tint,sx,sy,ox,oy)){
+  if(!nativeMaskReady(bi,rw,rh,sx,sy,ox,oy))return 0;
   int a,b,k,l,t,r,bot;furPair(bi,&a,&b,&k);
   if(!furLoad(0,a)||(k&&a!=b&&!furLoad(1,b))||!furSpan(rw,rh,&l,&t,&r,&bot))return 0;
   furColor(tint);
   FurBounds target={l,t,r,bot},sa=furSourceBounds(a),sb=furSourceBounds(b);
   int morph=(a!=b&&k>0&&k<256),strength=morph?4*k*(256-k)/256:0;
   if(morph){furPrepareProfile(0,a);furPrepareProfile(1,b);furProfile(nativeMask,rw,rh,1,0,target,targetRadii);}
-  for(int yy=0;yy<rh;yy++){
+  if(!morph){
+   /* Affine texture coordinates are separable: compute each column and row
+      just once instead of dividing twice for every supersampled pixel. */
+   int slot=k>=256&&a!=b?1:0;FurBounds src=slot?sb:sa;
+   static int sampleX[VECTOR_MAX],sampleY[VECTOR_MAX];int first=rw,last=-1;
+   for(int x=0;x<rw;x++){int v=(src.l<<8)+(x-target.l)*(src.r-src.l)*256/(target.r-target.l);sampleX[x]=v;if(v>=0&&v<(PLUSH_W-1)*256){if(x<first)first=x;last=x;}}
+   for(int y=0;y<rh;y++)sampleY[y]=(src.t<<8)+(y-target.t)*(src.b-src.t)*256/(target.b-target.t);
+   for(int y=0;y<rh;y++){
+    int v=sampleY[y],x=0;U*row=furRaster+y*rw;
+    if(last<first||v<0||v>=(PLUSH_W-1)*256){for(;x<rw;x++)row[x]=0;continue;}
+    for(;x<first;x++)row[x]=0;
+    for(;x<=last;x++)row[x]=furSample(slot,sampleX[x],v);
+    for(;x<rw;x++)row[x]=0;
+   }
+  }else for(int yy=0;yy<rh;yy++){
    int ny=(2*yy-t-bot)*256/(bot-t);
    for(int xx=0;xx<rw;xx++){
-    U c;
-    if(!morph)c=(k>=256&&a!=b)?furAffine(1,sb,target,xx,yy):furAffine(0,sa,target,xx,yy);
-    else{
-     int nx=(2*xx-l-r)*256/(r-l),ray=furRay(nx,ny),radius=furProfileAt(targetRadii,ray);
-     U ca=furRadial(0,sa,nx,ny,radius,ray,strength),cb=furRadial(1,sb,nx,ny,radius,ray,strength);
-     c=lerpPixel(ca,cb,k);
-    }
-    furRaster[yy*rw+xx]=c;
+    int nx=(2*xx-l-r)*256/(r-l),ray=furRay(nx,ny),radius=furProfileAt(targetRadii,ray);
+    U ca=furRadial(0,sa,nx,ny,radius,ray,strength),cb=furRadial(1,sb,nx,ny,radius,ray,strength);
+    furRaster[yy*rw+xx]=lerpPixel(ca,cb,k);
    }
   }
   furRasterKey=(FurKey){bi,rw,rh,tint,sx,sy,ox,oy};

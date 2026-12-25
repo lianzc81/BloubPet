@@ -3,6 +3,7 @@
 #define TRAY_SHOW_HIDE 820
 #define TRAY_ABOUT 821
 #define TRAY_EXIT 822
+#define TRAY_CLICK_THROUGH 823
 typedef struct{
  U size;H hwnd;U id,flags,callback;H icon;
  W tip[128];U state,stateMask;W info[256];U version;W infoTitle[64];U infoFlags;
@@ -28,11 +29,11 @@ static void trayRemove(void){
 static void trayPulse(UL now){
  if(trayRegistered||now-trayLastTry<10000)return;
  trayLastTry=now;
- if(!trayAdd()&&manualHidden){manualHidden=0;lastframe=-1;p_ShowWindow(win,4);setPetTimer(16);}
+ if(!trayAdd()){if(clickThrough)setClickThrough(0);if(manualHidden){manualHidden=0;lastframe=-1;p_ShowWindow(win,4);setPetTimer(16);}}
 }
 static void trayExplorerRestart(void){
  trayRegistered=0;trayLastTry=p_GetTickCount64();
- if(!trayAdd()&&manualHidden){manualHidden=0;lastframe=-1;p_ShowWindow(win,4);setPetTimer(16);}
+ if(!trayAdd()){if(clickThrough)setClickThrough(0);if(manualHidden){manualHidden=0;lastframe=-1;p_ShowWindow(win,4);setPetTimer(16);}}
 }
 static int trayPetHidden(void){return manualHidden||quietHidden||departAnim!=0;}
 static int trayCanHide(void){
@@ -43,7 +44,7 @@ static int trayCanHide(void){
 static void trayHidePet(void){
  if(!trayCanHide())return;
  if(lunchAnimating)stopLunch();
- resetClicks();gesture=0;react=-1;manualHidden=1;quietHidden=0;lastframe=-1;
+ resetClicks();softReset();lifeReset();gesture=0;react=-1;manualHidden=1;quietHidden=0;lastframe=-1;
  resetStretch();dismissStretchBadge();p_ShowWindow(win,0);setPetTimer(250);
 }
 static void trayToggle(void){if(trayPetHidden())revealPet();else trayHidePet();}
@@ -55,6 +56,7 @@ static H buildTrayMenu(void){
  H m=p_CreatePopupMenu();if(!m)return 0;
  int hidden=trayPetHidden();
  p_AppendMenuW(m,hidden||trayCanHide()?0:1,TRAY_SHOW_HIDE,hidden?tr(S("Show BloubPet"),S("显示桌宠")):tr(S("Hide BloubPet"),S("隐藏桌宠")));
+ p_AppendMenuW(m,(clickThrough?8:0)|(!clickThrough&&!canEnableClickThrough()?1:0),TRAY_CLICK_THROUGH,tr(S("Mouse pass-through"),S("鼠标穿透")));
  p_AppendMenuW(m,0x800,0,0);
  p_AppendMenuW(m,0,TRAY_ABOUT,tr(S("About"),S("关于")));
  p_AppendMenuW(m,0,TRAY_EXIT,tr(S("Exit"),S("退出")));
@@ -68,6 +70,7 @@ static void trayMenu(void){
  U cmd=p_TrackPopupMenu(m,0x102,p.x,p.y,0,win,0);
  menuBusy=0;p_DestroyMenu(m);p_PostMessageW(win,0,0,0); /* allow dismissal on outside click */
  if(cmd==TRAY_SHOW_HIDE)trayToggle();
+ else if(cmd==TRAY_CLICK_THROUGH)toggleClickThrough();
  else if(cmd==TRAY_ABOUT){if(aboutWindow)p_SetForegroundWindow(aboutWindow);else if(timeDialog)p_SetForegroundWindow(timeDialog);else if(!updateBusy&&!departAnim)about(win);}
  else if(cmd==TRAY_EXIT)p_DestroyWindow(win);
 }

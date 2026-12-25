@@ -140,9 +140,7 @@ static void animateLunch(UL now){
  if(ms>=mealDuration(lunchMode)){stopLunch();return;}
  int frame=ms/33;if(frame==lunchFrame&&lastframe!=-1)return;
  if(!mainSurface)return;U tint=currenttint(now);
- if(!renderMealScene(pixels,WID,WID,shape,tint,lunchMode,ms)){stopLunch();return;}
  int h=bodyNativeH();
- if(mainW==WID&&h==WID){for(int i=0;i<WID*WID;i++)nativeBody()[i]=pixels[i];}
- else if(!renderMealScene(nativeBody(),mainW,h,shape,tint,lunchMode,ms)){stopLunch();return;}
+ if(!renderMealScene(nativeBody(),mainW,h,shape,tint,lunchMode,ms)){stopLunch();return;}
  if(presentNative()){lunchFrame=frame;lastframe=-3;}
 }

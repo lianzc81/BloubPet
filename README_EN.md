@@ -19,7 +19,9 @@ BloubPet is a native Windows desktop pet adapted from [Bloub](https://github.com
 
 The standalone executable requires no installation, browser, or separate runtime. It works offline except when you explicitly check for or download an update.
 
-## Overview · v0.2.5
+## Overview · v0.2.6
+
+- **Lightweight rendering**: draw once at native monitor resolution, independently refresh the countdown, and reduce idle, sleeping and hidden refresh overhead.
 
 - **Expressive companion:** eight shapes, twelve colors, classic and plush styles, proximity or full-screen eye tracking, and emotions that react to the daily routine and mouse gestures.
 - **Work and lunch:** configurable workdays and hours, a lunch scene, and four ways for Bloub to head home.
@@ -77,6 +79,8 @@ Lunch and clock-out can be enabled together on selected workdays. Lunch time alw
 
 ### Stretch reminder
 
+The first line of the submenu shows the next reminder as minutes:seconds, or why the timer is paused. It refreshes each time the submenu opens.
+
 Right-click **Stretch reminder** to enable a 30, 45, 60 or 90-minute interval (60 minutes by default; initially disabled), or preview the gesture. After a period of continuous computer use, Bloub hops twice with motion accents and stretches; an amber raising-arms icon and TAKE A BREAK chip temporarily replace the countdown. It lasts ten seconds or can be dismissed by clicking it, then the usual clock returns. Lunch, off-duty time, fullscreen hiding and five minutes of inactivity reset the interval. No popup, focus stealing, sound, posture detection or input logging.
 
 <div align="center">
@@ -107,20 +111,26 @@ Selecting a transport exits the app after the animation. Choose **Stay here** to
 | :--- | :--- |
 | Click | Excited |
 | Double-click | Confused |
-| Triple-click | Orbit |
+| Triple-click | Orbit (after confirming no fourth click) |
 | Four clicks | Annoyed |
 | Hold | Shy |
-| Drag | Move |
+| Drag | Move, with subtle elastic lag and rebound |
 | Fast approach | Scared |
 | Right-click | Settings |
 
-Find BloubPet in the Windows notification area (expand the hidden icons if necessary). Left-click to hide/show or right-click for About and Exit. Hide to tray is available in the pet context menu too.
+Find BloubPet in the Windows notification area (expand the hidden icons if necessary). Left-click to hide/show or right-click for About and Exit. Hide to tray is available in the pet context menu too. Enable Mouse pass-through to click the window behind the pet, then disable it from the tray menu to interact again. A fresh launch starts with mouse input enabled; pass-through cannot be enabled without a working tray icon.
 
 ### Settings
 
-Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, expression, language, eye tracking and countdown from the submenu group. Below the submenus are three independent toggles: Plush effect, Always on top and Hide in fullscreen.
+Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, expression, language, eye tracking and countdown from the submenu group. Below the submenus are four independent toggles: Plush effect, Always on top, Hide in fullscreen and Mouse pass-through.
 
-**Expression → Auto moods** (default) responds naturally to cursor activity and idle time. Alternatively, pick one of 16 fixed expressions. Mouse reactions and animations still play, then return to the selected expression. Your preference is saved automatically.
+Pressing gently squashes the body; dragging stretches it with a subtle visual lag and a springy release. The window stays put when you let go.
+
+<p align="center"><img src="docs/elastic-preview.gif" width="720" alt="Elastic interaction preview"></p>
+
+<p align="center"><img src="docs/life-preview.gif" width="440" alt="Idle life preview, time accelerated"></p>
+
+**Expression → Auto moods** (default) uses gentle breathing and variable blinks. With no desktop input, Bloub becomes drowsy, sleeps, and wakes gradually when activity returns. It occasionally stretches quietly during rest. Fixed expressions are not replaced by automatic sleep. Alternatively, pick one of 16 fixed expressions. Mouse reactions and animations still play, then return to the selected expression. Your preference is saved automatically.
 
 Under **Color**, choose White eyes or Black eyes below the body palette. White is the default, and eye color is independent of the body color and plush effect. The choice is saved.
 

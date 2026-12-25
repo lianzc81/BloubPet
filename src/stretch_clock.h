@@ -3,6 +3,12 @@
 static const int stretchChoices[]={30,45,60,90};
 static int stretchOn=0,stretchMinutes=60,stretchPending=0;
 static UL stretchLast=0,stretchElapsed=0,stretchPoll=0;
+enum {STRETCH_WAIT,STRETCH_COUNTING,STRETCH_OUTSIDE,STRETCH_MEAL,STRETCH_REST,STRETCH_UNAVAILABLE};
+static int stretchStatus=STRETCH_WAIT;
+static int stretchRemainingSeconds(void){
+ UL target=(UL)stretchMinutes*60000;
+ return stretchElapsed>=target?0:(int)((target-stretchElapsed+999)/1000);
+}
 #define STRETCH_GESTURE 6
 #define STRETCH_BOUNCE_MS 960
 #define STRETCH_DURATION (STRETCH_BOUNCE_MS+3000)
@@ -19,7 +25,7 @@ static void updateStretchBadge(UL now){
 static int validStretchMinutes(int n){
  for(int i=0;i<4;i++)if(n==stretchChoices[i])return n;return 60;
 }
-static void resetStretch(void){stretchLast=stretchElapsed=stretchPoll=0;stretchPending=0;}
+static void resetStretch(void){stretchLast=stretchElapsed=stretchPoll=0;stretchPending=0;stretchStatus=STRETCH_WAIT;}
 /* No catch-up across sleep, a calendar break or a long absence. */
 static void advanceStretch(UL now,U idle,int eligible){
  if(!stretchOn||!eligible||idle>=STRETCH_BREAK_MS){resetStretch();return;}

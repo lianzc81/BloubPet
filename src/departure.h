@@ -307,9 +307,14 @@ static L departAnimProc(H h,U msg,UL w,L l){
  if(msg==2&&departAnim==h){departAnim=0;p_KillTimer(h,2);finishDeparture();return 0;}
  if(msg==0x84)return -1;return p_DefWindowProcW(h,msg,w,l);
 }
+static int snapshotDeparture(void){
+ if(mainSurface&&mainBodyValid){scalePixels(nativeBody(),mainW,bodyNativeH(),departPet,WID,WID);return 1;}
+ float e[2][9];for(int j=0;j<2;j++)matrixat(0,0,j,e[j]);
+ return renderIdleNative(departPet,WID,WID,shapeStart[shape],currenttint(p_GetTickCount64()),e,1000,0,0);
+}
 static void startDeparture(int mode){
  if(mode<0||mode>3||departAnim)return;
- for(int i=0;i<WID*WID;i++)departPet[i]=pixels[i];
+ if(!snapshotDeparture())return;
  int ok=loadDepartureVehicle(mode);
  RECT r;p_GetWindowRect(win,&r);departMonitor=monitorRect(0);depScale=depFitScale(petScale,DAW,DAH,departMonitor);
  if(!ok||!depDib(DAW,DAH)){depRelease();return;}

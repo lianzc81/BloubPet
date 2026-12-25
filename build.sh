@@ -29,7 +29,7 @@ for name in countdown departure_placement menu lunch instance quiet stretch tray
   gcc "${COMMON[@]}" "$ROOT/tests/${name}_check.c" -o "test_${name}"
   "./test_${name}"
 done
-for name in plush plush_edge plush_source eye_white; do
+for name in plush plush_edge plush_source eye_white elastic life perf; do
   gcc "${COMMON[@]}" "$ROOT/tests/${name}_check.c" "$ROOT/tests/atlas_linux.s" -o "test_${name}"
   if [[ "$name" == plush_edge ]]; then "./test_${name}" plush-edge.raw; else "./test_${name}"; fi
 done
