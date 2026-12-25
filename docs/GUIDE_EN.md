@@ -6,12 +6,12 @@
 
 | Eye tracking | Interaction |
 | :---: | :---: |
-| <img src="gaze.gif" width="280" alt="Eye tracking"> | <img src="orbit.gif" width="280" alt="Orbit animation"> |
+| <img src="preview/gaze.gif" width="280" alt="Eye tracking"> | <img src="preview/orbit.gif" width="280" alt="Orbit animation"> |
 | Full-screen or proximity tracking | Automatic or 16 fixed expressions, mouse interactions and Orbit animation |
 
 | Work countdown | Personalization |
 | :---: | :---: |
-| <img src="countdown.gif" width="280" alt="Countdown"> | <img src="color-preview-v025.png" width="280" alt="Shapes and colors"> |
+| <img src="preview/countdown.gif" width="280" alt="Countdown"> | <img src="preview/color-preview-v025.jpg" width="280" alt="Shapes and colors"> |
 | Set your working hours | 8 shapes, 12 colors, English and Simplified Chinese |
 
 ### 16 expressions
@@ -19,7 +19,7 @@
 Right-click → **Expression** to choose Auto moods or a fixed expression. The gallery below is rendered by BloubPet itself.
 
 <div align="center">
-<img src="expression-preview.png" width="780" alt="16 BloubPet expressions / 16 种表情">
+<img src="preview/expression-preview.png" width="780" alt="16 BloubPet expressions / 16 种表情">
 </div>
 
 ### Plush effect
@@ -27,7 +27,7 @@ Right-click → **Expression** to choose Auto moods or a fixed expression. The g
 Toggle **Plush effect** in the context menu to switch between the classic and textured looks. All eight shapes and twelve colors are supported, with the same eye tracking, expressions, shape morphs, and departure interaction. The [MIT-licensed MeowSora PlushBot textures](https://github.com/meowsora/bloub) are baked into the native renderer; no browser runtime is required. Resting poses preserve the original 768px texture silhouette and translucent strands; shape changes use a continuous two-dimensional warp. White eyes are the default in both styles. Choose white or black eyes independently in the Color menu; the preference is saved, with a soft contrasting edge for similar body colors. Native supersampling keeps the fur crisp.
 
 <div align="center">
-<img src="plush-preview-v025.png" width="780" alt="Eight shapes in classic and plush styles">
+<img src="preview/plush-preview-v025.jpg" width="780" alt="Eight shapes in classic and plush styles">
 </div>
 
 <details>
@@ -42,12 +42,12 @@ Toggle **Plush effect** in the context menu to switch between the classic and te
 Open **Lunch countdown** in the context menu. Set a daily start and end time (11:30–12:00 by default). The amber bowl timer counts down to lunch; the green bowl timer shows the remaining break. The laptop icon identifies the clock-out timer. When lunch starts, Bloub enjoys a bowl of noodles right on the desktop; the bowl stays until the break ends, with periodic bites and normal interaction in between. Both classic and plush styles are supported.
 
 <div align="center">
-<img src="lunch.gif" width="550" alt="Classic and plush lunch animations">
+<img src="preview/lunch.gif" width="550" alt="Classic and plush lunch animations">
 </div>
 
 Lunch and clock-out can be enabled together on selected workdays. Lunch time always takes priority, even outside your work hours, and the lunch animation continues normally. During working hours before lunch, the timer shows the next upcoming event. At other times, only a centered crescent moon appears; no countdown to tomorrow. Preview lunch animation plays a compressed version of the full scene without changing the schedule.
 
-<img src="clock-modes.png" width="780" alt="Waiting for lunch, lunch break, clock-out timer, and off-duty state">
+<img src="preview/clock-modes.png" width="780" alt="Waiting for lunch, lunch break, clock-out timer, and off-duty state">
 
 ### Stretch reminder
 
@@ -56,7 +56,7 @@ The first line of the submenu shows the next reminder as minutes:seconds, or why
 Right-click **Stretch reminder** to enable a 30, 45, 60 or 90-minute interval (60 minutes by default; initially disabled), or preview the gesture. After a period of continuous computer use, Bloub hops twice with motion accents and stretches; an amber raising-arms icon and TAKE A BREAK chip temporarily replace the countdown. It lasts ten seconds or can be dismissed by clicking it, then the usual clock returns. Lunch, off-duty time, fullscreen hiding and five minutes of inactivity reset the interval. No popup, focus stealing, sound, posture detection or input logging.
 
 <div align="center">
-<img src="stretch.gif" width="530" alt="Classic and plush Bloub stretching">
+<img src="preview/stretch.gif" width="530" alt="Classic and plush Bloub stretching">
 </div>
 
 ### Time to go!
@@ -64,7 +64,7 @@ Right-click **Stretch reminder** to enable a 30, 45, 60 or 90-minute interval (6
 At the end of your countdown, a compact popup anchored to Bloub invites you to choose how to go home: metro, bicycle, car or rocket. Bloub crouches, hops aboard and settles into its seat. The bike and car wheels turn as they accelerate, while the rocket ignites and launches skyward.
 
 <div align="center">
-<img src="departure.gif" width="780" alt="Four departure animations playing together">
+<img src="preview/departure.gif" width="780" alt="Four departure animations playing together">
 </div>
 
 Selecting a transport exits the app after the animation. Choose **Stay here** to keep Bloub around. The preview option plays the animation and brings the pet back.
@@ -98,15 +98,15 @@ Right-click Bloub to choose its size (75%, 100%, 125% or 150%), shape, color, ex
 
 Pressing gently squashes the body; dragging stretches it with a subtle visual lag and a springy release. The window stays put when you let go.
 
-<p align="center"><img src="elastic-preview.gif" width="720" alt="Elastic interaction preview"></p>
+<p align="center"><img src="preview/elastic-preview.gif" width="720" alt="Elastic interaction preview"></p>
 
-<p align="center"><img src="life-preview.gif" width="440" alt="Idle life preview, time accelerated"></p>
+<p align="center"><img src="preview/life-preview.gif" width="440" alt="Idle life preview, time accelerated"></p>
 
 **Expression → Auto moods** (default) uses gentle breathing and variable blinks. With no desktop input, Bloub becomes drowsy, sleeps, and wakes gradually when activity returns. It occasionally stretches quietly during rest. Fixed expressions are not replaced by automatic sleep. Alternatively, pick one of 16 fixed expressions. Mouse reactions and animations still play, then return to the selected expression. Your preference is saved automatically.
 
 Under **Color**, choose White eyes or Black eyes below the body palette. White is the default, and eye color is independent of the body color and plush effect. The choice is saved.
 
-<img src="eye-colors-v025.png" width="700" alt="White and black eyes in both styles">
+<img src="preview/eye-colors-v025.jpg" width="700" alt="White and black eyes in both styles">
 
 New installations default to nearby eye tracking; previously saved choices are preserved. The pet, countdown and departure dialog adapt to the current monitor DPI. The size setting allows additional adjustment.
 

@@ -20,10 +20,10 @@ BloubPet is a lightweight Windows desktop pet that responds with its eyes, expre
 
 | Eye tracking | Elastic interaction |
 | :---: | :---: |
-| <img src="docs/gaze.gif" alt="Proximity and full-screen eye tracking" width="350"> | <img src="docs/elastic-preview.gif" alt="Press, drag and springy release" width="350"> |
+| <img src="docs/preview/gaze.gif" alt="Proximity and full-screen eye tracking" width="350"> | <img src="docs/preview/elastic-preview.gif" alt="Press, drag and springy release" width="350"> |
 | The eyes follow your cursor without moving the pet. | Press to squash, drag with elasticity, release to bounce back. |
 | **Natural idle behavior** | **Orbit animation** |
-| <img src="docs/life-preview.gif" alt="Breathing, blinking, sleep and wake" width="350"> | <img src="docs/orbit.gif" alt="Triple-click orbit animation" width="350"> |
+| <img src="docs/preview/life-preview.gif" alt="Breathing, blinking, sleep and wake" width="350"> | <img src="docs/preview/orbit.gif" alt="Triple-click orbit animation" width="350"> |
 | Breathing, blinking, drowsiness, sleep and gentle waking. | Click to excite, double-click to confuse, triple-click for orbit, four clicks to annoy. |
 
 ## 02 · Make Bloub your own
@@ -31,17 +31,17 @@ BloubPet is a lightweight Windows desktop pet that responds with its eyes, expre
 **8 shapes · 12 colors · 16 expressions**
 
 <div align="center">
-<img src="docs/plush-preview-v025.png" width="780" alt="Eight shapes in classic and plush styles">
+<img src="docs/preview/plush-preview-v025.jpg" width="780" alt="Eight shapes in classic and plush styles">
 </div>
 
 Switch between classic and plush looks, and independently customize shape, body color and eye color.
 
 | Color palette | Black or white eyes |
 | :---: | :---: |
-| <img src="docs/color-preview-v025.png" alt="Twelve colors" width="355"> | <img src="docs/eye-colors-v025.png" alt="Black and white eyes in classic and plush styles" width="355"> |
+| <img src="docs/preview/color-preview-v025.jpg" alt="Twelve colors" width="355"> | <img src="docs/preview/eye-colors-v025.jpg" alt="Black and white eyes in classic and plush styles" width="355"> |
 
 <div align="center">
-<img src="docs/expression-preview.png" width="780" alt="Gallery of sixteen expressions">
+<img src="docs/preview/expression-preview.png" width="780" alt="Gallery of sixteen expressions">
 </div>
 
 Let moods change automatically with the day and your interactions, or choose your favorite fixed expression.
@@ -51,18 +51,18 @@ Let moods change automatically with the day and your interactions, or choose you
 Customize your workdays, working hours and lunch break. The icon above Bloub changes with your schedule.
 
 <div align="center">
-<img src="docs/clock-modes.png" width="780" alt="Lunch countdown, lunch break, clock-out countdown and off-duty states">
+<img src="docs/preview/clock-modes.png" width="780" alt="Lunch countdown, lunch break, clock-out countdown and off-duty states">
 </div>
 
 | Clock-out countdown | Lunch break |
 | :---: | :---: |
-| <img src="docs/countdown.gif" alt="Clock-out countdown" width="350"> | <img src="docs/lunch.gif" alt="Eating noodles at lunch" width="350"> |
+| <img src="docs/preview/countdown.gif" alt="Clock-out countdown" width="350"> | <img src="docs/preview/lunch.gif" alt="Eating noodles at lunch" width="350"> |
 | The laptop icon shows the time left at work. | The bowl stays throughout lunch, with periodic bites. |
 
 ### Time to stretch
 
 <div align="center">
-<img src="docs/stretch.gif" alt="Hop, stretch and activity reminder" width="530">
+<img src="docs/preview/stretch.gif" alt="Hop, stretch and activity reminder" width="530">
 </div>
 
 Choose a 30 / 45 / 60 / 90-minute reminder interval, check the remaining time in the menu, and take a quiet break without popups or sound.
@@ -70,7 +70,7 @@ Choose a 30 / 45 / 60 / 90-minute reminder interval, check the remaining time in
 ## 04 · Time to go home!
 
 <div align="center">
-<img src="docs/departure.gif" width="780" alt="Metro, bicycle, car and rocket departure animations">
+<img src="docs/preview/departure.gif" width="780" alt="Metro, bicycle, car and rocket departure animations">
 </div>
 
 ## 05 · Quiet company, less distraction
