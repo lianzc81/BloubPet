@@ -1,69 +1,85 @@
 <div align="center">
 
-# BloubPet
+<img src="docs/fast/cover.webp" width="780" alt="桌宠 BloubPet">
 
-**一只会眨眼、会打盹，还能捏着玩的 Windows 桌宠。**
+# 桌宠Bloub · BloubPet
 
-[**下载 BloubPet.exe**](https://github.com/lianzc81/BloubPet/releases/latest/download/BloubPet.exe) · [版本记录与 ZIP](https://github.com/lianzc81/BloubPet/releases) · [使用指南](docs/GUIDE_ZH.md) · [English](README_EN.md)
+**陪你上班、吃饭、休息，也陪你一起下班。**
 
-Windows x64 · 双击运行，无需安装 · 可离线使用
+[**下载 EXE**](https://github.com/lianzc81/BloubPet/releases/latest/download/BloubPet.exe) · [所有版本](https://github.com/lianzc81/BloubPet/releases) · [使用指南](docs/GUIDE_ZH.md) · [English](README_EN.md)
+
+Windows x64 · 原生 C / Win32 · 无需安装 · 支持离线使用
 
 </div>
 
-## 把鼠标凑近一点
+## 像一个活着的小伙伴
 
-| 逗逗它 | 捏一捏，拖一拖 |
+| 视线追踪 | 弹性互动 |
 | :---: | :---: |
-| <img src="docs/preview/gaze.gif" width="270" alt="Bloub 待在原地，眼睛跟着附近的鼠标指针转动"> | <img src="docs/fast/elastic-preview.webp" width="350" alt="经典和毛绒两种外观下，Bloub 被按住、拖动和松开时的回弹效果"> |
-| 绕着它画个圈，它待在原地，眼睛跟着指针转。突然靠近，还会吓它一跳。 | 按住它，身体会变扁。拖到桌面一角再松手，它就弹回原来的形状。 |
+| <img src="docs/preview/gaze.gif" width="350" alt="视线追踪"> | <img src="docs/fast/elastic-preview.webp" width="350" alt="按压、拖动与回弹"> |
+| 鼠标靠近，眼睛会跟着看；突然接近，还会吓它一跳。 | 按住会变扁，拖起来软乎乎的，松手自然回弹。 |
+| **自然生命感** | **星环动画** |
+| <img src="docs/fast/life-preview.webp" width="350" alt="呼吸、眨眼、打盹与唤醒"> | <img src="docs/fast/orbit.webp" width="350" alt="星环动画"> |
+| 自然呼吸、眨眼、打盹，等你回来时慢慢醒来。 | 单击兴奋、双击疑惑、三击星环、四击生气。 |
 
-试着连点三下，Bloub 身边会转起一圈星星。要是连点四下，它可就生气了。
+## 定制你的 Bloub
 
-平时它会眨眨眼、四处张望。用「自动情绪」时，你离开电脑一阵子，它也会慢慢合上眼睛。等你回来动动鼠标，它就醒了。
+<div align="center">
 
-## 捏一只自己喜欢的 Bloub
+**8 种形状 · 12 种配色 · 16 种表情**
 
-右键选「形状」和「颜色」，再勾上「毛绒效果」。试试给一朵云换上紫色绒毛，或者给奶油色的小水滴配一双黑眼睛。
+<img src="docs/fast/plush-preview-v025.webp" width="780" alt="经典与毛绒效果的八种形状">
 
-<p align="center">
-  <img src="docs/fast/plush-preview-v025.webp" width="780" alt="圆形、鹅卵石、圆角方形、胶囊、三角形、六边形、云朵和水滴的平面与毛绒外观对比">
-</p>
+</div>
 
-8 种形状都能搭配 [12 种颜色](docs/fast/color-preview-v025.webp)，还可以单独选[白眼睛或黑眼睛](docs/fast/eye-colors-v025.webp)。喜欢它得意的小表情？右键打开「表情」，就能从 [16 种表情](docs/fast/expression-preview.webp) 里挑一种固定下来。
+| 自定义配色 | 黑白眼睛 |
+| :---: | :---: |
+| <img src="docs/fast/color-preview-v025.webp" width="350" alt="十二种配色"> | <img src="docs/fast/eye-colors-v025.webp" width="350" alt="黑白眼睛对比"> |
 
-## 把作息和习惯告诉它
+<div align="center">
+<img src="docs/fast/expression-preview.webp" width="780" alt="十六种表情图鉴">
+</div>
 
-右键点击 Bloub 就能找到这些设置。只想在桌上养只小团子，也可以把倒计时和提醒都关掉。
+经典与毛绒效果自由切换，自动情绪随状态变化，也可以让它保持你最喜欢的表情。
 
-| 想做什么 | 在右键菜单里怎么选 |
-| --- | --- |
-| 按时吃饭 | 在「午饭倒计时」里设好午休起止时间并开启。到点它会[端起碗吃面](docs/fast/lunch.webp)，头顶显示剩余午休时间。 |
-| 提醒自己起身 | 在「久坐提醒」里选 30、45、60 或 90 分钟，勾选「开启久坐提醒」。到点它会伸个懒腰，不弹窗也不发声。 |
-| 准点下班 | 在「下班倒计时」里设置工作日和上下班时间，勾选「开启」。 |
-| 点到它身后的按钮 | 勾选「鼠标穿透」。想再摸摸它，右键任务栏托盘里的 BloubPet 图标，取消勾选即可。 |
-| 看视频或玩游戏 | 勾选「全屏时自动隐藏」，退出全屏后它会回来。 |
+## 陪你度过一整天
 
-**找不到 Bloub 了？** 再双击一次 `BloubPet.exe`。原来那只会重新出现，鼠标穿透也会关闭，不会多养一只。
+<div align="center">
+<img src="docs/fast/clock-modes.webp" width="780" alt="开饭、午休、下班倒计时与休息状态">
+</div>
+
+设定工作日、上下班时间与午休时间，Bloub 头顶会自动切换相应状态。
+
+| 午饭倒计时 | 久坐提醒 |
+| :---: | :---: |
+| <img src="docs/fast/lunch.webp" width="350" alt="吃面动画"> | <img src="docs/fast/stretch.webp" width="350" alt="伸懒腰提醒"> |
+| 到饭点就端起面碗，陪你一起吃饭。 | 坐久了，它会伸个懒腰提醒你起身。 |
 
 <details>
-<summary>下班倒计时结束后会发生什么？</summary>
+<summary><b>下班啦！今天怎么回家？</b> · 查看四种离场动画</summary>
 
-Bloub 会问你想怎么回家。选地铁、自行车、汽车或火箭，离场动画播完后程序就会退出。想让它留下，点「暂不离开」即可。
-
-右键点击 Bloub，选择「下班倒计时 → 预览离场动画」可以随时试玩。预览结束后，Bloub 会回到原位。
-
-<p align="center">
-  <img src="docs/fast/departure.gif" width="720" alt="Bloub 搭地铁、骑自行车、开车或坐火箭离开桌面">
-</p>
+<div align="center">
+<img src="docs/fast/departure.gif" width="780" alt="地铁、自行车、汽车、火箭离场动画">
+</div>
 
 </details>
 
-## 开发与致谢
+## 安静陪伴，不打扰
 
-BloubPet 使用 C 和 Win32 开发，设置保存在本机。日常使用无需联网，手动检查更新和下载新版时才会访问 GitHub。页面动图由程序离线渲染。
+- **鼠标穿透**：直接操作桌宠下方的窗口，通过托盘恢复互动。
+- **全屏自动隐藏**：看视频、玩游戏时自动让出桌面。
+- **轻量原生**：单文件 EXE、空闲降频、多屏 DPI 适配，设置本地保存。
 
-[从源码构建](docs/GUIDE_ZH.md#技术与构建) · [完整操作说明](docs/GUIDE_ZH.md#使用指南) · [反馈问题或建议](https://github.com/lianzc81/BloubPet/issues)
+## 快速开始
 
-由 [lianzc81](https://github.com/lianzc81) 基于 Jérémy Perret 的 [Bloub](https://github.com/jeremy-prt/bloub) 开发。毛绒纹理来自 [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub)。特别感谢 Miaodan。
+1. [下载 BloubPet.exe](https://github.com/lianzc81/BloubPet/releases/latest/download/BloubPet.exe)，双击运行（Windows x64）。
+2. 右键桌宠，自定义外观、倒计时和提醒。任务栏托盘可隐藏或恢复桌宠。
+3. 右键 → 关于 → 检查更新。运行新版前请先退出旧版。
 
-[MIT 许可证与版权声明](LICENSE) · [毛绒素材授权](assets/plush/LICENSE)
+[完整操作说明](docs/GUIDE_ZH.md#使用指南) · [源码构建](docs/GUIDE_ZH.md#技术与构建) · [反馈建议](https://github.com/lianzc81/BloubPet/issues)
+
+## 致谢
+
+作者 [lianzc81](https://github.com/lianzc81) · 原作 [Jérémy Perret / Bloub](https://github.com/jeremy-prt/bloub) · 毛绒纹理 [MeowSora / Synthetify Labs](https://github.com/meowsora/bloub) · 特别鸣谢 Miaodan
+
+本项目保留 [MIT 许可证与版权声明](LICENSE) 及 [毛绒素材授权](assets/plush/LICENSE)。所有预览均由程序离线渲染。
