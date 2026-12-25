@@ -16,33 +16,70 @@
 
 BloubPet is a lightweight Windows desktop pet that responds with its eyes, expressions and playful movements. It keeps you company through work, lunch and breaks. Built with native C / Win32, it runs offline as a standalone executable with no installation.
 
-## Features
-
-- **Lively companion:** breathing, blinking, sleep and wake, proximity or full-screen eye tracking, and elastic mouse interaction.
-- **Personalization:** eight shapes, twelve colors, sixteen expressions, classic and plush styles, and independent black or white eyes.
-- **Daily routine:** customizable workdays, work and lunch countdowns, a lunch animation and a moon when off duty.
-- **Stretch reminders:** selectable intervals, reminder progress and a quiet stretch without popups or sound.
-- **Low distraction:** mouse pass-through, system tray, fullscreen auto-hide and multi-monitor DPI support.
-
-## Preview
+## 01 · A little companion that feels alive
 
 | Eye tracking | Elastic interaction |
 | :---: | :---: |
-| <img src="docs/gaze.gif" alt="Eye tracking" width="280"> | <img src="docs/elastic-preview.gif" alt="Elastic interaction" width="280"> |
-| **Clock-out countdown** | **Lunch break** |
-| <img src="docs/countdown.gif" alt="Clock-out countdown" width="280"> | <img src="docs/lunch.gif" alt="Lunch animation" width="280"> |
+| <img src="docs/gaze.gif" alt="Proximity and full-screen eye tracking" width="350"> | <img src="docs/elastic-preview.gif" alt="Press, drag and springy release" width="350"> |
+| The eyes follow your cursor without moving the pet. | Press to squash, drag with elasticity, release to bounce back. |
+| **Natural idle behavior** | **Orbit animation** |
+| <img src="docs/life-preview.gif" alt="Breathing, blinking, sleep and wake" width="350"> | <img src="docs/orbit.gif" alt="Triple-click orbit animation" width="350"> |
+| Breathing, blinking, drowsiness, sleep and gentle waking. | Click to excite, double-click to confuse, triple-click for orbit, four clicks to annoy. |
+
+## 02 · Make Bloub your own
+
+**8 shapes · 12 colors · 16 expressions**
 
 <div align="center">
-
-<img src="docs/expression-preview.png" width="780" alt="Sixteen expressions">
-
-**Time to go home!**
-
-<img src="docs/departure.gif" width="780" alt="Metro, bicycle, car and rocket departure animations">
-
+<img src="docs/plush-preview-v025.png" width="780" alt="Eight shapes in classic and plush styles">
 </div>
 
-> GIFs are offline renders from the program. See the [user guide](docs/GUIDE_EN.md) for more plush, idle and stretch previews.
+Switch between classic and plush looks, and independently customize shape, body color and eye color.
+
+| Color palette | Black or white eyes |
+| :---: | :---: |
+| <img src="docs/color-preview-v025.png" alt="Twelve colors" width="355"> | <img src="docs/eye-colors-v025.png" alt="Black and white eyes in classic and plush styles" width="355"> |
+
+<div align="center">
+<img src="docs/expression-preview.png" width="780" alt="Gallery of sixteen expressions">
+</div>
+
+Let moods change automatically with the day and your interactions, or choose your favorite fixed expression.
+
+## 03 · Company throughout the day
+
+Customize your workdays, working hours and lunch break. The icon above Bloub changes with your schedule.
+
+<div align="center">
+<img src="docs/clock-modes.png" width="780" alt="Lunch countdown, lunch break, clock-out countdown and off-duty states">
+</div>
+
+| Clock-out countdown | Lunch break |
+| :---: | :---: |
+| <img src="docs/countdown.gif" alt="Clock-out countdown" width="350"> | <img src="docs/lunch.gif" alt="Eating noodles at lunch" width="350"> |
+| The laptop icon shows the time left at work. | The bowl stays throughout lunch, with periodic bites. |
+
+### Time to stretch
+
+<div align="center">
+<img src="docs/stretch.gif" alt="Hop, stretch and activity reminder" width="530">
+</div>
+
+Choose a 30 / 45 / 60 / 90-minute reminder interval, check the remaining time in the menu, and take a quiet break without popups or sound.
+
+## 04 · Time to go home!
+
+<div align="center">
+<img src="docs/departure.gif" width="780" alt="Metro, bicycle, car and rocket departure animations">
+</div>
+
+## 05 · Quiet company, less distraction
+
+- **Mouse pass-through:** click the window behind Bloub; restore interaction from the tray.
+- **Fullscreen auto-hide:** make room for full-screen games and videos.
+- **Native and lightweight:** C / Win32, adaptive refresh, multi-monitor DPI support and local settings.
+
+> GIFs are offline renders from BloubPet. See the [user guide](docs/GUIDE_EN.md) for detailed instructions.
 
 ## Quick start
 

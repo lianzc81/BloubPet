@@ -16,33 +16,70 @@
 
 BloubPet 是一款轻量级 Windows 桌面宠物，用眼神、表情和小动作回应你。陪你工作、吃饭、休息，最后一起下班。原生 C / Win32，单文件 EXE，无需安装，支持离线使用。
 
-## 核心功能
-
-- **灵动陪伴**：自然呼吸、眨眼、入睡与唤醒，近距离或全屏视线追踪，弹性鼠标互动。
-- **自由外观**：8 种形状、12 种颜色、16 种表情，经典与毛绒效果，黑白眼睛可独立切换。
-- **工作节奏**：上下班与午饭倒计时，自定义工作日；吃饭有动画，非工作时段显示月亮。
-- **久坐提醒**：可选提醒间隔、查看剩余进度，伸懒腰提醒，无弹窗、无声音。
-- **轻量低打扰**：鼠标穿透、系统托盘、全屏自动隐藏、多屏及 DPI 适配。
-
-## 动态预览
+## 01 · 像一个活着的小伙伴
 
 | 视线追踪 | 弹性互动 |
 | :---: | :---: |
-| <img src="docs/gaze.gif" alt="视线追踪" width="280"> | <img src="docs/elastic-preview.gif" alt="弹性互动" width="280"> |
-| **下班倒计时** | **午饭时间** |
-| <img src="docs/countdown.gif" alt="下班倒计时" width="280"> | <img src="docs/lunch.gif" alt="午饭动画" width="280"> |
+| <img src="docs/gaze.gif" alt="近距离或全屏视线追踪" width="350"> | <img src="docs/elastic-preview.gif" alt="按压、拖动和回弹" width="350"> |
+| 鼠标靠近，眼睛跟着看；身体留在原地。 | 按住会变形，拖动柔软有弹性，松手自然回弹。 |
+| **自然生命感** | **星环动画** |
+| <img src="docs/life-preview.gif" alt="呼吸、眨眼、入睡和唤醒" width="350"> | <img src="docs/orbit.gif" alt="三连击星环动画" width="350"> |
+| 自然呼吸、眨眼、犯困、入睡，使用电脑时逐渐醒来。 | 单击兴奋、双击疑惑、三击星环、四击生气。 |
+
+## 02 · 挑一只属于你的 Bloub
+
+**8 种形状 · 12 种配色 · 16 种表情**
 
 <div align="center">
-
-<img src="docs/expression-preview.png" width="780" alt="16 种表情预览">
-
-**下班啦！今天怎么回家？**
-
-<img src="docs/departure.gif" width="780" alt="地铁、自行车、汽车、火箭离场动画">
-
+<img src="docs/plush-preview-v025.png" width="780" alt="八种形状的经典与毛绒外观对比">
 </div>
 
-> 动图由程序离线渲染。更多毛绒效果、生命感与久坐提醒预览见 [使用指南](docs/GUIDE_ZH.md)。
+经典平面与柔软毛绒任意切换。形状、颜色、眼睛颜色均可独立设置。
+
+| 配色选择 | 黑白眼睛 |
+| :---: | :---: |
+| <img src="docs/color-preview-v025.png" alt="十二种配色" width="355"> | <img src="docs/eye-colors-v025.png" alt="经典与毛绒的白眼黑眼对比" width="355"> |
+
+<div align="center">
+<img src="docs/expression-preview.png" width="780" alt="十六种表情图鉴">
+</div>
+
+自动情绪会随时间与互动自然变化；也可以固定在最喜欢的表情。
+
+## 03 · 陪你度过一整天
+
+自定义工作日、上下班时间和午饭时间，头顶图标会随状态自动变化。
+
+<div align="center">
+<img src="docs/clock-modes.png" width="780" alt="开饭倒计时、午休、下班倒计时、休息四种状态">
+</div>
+
+| 下班倒计时 | 午饭时间 |
+| :---: | :---: |
+| <img src="docs/countdown.gif" alt="工作时段的下班倒计时" width="350"> | <img src="docs/lunch.gif" alt="午饭时吃面" width="350"> |
+| 笔记本图标旁显示剩余时间。 | 开饭后面碗常驻，间歇吃面，午休结束自动收起。 |
+
+### 坐久了，也该动一动
+
+<div align="center">
+<img src="docs/stretch.gif" alt="弹跳、伸懒腰和活动提醒" width="530">
+</div>
+
+每隔 30 / 45 / 60 / 90 分钟，Bloub 用伸懒腰提醒你活动。菜单内可以查看距下次提醒的时间，不弹窗、不发声。
+
+## 04 · 下班啦！今天怎么回家？
+
+<div align="center">
+<img src="docs/departure.gif" width="780" alt="地铁、自行车、汽车、火箭四种离场动画">
+</div>
+
+## 05 · 安静陪伴，不打扰工作
+
+- **鼠标穿透**：操作桌宠下方的窗口，通过托盘恢复互动。
+- **全屏自动隐藏**：游戏或视频全屏时让出桌面。
+- **轻量原生**：C / Win32、空闲降频、多屏 DPI 适配、设置本地保存。
+
+> 所有动图均由程序离线渲染。更多操作细节见 [使用指南](docs/GUIDE_ZH.md)。
 
 ## 快速开始
 
