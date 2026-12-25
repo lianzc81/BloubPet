@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/cover-v026.jpg" alt="BloubPet · 桌面上的一点陪伴" width="780">
+<img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/cover-v026.jpg" alt="BloubPet · 桌面上的一点陪伴" width="780">
 
 # 桌宠Bloub · BloubPet
 
@@ -20,10 +20,10 @@ BloubPet 是一款轻量级 Windows 桌面宠物，用眼神、表情和小动�
 
 | 视线追踪 | 弹性互动 |
 | :---: | :---: |
-| <img src="docs/preview/gaze.gif" alt="近距离或全屏视线追踪" width="350"> | <img src="docs/preview/elastic-preview.gif" alt="按压、拖动和回弹" width="350"> |
+| <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/gaze.gif" alt="近距离或全屏视线追踪" width="350"> | <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/elastic-preview.gif" alt="按压、拖动和回弹" width="350"> |
 | 鼠标靠近，眼睛跟着看；身体留在原地。 | 按住会变形，拖动柔软有弹性，松手自然回弹。 |
 | **自然生命感** | **星环动画** |
-| <img src="docs/preview/life-preview.gif" alt="呼吸、眨眼、入睡和唤醒" width="350"> | <img src="docs/preview/orbit.gif" alt="三连击星环动画" width="350"> |
+| <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/life-preview.gif" alt="呼吸、眨眼、入睡和唤醒" width="350"> | <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/orbit.gif" alt="三连击星环动画" width="350"> |
 | 自然呼吸、眨眼、犯困、入睡，使用电脑时逐渐醒来。 | 单击兴奋、双击疑惑、三击星环、四击生气。 |
 
 ## 02 · 挑一只属于你的 Bloub
@@ -31,17 +31,17 @@ BloubPet 是一款轻量级 Windows 桌面宠物，用眼神、表情和小动�
 **8 种形状 · 12 种配色 · 16 种表情**
 
 <div align="center">
-<img src="docs/preview/plush-preview-v025.jpg" width="780" alt="八种形状的经典与毛绒外观对比">
+<img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/plush-preview-v025.jpg" width="780" alt="八种形状的经典与毛绒外观对比">
 </div>
 
 经典平面与柔软毛绒任意切换。形状、颜色、眼睛颜色均可独立设置。
 
 | 配色选择 | 黑白眼睛 |
 | :---: | :---: |
-| <img src="docs/preview/color-preview-v025.jpg" alt="十二种配色" width="355"> | <img src="docs/preview/eye-colors-v025.jpg" alt="经典与毛绒的白眼黑眼对比" width="355"> |
+| <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/color-preview-v025.jpg" alt="十二种配色" width="355"> | <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/eye-colors-v025.jpg" alt="经典与毛绒的白眼黑眼对比" width="355"> |
 
 <div align="center">
-<img src="docs/preview/expression-preview.png" width="780" alt="十六种表情图鉴">
+<img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/expression-preview.png" width="780" alt="十六种表情图鉴">
 </div>
 
 自动情绪会随时间与互动自然变化；也可以固定在最喜欢的表情。
@@ -51,18 +51,18 @@ BloubPet 是一款轻量级 Windows 桌面宠物，用眼神、表情和小动�
 自定义工作日、上下班时间和午饭时间，头顶图标会随状态自动变化。
 
 <div align="center">
-<img src="docs/preview/clock-modes.png" width="780" alt="开饭倒计时、午休、下班倒计时、休息四种状态">
+<img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/clock-modes.png" width="780" alt="开饭倒计时、午休、下班倒计时、休息四种状态">
 </div>
 
 | 下班倒计时 | 午饭时间 |
 | :---: | :---: |
-| <img src="docs/preview/countdown.gif" alt="工作时段的下班倒计时" width="350"> | <img src="docs/preview/lunch.gif" alt="午饭时吃面" width="350"> |
+| <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/countdown.gif" alt="工作时段的下班倒计时" width="350"> | <img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/lunch.gif" alt="午饭时吃面" width="350"> |
 | 笔记本图标旁显示剩余时间。 | 开饭后面碗常驻，间歇吃面，午休结束自动收起。 |
 
 ### 坐久了，也该动一动
 
 <div align="center">
-<img src="docs/preview/stretch.gif" alt="弹跳、伸懒腰和活动提醒" width="530">
+<img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/stretch.gif" alt="弹跳、伸懒腰和活动提醒" width="530">
 </div>
 
 每隔 30 / 45 / 60 / 90 分钟，Bloub 用伸懒腰提醒你活动。菜单内可以查看距下次提醒的时间，不弹窗、不发声。
@@ -70,7 +70,7 @@ BloubPet 是一款轻量级 Windows 桌面宠物，用眼神、表情和小动�
 ## 04 · 下班啦！今天怎么回家？
 
 <div align="center">
-<img src="docs/preview/departure.gif" width="780" alt="地铁、自行车、汽车、火箭四种离场动画">
+<img src="https://raw.githubusercontent.com/lianzc81/BloubPet/main/docs/preview/departure.gif" width="780" alt="地铁、自行车、汽车、火箭四种离场动画">
 </div>
 
 ## 05 · 安静陪伴，不打扰工作
