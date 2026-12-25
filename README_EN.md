@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner-plush.png" alt="BloubPet desktop companion" width="100%">
+<img src="docs/cover-v026.jpg" alt="BloubPet desktop companion" width="780">
 
 # BloubPet
 
